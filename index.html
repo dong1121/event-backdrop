@@ -580,9 +580,331 @@
       border: 0;
     }
 
+    /* History Drawer (Right-Side Glass Slide-Over) */
+    .history-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      justify-content: flex-end;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .history-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .history-drawer {
+      width: min(380px, calc(100vw - 32px));
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      background: rgba(20, 20, 22, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      transform: translateX(24px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      user-select: text;
+    }
+
+    .history-backdrop.is-open .history-drawer {
+      transform: translateX(0);
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .history-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .history-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .history-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    .history-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .history-subbar {
+      padding: 10px 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+      flex-shrink: 0;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .history-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    .history-card {
+      position: relative;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+
+    .history-card:hover {
+      background: rgba(255, 255, 255, 0.075);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .history-card.is-active {
+      border-color: rgba(59, 130, 246, 0.85);
+      background: rgba(59, 130, 246, 0.1);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+    .history-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #09090b;
+      overflow: hidden;
+    }
+
+    .history-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.28s ease;
+    }
+
+    .history-card:hover .history-thumb {
+      transform: scale(1.03);
+    }
+
+    .history-badges {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .history-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .history-badge--active {
+      background: rgba(59, 130, 246, 0.88);
+      color: #ffffff;
+    }
+
+    .history-badge--latest {
+      background: rgba(20, 20, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .history-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+    }
+
+    .history-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-delete-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 7px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .history-delete-btn:hover {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+
+    .history-delete-btn.is-confirming {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+      padding: 0 10px;
+    }
+
+    .history-delete-btn:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .history-delete-btn svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .history-state-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    .history-state-box svg {
+      width: 32px;
+      height: 32px;
+      opacity: 0.65;
+    }
+
     @media (max-width: 480px) {
       .dock-hotzone {
         padding: 28px 16px 16px 28px;
+      }
+
+      .history-backdrop {
+        padding: 10px;
+      }
+
+      .history-drawer {
+        width: calc(100vw - 20px);
       }
 
       .modal {
@@ -633,6 +955,15 @@
         </span>
       </button>
 
+      <button type="button" class="dock-btn" id="historyBtn" data-tooltip="歷史背板選單" aria-label="開啟歷史背板選單">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="14" rx="2"></rect>
+          <circle cx="8.5" cy="9.5" r="1.4"></circle>
+          <path d="M21 14l-4.5-4.5L9 17"></path>
+          <path d="M7 21h10"></path>
+        </svg>
+      </button>
+
       <button type="button" class="dock-btn" id="fitBtn" data-tooltip="比例：滿版裁切 (Cover)" aria-label="切換背景顯示比例">
         <span id="fitBtnIcon" aria-hidden="true"></span>
       </button>
@@ -650,6 +981,37 @@
         </svg>
       </button>
     </nav>
+  </div>
+
+  <!-- History Drawer -->
+  <div class="history-backdrop" id="historyDrawerModal" role="dialog" aria-modal="true" aria-labelledby="historyDrawerTitle">
+    <aside class="history-drawer">
+      <div class="history-header">
+        <div class="history-title-group">
+          <h2 class="history-title" id="historyDrawerTitle">歷史背板</h2>
+          <span class="history-count" id="historyCount">0</span>
+        </div>
+        <div class="history-header-actions">
+          <button type="button" class="icon-btn" id="refreshHistoryBtn" aria-label="重新整理歷史背板" title="重新整理清單">
+            <span id="refreshHistoryIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </span>
+          </button>
+          <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="關閉歷史背板選單" title="關閉 (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="history-subbar">點擊縮圖即可立即切換顯示；再次點擊刪除鈕可移除雲端圖檔。</div>
+      <div class="history-list" id="historyList"></div>
+    </aside>
   </div>
 
   <!-- Settings Modal -->
@@ -813,6 +1175,29 @@
           <svg class="toast-icon spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
           </svg>
+        `,
+        refresh: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        `,
+        trash: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        `,
+        galleryEmpty: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+            <circle cx="8.5" cy="9.5" r="1.5"></circle>
+            <path d="M21 15l-4.5-4.5L9 18"></path>
+          </svg>
         `
       };
 
@@ -830,11 +1215,18 @@
         dockHotzone: document.getElementById('dockHotzone'),
         uploadBtn: document.getElementById('uploadBtn'),
         uploadBtnIcon: document.getElementById('uploadBtnIcon'),
+        historyBtn: document.getElementById('historyBtn'),
         fitBtn: document.getElementById('fitBtn'),
         fitBtnIcon: document.getElementById('fitBtnIcon'),
         fullscreenBtn: document.getElementById('fullscreenBtn'),
         fullscreenBtnIcon: document.getElementById('fullscreenBtnIcon'),
         settingsBtn: document.getElementById('settingsBtn'),
+        historyDrawerModal: document.getElementById('historyDrawerModal'),
+        historyCount: document.getElementById('historyCount'),
+        refreshHistoryBtn: document.getElementById('refreshHistoryBtn'),
+        refreshHistoryIcon: document.getElementById('refreshHistoryIcon'),
+        closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        historyList: document.getElementById('historyList'),
         settingsModal: document.getElementById('settingsModal'),
         closeModalBtn: document.getElementById('closeModalBtn'),
         modalAlert: document.getElementById('modalAlert'),
@@ -854,9 +1246,16 @@
       const state = {
         activeLayerIndex: -1,
         currentObjectUrl: null,
+        currentBackdropName: '',
         hasBackdrop: false,
         isUploading: false,
         isModalOpen: false,
+        isHistoryOpen: false,
+        isLoadingHistory: false,
+        historyItems: [],
+        confirmDeleteName: '',
+        confirmDeleteTimerId: null,
+        deletingName: '',
         isPointerOnDock: false,
         idleTimerId: null,
         touchRevealTimerId: null,
@@ -1012,7 +1411,7 @@
       }
 
       // Backdrop Display with Dual-Layer Crossfade
-      function displayBackdrop(imageUrl, { isObjectUrl = false } = {}) {
+      function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '' } = {}) {
         const seq = ++state.loadSequence;
         const nextIndex = state.activeLayerIndex === 0 ? 1 : 0;
         const nextImg = els.backdropLayers[nextIndex];
@@ -1055,8 +1454,12 @@
 
             state.activeLayerIndex = nextIndex;
             state.currentObjectUrl = isObjectUrl ? imageUrl : null;
+            state.currentBackdropName = backdropName;
             state.hasBackdrop = true;
             setEmptyState(false);
+            if (state.isHistoryOpen) {
+              renderHistoryList();
+            }
             resolve(true);
           };
 
@@ -1080,8 +1483,12 @@
           state.currentObjectUrl = null;
         }
         state.activeLayerIndex = -1;
+        state.currentBackdropName = '';
         state.hasBackdrop = false;
         setEmptyState(true, emptyHint);
+        if (state.isHistoryOpen) {
+          renderHistoryList();
+        }
       }
 
       // Fit Mode Management
@@ -1166,11 +1573,28 @@
         });
       }
 
-      async function loadLatestBackdrop() {
+      function setHistoryLoading(loading) {
+        state.isLoadingHistory = loading;
+        els.refreshHistoryBtn.disabled = loading;
+        els.refreshHistoryIcon.innerHTML = loading ? ICONS.spinner : ICONS.refresh;
+      }
+
+      function updateHistoryCountBadge() {
+        els.historyCount.textContent = String(state.historyItems.length);
+      }
+
+      async function fetchBgImagesList({ silent = false } = {}) {
         const config = getConfig();
         if (!config.owner || !config.repo) {
-          clearBackdropDisplay('請移至右下角設定並上傳活動背板');
-          return;
+          state.historyItems = [];
+          updateHistoryCountBadge();
+          if (state.isHistoryOpen) renderHistoryList();
+          return { status: 'unconfigured', items: [] };
+        }
+
+        setHistoryLoading(true);
+        if (state.isHistoryOpen && state.historyItems.length === 0) {
+          renderHistoryList();
         }
 
         try {
@@ -1178,47 +1602,405 @@
 
           // If stored token is invalid (401), try unauthenticated fetch for public repos
           if (response.status === 401 && config.token) {
-            showToast('儲存的 GitHub Token 無效或已過期，已嘗試以公開模式讀取背板', 'warning', { duration: 4500 });
+            if (!silent) {
+              showToast('儲存的 GitHub Token 無效或已過期，已嘗試以公開模式讀取背板', 'warning', { duration: 4500 });
+            }
             response = await fetchBgDirectory(config.owner, config.repo, config.branch, '');
           }
 
           if (response.status === 404) {
-            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
-            return;
+            state.historyItems = [];
+            updateHistoryCountBadge();
+            return { status: 'empty', items: [] };
           }
 
           if (!response.ok) {
             const errMsg = await extractGitHubErrorMessage(response);
-            if (!state.hasBackdrop) {
-              clearBackdropDisplay('無法載入活動背板，請檢查右下角系統設定');
+            if (!silent) {
+              showToast(`載入背板清單失敗 (${response.status})：${errMsg}`, 'error', { duration: 5500 });
             }
-            showToast(`載入背板失敗 (${response.status})：${errMsg}`, 'error', { duration: 5500 });
-            return;
+            return { status: 'error', items: state.historyItems, error: errMsg };
           }
 
           const items = await response.json();
           if (!Array.isArray(items)) {
-            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
-            return;
+            state.historyItems = [];
+            updateHistoryCountBadge();
+            return { status: 'empty', items: [] };
           }
 
           const imageFiles = items
             .filter((item) => item && item.type === 'file' && typeof item.name === 'string' && IMAGE_EXT_REGEX.test(item.name) && item.download_url)
-            .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0));
+            .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0))
+            .map((item) => ({
+              name: item.name,
+              sha: item.sha || '',
+              size: typeof item.size === 'number' ? item.size : 0,
+              download_url: item.download_url
+            }));
 
-          if (imageFiles.length === 0) {
-            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
-            return;
-          }
-
-          const latest = imageFiles[0];
-          await displayBackdrop(latest.download_url);
+          state.historyItems = imageFiles;
+          updateHistoryCountBadge();
+          return { status: imageFiles.length > 0 ? 'ok' : 'empty', items: imageFiles };
         } catch (err) {
+          if (!silent) {
+            showToast(`無法連線至 GitHub：${err.message || '請檢查網路狀態'}`, 'error', { duration: 5500 });
+          }
+          return { status: 'network_error', items: state.historyItems, error: err.message };
+        } finally {
+          setHistoryLoading(false);
+          if (state.isHistoryOpen) {
+            renderHistoryList();
+          }
+        }
+      }
+
+      async function loadLatestBackdrop() {
+        const result = await fetchBgImagesList({ silent: false });
+
+        if (result.status === 'unconfigured') {
+          clearBackdropDisplay('請移至右下角設定並上傳活動背板');
+          return;
+        }
+
+        if (result.status === 'empty') {
+          clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+          return;
+        }
+
+        if (result.status === 'error') {
+          if (!state.hasBackdrop) {
+            clearBackdropDisplay('無法載入活動背板，請檢查右下角系統設定');
+          }
+          return;
+        }
+
+        if (result.status === 'network_error') {
           if (!state.hasBackdrop) {
             clearBackdropDisplay('載入背板時發生網路錯誤，請稍後重試');
           }
-          showToast(`無法連線至 GitHub：${err.message || '請檢查網路狀態'}`, 'error', { duration: 5500 });
+          return;
         }
+
+        const latest = result.items[0];
+        try {
+          await displayBackdrop(latest.download_url, { backdropName: latest.name });
+        } catch (_) {
+          if (!state.hasBackdrop) {
+            clearBackdropDisplay('圖片載入失敗，請稍後重試');
+          }
+          showToast(`無法載入背板圖片：${latest.name}`, 'error', { duration: 4500 });
+        }
+      }
+
+      // History Drawer Formatting & Rendering
+      function formatFileSize(bytes) {
+        if (!bytes || bytes <= 0) return '';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      function formatBackdropMeta(item) {
+        const sizeLabel = formatFileSize(item.size);
+        const match = item.name.match(/^bg_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})\.([a-z0-9]+)$/i);
+        if (match) {
+          const [, y, m, d, hh, mm, ss, ext] = match;
+          const parts = [ext.toUpperCase()];
+          if (sizeLabel) parts.push(sizeLabel);
+          return {
+            title: `${y}/${m}/${d} ${hh}:${mm}:${ss}`,
+            subtitle: `${item.name} · ${parts.join(' · ')}`
+          };
+        }
+        const extMatch = item.name.match(/\.([a-z0-9]+)$/i);
+        const parts = [];
+        if (extMatch) parts.push(extMatch[1].toUpperCase());
+        if (sizeLabel) parts.push(sizeLabel);
+        return {
+          title: item.name,
+          subtitle: parts.join(' · ') || '背板圖檔'
+        };
+      }
+
+      function clearDeleteConfirmation() {
+        if (state.confirmDeleteTimerId !== null) {
+          window.clearTimeout(state.confirmDeleteTimerId);
+          state.confirmDeleteTimerId = null;
+        }
+        state.confirmDeleteName = '';
+      }
+
+      function renderHistoryList() {
+        const container = els.historyList;
+        container.innerHTML = '';
+
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.galleryEmpty}<div>尚未設定 GitHub 儲存庫，無法讀取歷史背板。</div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary';
+          btn.style.flex = '0 0 auto';
+          btn.textContent = '前往系統設定';
+          btn.addEventListener('click', () => openSettingsModal());
+          box.appendChild(btn);
+          container.appendChild(box);
+          return;
+        }
+
+        if (state.isLoadingHistory && state.historyItems.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.spinner}<div>正在讀取雲端歷史背板...</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        if (state.historyItems.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.galleryEmpty}<div>目前尚無歷史背板圖檔。<br>點擊右下角「上傳」即可新增第一張背板。</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        state.historyItems.forEach((item, index) => {
+          const isActive = item.name === state.currentBackdropName;
+          const isLatest = index === 0;
+          const isConfirming = state.confirmDeleteName === item.name;
+          const isDeleting = state.deletingName === item.name;
+          const meta = formatBackdropMeta(item);
+
+          const card = document.createElement('div');
+          card.className = `history-card${isActive ? ' is-active' : ''}`;
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-label', `切換至背板 ${meta.title}`);
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'history-thumb-wrap';
+
+          const thumb = document.createElement('img');
+          thumb.className = 'history-thumb';
+          thumb.src = item.download_url;
+          thumb.alt = meta.title;
+          thumb.loading = 'lazy';
+          thumb.decoding = 'async';
+          thumbWrap.appendChild(thumb);
+
+          if (isActive || isLatest) {
+            const badges = document.createElement('div');
+            badges.className = 'history-badges';
+            if (isActive) {
+              const activeBadge = document.createElement('span');
+              activeBadge.className = 'history-badge history-badge--active';
+              activeBadge.textContent = '目前顯示';
+              badges.appendChild(activeBadge);
+            }
+            if (isLatest) {
+              const latestBadge = document.createElement('span');
+              latestBadge.className = 'history-badge history-badge--latest';
+              latestBadge.textContent = '最新';
+              badges.appendChild(latestBadge);
+            }
+            thumbWrap.appendChild(badges);
+          }
+
+          const info = document.createElement('div');
+          info.className = 'history-info';
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'history-meta';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'history-name';
+          titleEl.textContent = meta.title;
+
+          const subEl = document.createElement('div');
+          subEl.className = 'history-sub';
+          subEl.textContent = meta.subtitle;
+
+          metaDiv.appendChild(titleEl);
+          metaDiv.appendChild(subEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = `history-delete-btn${isConfirming ? ' is-confirming' : ''}`;
+          delBtn.disabled = isDeleting;
+          delBtn.title = isConfirming ? '再次點擊以確認從雲端刪除' : '刪除此背板';
+          delBtn.setAttribute('aria-label', isConfirming ? `確認刪除 ${item.name}` : `刪除 ${item.name}`);
+
+          if (isDeleting) {
+            delBtn.innerHTML = ICONS.spinner;
+          } else if (isConfirming) {
+            delBtn.textContent = '確認刪除';
+          } else {
+            delBtn.innerHTML = ICONS.trash;
+          }
+
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleDeleteHistoryClick(item);
+          });
+
+          info.appendChild(metaDiv);
+          info.appendChild(delBtn);
+
+          card.appendChild(thumbWrap);
+          card.appendChild(info);
+
+          const selectCard = () => handleSelectHistoryBackdrop(item, meta.title);
+          card.addEventListener('click', selectCard);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectCard();
+            }
+          });
+
+          fragment.appendChild(card);
+        });
+
+        container.appendChild(fragment);
+      }
+
+      async function handleSelectHistoryBackdrop(item, label) {
+        if (state.deletingName === item.name) return;
+        clearDeleteConfirmation();
+
+        if (state.currentBackdropName === item.name && state.hasBackdrop) {
+          showToast('目前已顯示此背板', 'success', { duration: 1500 });
+          return;
+        }
+
+        const loadingToast = showToast(`正在切換背板：${label}...`, 'loading', { sticky: true });
+        try {
+          await displayBackdrop(item.download_url, { backdropName: item.name });
+          loadingToast.dismiss();
+          showToast(`已切換背板：${label}`, 'success', { duration: 2200 });
+        } catch (_) {
+          loadingToast.dismiss();
+          showToast(`無法載入背板：${item.name}`, 'error', { duration: 4000 });
+        }
+      }
+
+      function handleDeleteHistoryClick(item) {
+        if (state.deletingName) return;
+
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+
+        if (missing.length > 0) {
+          clearDeleteConfirmation();
+          openSettingsModal(`刪除雲端背板前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+
+        if (state.confirmDeleteName !== item.name) {
+          clearDeleteConfirmation();
+          state.confirmDeleteName = item.name;
+          renderHistoryList();
+          state.confirmDeleteTimerId = window.setTimeout(() => {
+            if (state.confirmDeleteName === item.name) {
+              state.confirmDeleteName = '';
+              state.confirmDeleteTimerId = null;
+              if (state.isHistoryOpen) renderHistoryList();
+            }
+          }, 4000);
+          return;
+        }
+
+        clearDeleteConfirmation();
+        deleteHistoryBackdrop(item);
+      }
+
+      async function deleteHistoryBackdrop(item) {
+        const config = getConfig();
+        if (!item.sha) {
+          showToast('缺少檔案 SHA，請先重新整理清單後再試', 'warning', { duration: 4000 });
+          return;
+        }
+
+        state.deletingName = item.name;
+        renderHistoryList();
+        const loadingToast = showToast(`正在從 GitHub 刪除 ${item.name}...`, 'loading', { sticky: true });
+
+        try {
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/bg/${encodeURIComponent(item.name)}`;
+          const response = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Delete backdrop: ${item.name}`,
+              sha: item.sha,
+              branch: config.branch
+            })
+          });
+
+          loadingToast.dismiss();
+
+          if (!response.ok) {
+            const errMsg = await extractGitHubErrorMessage(response);
+            showToast(`刪除失敗 (${response.status})：${errMsg}`, 'error', { duration: 6000 });
+            return;
+          }
+
+          const wasActive = state.currentBackdropName === item.name;
+          state.historyItems = state.historyItems.filter((entry) => entry.name !== item.name);
+          updateHistoryCountBadge();
+          showToast(`已刪除背板：${item.name}`, 'success', { duration: 3200 });
+
+          if (wasActive) {
+            if (state.historyItems.length > 0) {
+              const fallback = state.historyItems[0];
+              try {
+                await displayBackdrop(fallback.download_url, { backdropName: fallback.name });
+              } catch (_) {
+                clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+              }
+            } else {
+              clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+            }
+          }
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`刪除失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5500 });
+        } finally {
+          state.deletingName = '';
+          if (state.isHistoryOpen) renderHistoryList();
+        }
+      }
+
+      function openHistoryDrawer() {
+        if (state.isModalOpen) {
+          closeSettingsModal();
+        }
+        clearDeleteConfirmation();
+        state.isHistoryOpen = true;
+        document.body.classList.remove('cursor-hidden');
+        clearCursorIdleTimer();
+        els.historyDrawerModal.classList.add('is-open');
+        renderHistoryList();
+        fetchBgImagesList({ silent: false });
+      }
+
+      function closeHistoryDrawer() {
+        clearDeleteConfirmation();
+        state.isHistoryOpen = false;
+        els.historyDrawerModal.classList.remove('is-open');
+        resetCursorIdleTimer();
       }
 
       // Extract readable error message from GitHub API response
@@ -1477,7 +2259,9 @@
             return;
           }
 
+          state.currentBackdropName = filename;
           showToast(`背板已成功上傳：${filename}`, 'success', { duration: 3800 });
+          fetchBgImagesList({ silent: true });
         } catch (err) {
           loadingToast.dismiss();
           showToast(`上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6000 });
@@ -1506,6 +2290,9 @@
       }
 
       function openSettingsModal(alertMessage = '') {
+        if (state.isHistoryOpen) {
+          closeHistoryDrawer();
+        }
         populateSettingsForm();
 
         if (alertMessage) {
@@ -1571,6 +2358,8 @@
         els.modalAlert.textContent = '';
         els.modalAlert.classList.remove('is-visible');
 
+        state.historyItems = [];
+        updateHistoryCountBadge();
         clearBackdropDisplay('請移至右下角設定並上傳活動背板');
         showToast('已清除所有本機設定', 'warning', { duration: 2800 });
       }
@@ -1587,12 +2376,12 @@
         document.body.classList.remove('cursor-hidden');
         clearCursorIdleTimer();
 
-        if (state.isModalOpen || state.isPointerOnDock || state.isUploading) {
+        if (state.isModalOpen || state.isHistoryOpen || state.isPointerOnDock || state.isUploading) {
           return;
         }
 
         state.idleTimerId = window.setTimeout(() => {
-          if (!state.isModalOpen && !state.isPointerOnDock && !state.isUploading) {
+          if (!state.isModalOpen && !state.isHistoryOpen && !state.isPointerOnDock && !state.isUploading) {
             document.body.classList.add('cursor-hidden');
           }
         }, CURSOR_IDLE_MS);
@@ -1611,9 +2400,18 @@
       function bindEvents() {
         els.uploadBtn.addEventListener('click', handleUploadButtonClick);
         els.fileInput.addEventListener('change', handleFileSelected);
+        els.historyBtn.addEventListener('click', openHistoryDrawer);
         els.fitBtn.addEventListener('click', toggleFitMode);
         els.fullscreenBtn.addEventListener('click', toggleFullscreen);
         els.settingsBtn.addEventListener('click', () => openSettingsModal());
+
+        els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
+        els.refreshHistoryBtn.addEventListener('click', () => fetchBgImagesList({ silent: false }));
+        els.historyDrawerModal.addEventListener('click', (e) => {
+          if (e.target === els.historyDrawerModal) {
+            closeHistoryDrawer();
+          }
+        });
 
         els.closeModalBtn.addEventListener('click', closeSettingsModal);
         els.settingsModal.addEventListener('click', (e) => {
@@ -1631,8 +2429,12 @@
         });
 
         document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && state.isModalOpen) {
-            closeSettingsModal();
+          if (e.key === 'Escape') {
+            if (state.isModalOpen) {
+              closeSettingsModal();
+            } else if (state.isHistoryOpen) {
+              closeHistoryDrawer();
+            }
           }
         });
 
