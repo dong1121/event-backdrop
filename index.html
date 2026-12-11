@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>活動背板展示</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Crect x='5' y='8' width='22' height='16' rx='2.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='11.5' cy='13.5' r='1.75' fill='%23ffffff'/%3E%3Cpath d='M7 22l6-5.5 4.2 3.8 3.2-2.8L25 22' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --glass-bg: rgba(20, 20, 20, 0.78);
+      --glass-bg-strong: rgba(18, 18, 20, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-hover: rgba(255, 255, 255, 0.26);
+      --text-primary: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.62);
+      --text-muted: rgba(255, 255, 255, 0.36);
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 8px;
+      --transition-fade: opacity 0.3s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #000000;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    body.cursor-hidden,
+    body.cursor-hidden * {
+      cursor: none !important;
+    }
+
+    /* Full-bleed Backdrop Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      background-color: #000000;
+      overflow: hidden;
+    }
+
+    .backdrop-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      will-change: opacity;
+    }
+
+    .stage.fit-contain .backdrop-img {
+      object-fit: contain;
+    }
+
+    .backdrop-img.is-visible {
+      opacity: 1;
+    }
+
+    /* Empty State Hint */
+    .empty-state {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.3s ease;
+      z-index: 5;
+    }
+
+    .empty-state.is-hidden {
+      opacity: 0;
+    }
+
+    .empty-state-icon {
+      width: 40px;
+      height: 40px;
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+
+    .empty-state-text {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Floating Control Dock (Bottom-Right Hot Zone) */
+    .dock-hotzone {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      padding: 40px 24px 24px 48px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0.04;
+      transition: opacity 0.3s ease, border-color 0.2s ease;
+    }
+
+    body.cursor-hidden .dock {
+      opacity: 0;
+    }
+
+    .dock-hotzone:hover .dock,
+    .dock-hotzone:focus-within .dock,
+    .dock-hotzone.is-revealed .dock,
+    .dock-hotzone.is-busy .dock {
+      opacity: 1;
+    }
+
+    .dock-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.12s ease, color 0.18s ease;
+      outline: none;
+    }
+
+    .dock-btn:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .dock-btn:active {
+      transform: scale(0.94);
+    }
+
+    .dock-btn:focus-visible {
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.75);
+    }
+
+    .dock-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .dock-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    /* Pure CSS Tooltip */
+    .dock-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 12px);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .dock-btn:hover::after,
+    .dock-btn:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      margin: 0 2px;
+    }
+
+    /* Spinner Animation */
+    .spin {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Toast Notifications (Top-Right) */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: none;
+      max-width: min(420px, calc(100vw - 40px));
+    }
+
+    .toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      cursor: pointer;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+    }
+
+    .toast--loading .toast-icon {
+      color: var(--accent);
+    }
+
+    .toast--success {
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .toast--success .toast-icon {
+      color: var(--success);
+    }
+
+    .toast--warning {
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .toast--warning .toast-icon {
+      color: var(--warning);
+    }
+
+    .toast--error {
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    .toast--error .toast-icon {
+      color: var(--danger);
+    }
+
+    .toast-body {
+      word-break: break-word;
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      padding: 24px;
+      border-radius: 18px;
+      background: rgba(22, 22, 24, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.25s ease;
+      user-select: text;
+    }
+
+    .modal-backdrop.is-open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .modal-close svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .modal-alert {
+      display: none;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fde68a;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .modal-alert.is-visible {
+      display: block;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .form-badge {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-input.has-toggle {
+      padding-right: 40px;
+    }
+
+    .form-input::placeholder {
+      color: rgba(255, 255, 255, 0.28);
+    }
+
+    .form-input:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .form-input:focus {
+      border-color: rgba(59, 130, 246, 0.8);
+      background: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+    }
+
+    .toggle-visibility-btn {
+      position: absolute;
+      right: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .toggle-visibility-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .toggle-visibility-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .form-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, opacity 0.18s ease;
+      outline: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      border: 1px solid transparent;
+      background: var(--accent);
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-danger {
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 480px) {
+      .dock-hotzone {
+        padding: 28px 16px 16px 28px;
+      }
+
+      .modal {
+        padding: 20px;
+      }
+
+      .modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Backdrop Stage (Dual-layer for seamless fade transitions) -->
+  <main class="stage" id="stage" aria-label="活動背板展示區">
+    <img class="backdrop-img" id="backdropA" alt="" decoding="async">
+    <img class="backdrop-img" id="backdropB" alt="" decoding="async">
+  </main>
+
+  <!-- Empty State -->
+  <div class="empty-state" id="emptyState" aria-live="polite">
+    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+      <circle cx="8.5" cy="9.5" r="1.5"></circle>
+      <path d="M21 15l-4.5-4.5L9 18"></path>
+      <path d="M13 14l-2.5-2.5L4 18"></path>
+    </svg>
+    <p class="empty-state-text" id="emptyStateText">請移至右下角設定並上傳活動背板</p>
+  </div>
+
+  <!-- Hidden File Input -->
+  <input type="file" id="fileInput" class="sr-only" accept="image/*" aria-hidden="true">
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <!-- Floating Dock (Bottom-Right Hot Zone) -->
+  <div class="dock-hotzone" id="dockHotzone">
+    <nav class="dock" id="dock" aria-label="背板控制列">
+      <button type="button" class="dock-btn" id="uploadBtn" data-tooltip="上傳背板圖片" aria-label="上傳背板圖片">
+        <span id="uploadBtnIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="dock-btn" id="fitBtn" data-tooltip="比例：滿版裁切 (Cover)" aria-label="切換背景顯示比例">
+        <span id="fitBtnIcon" aria-hidden="true"></span>
+      </button>
+
+      <button type="button" class="dock-btn" id="fullscreenBtn" data-tooltip="進入全螢幕" aria-label="切換全螢幕">
+        <span id="fullscreenBtnIcon" aria-hidden="true"></span>
+      </button>
+
+      <span class="dock-divider" aria-hidden="true"></span>
+
+      <button type="button" class="dock-btn" id="settingsBtn" data-tooltip="系統設定" aria-label="開啟系統設定">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsModalTitle">GitHub 儲存庫設定</h2>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="關閉設定視窗">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-alert" id="modalAlert" role="alert"></div>
+
+      <form id="settingsForm" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="inputOwner">
+            <span>GitHub Owner</span>
+            <span class="form-badge" id="ownerBadge">帳號或組織名稱</span>
+          </label>
+          <input type="text" class="form-input" id="inputOwner" placeholder="例如：your-username" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputRepo">
+            <span>Repository Name</span>
+            <span class="form-badge" id="repoBadge">儲存庫名稱</span>
+          </label>
+          <input type="text" class="form-input" id="inputRepo" placeholder="例如：event-backdrop" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputBranch">
+            <span>Branch</span>
+            <span class="form-badge">預設 main</span>
+          </label>
+          <input type="text" class="form-input" id="inputBranch" placeholder="main" autocomplete="off" spellcheck="false">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="inputToken">
+            <span>Personal Access Token (PAT)</span>
+            <span class="form-badge">僅存於本機瀏覽器</span>
+          </label>
+          <div class="input-wrap">
+            <input type="password" class="form-input has-toggle" id="inputToken" placeholder="github_pat_..." autocomplete="off" spellcheck="false">
+            <button type="button" class="toggle-visibility-btn" id="toggleTokenBtn" aria-label="顯示或隱藏 Token" title="顯示 / 隱藏 Token">
+              <span id="toggleTokenIcon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="form-hint">僅上傳背板時需要；請使用具備目標 Repo <strong>Contents: Read and write</strong> 權限的 Fine-grained PAT。</p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="clearSettingsBtn">清除設定</button>
+          <button type="submit" class="btn btn-primary">儲存並重新載入背板</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEYS = {
+        OWNER: 'backdrop_gh_owner',
+        REPO: 'backdrop_gh_repo',
+        BRANCH: 'backdrop_gh_branch',
+        TOKEN: 'backdrop_gh_token',
+        FIT_MODE: 'backdrop_fit_mode'
+      };
+
+      const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif)$/i;
+      const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+      const MAX_CANVAS_DIMENSION = 3840;
+      const CURSOR_IDLE_MS = 3000;
+
+      // Inline SVG Icons
+      const ICONS = {
+        upload: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        `,
+        spinner: `
+          <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+        `,
+        fitCover: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <polyline points="8 9 5.5 9 5.5 11.5"></polyline>
+            <polyline points="16 15 18.5 15 18.5 12.5"></polyline>
+            <line x1="5.5" y1="9" x2="10" y2="13.5"></line>
+            <line x1="18.5" y1="15" x2="14" y2="10.5"></line>
+          </svg>
+        `,
+        fitContain: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <rect x="7" y="7.5" width="10" height="9" rx="1"></rect>
+          </svg>
+        `,
+        fullscreenEnter: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        `,
+        fullscreenExit: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        `,
+        eyeOpen: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        `,
+        eyeClosed: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        `,
+        toastSuccess: `
+          <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="9 12 11.2 14.2 15.5 9.8"></polyline>
+          </svg>
+        `,
+        toastWarning: `
+          <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        `,
+        toastError: `
+          <svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+        `,
+        toastLoading: `
+          <svg class="toast-icon spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+        `
+      };
+
+      // DOM References
+      const els = {
+        stage: document.getElementById('stage'),
+        backdropLayers: [
+          document.getElementById('backdropA'),
+          document.getElementById('backdropB')
+        ],
+        emptyState: document.getElementById('emptyState'),
+        emptyStateText: document.getElementById('emptyStateText'),
+        fileInput: document.getElementById('fileInput'),
+        toastContainer: document.getElementById('toastContainer'),
+        dockHotzone: document.getElementById('dockHotzone'),
+        uploadBtn: document.getElementById('uploadBtn'),
+        uploadBtnIcon: document.getElementById('uploadBtnIcon'),
+        fitBtn: document.getElementById('fitBtn'),
+        fitBtnIcon: document.getElementById('fitBtnIcon'),
+        fullscreenBtn: document.getElementById('fullscreenBtn'),
+        fullscreenBtnIcon: document.getElementById('fullscreenBtnIcon'),
+        settingsBtn: document.getElementById('settingsBtn'),
+        settingsModal: document.getElementById('settingsModal'),
+        closeModalBtn: document.getElementById('closeModalBtn'),
+        modalAlert: document.getElementById('modalAlert'),
+        settingsForm: document.getElementById('settingsForm'),
+        inputOwner: document.getElementById('inputOwner'),
+        inputRepo: document.getElementById('inputRepo'),
+        inputBranch: document.getElementById('inputBranch'),
+        inputToken: document.getElementById('inputToken'),
+        ownerBadge: document.getElementById('ownerBadge'),
+        repoBadge: document.getElementById('repoBadge'),
+        toggleTokenBtn: document.getElementById('toggleTokenBtn'),
+        toggleTokenIcon: document.getElementById('toggleTokenIcon'),
+        clearSettingsBtn: document.getElementById('clearSettingsBtn')
+      };
+
+      // Application State
+      const state = {
+        activeLayerIndex: -1,
+        currentObjectUrl: null,
+        hasBackdrop: false,
+        isUploading: false,
+        isModalOpen: false,
+        isPointerOnDock: false,
+        idleTimerId: null,
+        touchRevealTimerId: null,
+        loadSequence: 0,
+        autoDetectedOwner: false,
+        autoDetectedRepo: false
+      };
+
+      // Safe localStorage wrapper
+      const storage = {
+        get(key) {
+          try {
+            return window.localStorage.getItem(key) || '';
+          } catch (_) {
+            return '';
+          }
+        },
+        set(key, value) {
+          try {
+            window.localStorage.setItem(key, value);
+          } catch (_) {
+            // Ignore storage quota / privacy mode errors
+          }
+        },
+        remove(key) {
+          try {
+            window.localStorage.removeItem(key);
+          } catch (_) {
+            // Ignore errors
+          }
+        }
+      };
+
+      // Parse Owner & Repo from *.github.io URL if available
+      function parseGitHubPagesUrl() {
+        const host = (window.location.hostname || '').toLowerCase();
+        if (!host.endsWith('.github.io')) {
+          return { owner: '', repo: '', detected: false };
+        }
+        const owner = host.slice(0, -'.github.io'.length);
+        if (!owner) {
+          return { owner: '', repo: '', detected: false };
+        }
+        const segments = (window.location.pathname || '').split('/').filter(Boolean);
+        let repo = host;
+        if (segments.length > 0 && segments[0].toLowerCase() !== 'index.html') {
+          try {
+            repo = decodeURIComponent(segments[0]);
+          } catch (_) {
+            repo = segments[0];
+          }
+        }
+        return { owner, repo, detected: true };
+      }
+
+      // Load effective config (localStorage with GitHub Pages auto-detection fallback)
+      function getConfig() {
+        const detected = parseGitHubPagesUrl();
+        const storedOwner = storage.get(STORAGE_KEYS.OWNER).trim();
+        const storedRepo = storage.get(STORAGE_KEYS.REPO).trim();
+        const storedBranch = storage.get(STORAGE_KEYS.BRANCH).trim();
+        const storedToken = storage.get(STORAGE_KEYS.TOKEN).trim();
+        const storedFitMode = storage.get(STORAGE_KEYS.FIT_MODE).trim();
+
+        return {
+          owner: storedOwner || detected.owner,
+          repo: storedRepo || detected.repo,
+          branch: storedBranch || 'main',
+          token: storedToken,
+          fitMode: storedFitMode === 'contain' ? 'contain' : 'cover',
+          ownerAutoDetected: state.autoDetectedOwner || (!storedOwner && Boolean(detected.owner)),
+          repoAutoDetected: state.autoDetectedRepo || (!storedRepo && Boolean(detected.repo))
+        };
+      }
+
+      // Persist auto-detected owner/repo on first visit if on *.github.io
+      function bootstrapDetectedConfig() {
+        const detected = parseGitHubPagesUrl();
+        if (detected.detected) {
+          if (!storage.get(STORAGE_KEYS.OWNER) && detected.owner) {
+            storage.set(STORAGE_KEYS.OWNER, detected.owner);
+            state.autoDetectedOwner = true;
+          }
+          if (!storage.get(STORAGE_KEYS.REPO) && detected.repo) {
+            storage.set(STORAGE_KEYS.REPO, detected.repo);
+            state.autoDetectedRepo = true;
+          }
+        }
+        if (!storage.get(STORAGE_KEYS.BRANCH)) {
+          storage.set(STORAGE_KEYS.BRANCH, 'main');
+        }
+        if (!storage.get(STORAGE_KEYS.FIT_MODE)) {
+          storage.set(STORAGE_KEYS.FIT_MODE, 'cover');
+        }
+      }
+
+      // Toast Notification System
+      function showToast(message, type = 'info', options = {}) {
+        const { duration = 3500, sticky = false } = options;
+        const toast = document.createElement('div');
+        toast.className = `toast toast--${type}`;
+
+        let iconHtml = ICONS.toastSuccess;
+        if (type === 'loading') iconHtml = ICONS.toastLoading;
+        else if (type === 'warning') iconHtml = ICONS.toastWarning;
+        else if (type === 'error') iconHtml = ICONS.toastError;
+
+        toast.innerHTML = iconHtml;
+        const body = document.createElement('div');
+        body.className = 'toast-body';
+        body.textContent = message;
+        toast.appendChild(body);
+
+        els.toastContainer.appendChild(toast);
+
+        requestAnimationFrame(() => {
+          toast.classList.add('is-visible');
+        });
+
+        let dismissed = false;
+        let timeoutId = null;
+
+        const dismiss = () => {
+          if (dismissed) return;
+          dismissed = true;
+          if (timeoutId) clearTimeout(timeoutId);
+          toast.classList.remove('is-visible');
+          window.setTimeout(() => {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 260);
+        };
+
+        toast.addEventListener('click', dismiss);
+
+        if (!sticky && duration > 0) {
+          timeoutId = window.setTimeout(dismiss, duration);
+        }
+
+        return {
+          update(nextMessage) {
+            body.textContent = nextMessage;
+          },
+          dismiss
+        };
+      }
+
+      // Empty State Control
+      function setEmptyState(visible, text) {
+        if (typeof text === 'string') {
+          els.emptyStateText.textContent = text;
+        }
+        els.emptyState.classList.toggle('is-hidden', !visible);
+      }
+
+      // Backdrop Display with Dual-Layer Crossfade
+      function displayBackdrop(imageUrl, { isObjectUrl = false } = {}) {
+        const seq = ++state.loadSequence;
+        const nextIndex = state.activeLayerIndex === 0 ? 1 : 0;
+        const nextImg = els.backdropLayers[nextIndex];
+        const prevImg = state.activeLayerIndex >= 0 ? els.backdropLayers[state.activeLayerIndex] : null;
+        const prevObjectUrl = state.currentObjectUrl;
+
+        return new Promise((resolve, reject) => {
+          const loader = new Image();
+          loader.decoding = 'async';
+
+          loader.onload = () => {
+            if (seq !== state.loadSequence) {
+              if (isObjectUrl) URL.revokeObjectURL(imageUrl);
+              resolve(false);
+              return;
+            }
+
+            nextImg.classList.remove('is-visible');
+            nextImg.src = imageUrl;
+            nextImg.style.zIndex = '2';
+            if (prevImg) prevImg.style.zIndex = '1';
+
+            // Force style calculation before transitioning opacity
+            void nextImg.offsetWidth;
+            nextImg.classList.add('is-visible');
+
+            if (prevImg && prevImg !== nextImg) {
+              window.setTimeout(() => {
+                if (state.activeLayerIndex === nextIndex) {
+                  prevImg.classList.remove('is-visible');
+                  prevImg.removeAttribute('src');
+                }
+                if (prevObjectUrl && prevObjectUrl !== imageUrl) {
+                  URL.revokeObjectURL(prevObjectUrl);
+                }
+              }, 320);
+            } else if (prevObjectUrl && prevObjectUrl !== imageUrl) {
+              URL.revokeObjectURL(prevObjectUrl);
+            }
+
+            state.activeLayerIndex = nextIndex;
+            state.currentObjectUrl = isObjectUrl ? imageUrl : null;
+            state.hasBackdrop = true;
+            setEmptyState(false);
+            resolve(true);
+          };
+
+          loader.onerror = () => {
+            if (isObjectUrl) URL.revokeObjectURL(imageUrl);
+            reject(new Error('圖片載入失敗'));
+          };
+
+          loader.src = imageUrl;
+        });
+      }
+
+      function clearBackdropDisplay(emptyHint = '請移至右下角設定並上傳活動背板') {
+        state.loadSequence++;
+        els.backdropLayers.forEach((img) => {
+          img.classList.remove('is-visible');
+          img.removeAttribute('src');
+        });
+        if (state.currentObjectUrl) {
+          URL.revokeObjectURL(state.currentObjectUrl);
+          state.currentObjectUrl = null;
+        }
+        state.activeLayerIndex = -1;
+        state.hasBackdrop = false;
+        setEmptyState(true, emptyHint);
+      }
+
+      // Fit Mode Management
+      function applyFitMode(mode, persist = true) {
+        const normalized = mode === 'contain' ? 'contain' : 'cover';
+        els.stage.classList.toggle('fit-contain', normalized === 'contain');
+
+        if (normalized === 'cover') {
+          els.fitBtnIcon.innerHTML = ICONS.fitCover;
+          els.fitBtn.dataset.tooltip = '比例：滿版裁切 (Cover) — 點擊切換';
+          els.fitBtn.setAttribute('aria-label', '目前為滿版裁切，點擊切換為完整顯示');
+        } else {
+          els.fitBtnIcon.innerHTML = ICONS.fitContain;
+          els.fitBtn.dataset.tooltip = '比例：完整顯示 (Contain) — 點擊切換';
+          els.fitBtn.setAttribute('aria-label', '目前為完整顯示，點擊切換為滿版裁切');
+        }
+
+        if (persist) {
+          storage.set(STORAGE_KEYS.FIT_MODE, normalized);
+        }
+      }
+
+      function toggleFitMode() {
+        const isContain = els.stage.classList.contains('fit-contain');
+        const nextMode = isContain ? 'cover' : 'contain';
+        applyFitMode(nextMode, true);
+        showToast(
+          nextMode === 'cover' ? '已切換為滿版裁切 (Cover)' : '已切換為完整顯示 (Contain)',
+          'success',
+          { duration: 1800 }
+        );
+      }
+
+      // Fullscreen Management
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+
+      function updateFullscreenUI() {
+        const isFs = Boolean(getFullscreenElement());
+        els.fullscreenBtnIcon.innerHTML = isFs ? ICONS.fullscreenExit : ICONS.fullscreenEnter;
+        els.fullscreenBtn.dataset.tooltip = isFs ? '退出全螢幕' : '進入全螢幕';
+        els.fullscreenBtn.setAttribute('aria-label', isFs ? '退出全螢幕' : '進入全螢幕');
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!getFullscreenElement()) {
+            const target = document.documentElement;
+            if (target.requestFullscreen) {
+              await target.requestFullscreen();
+            } else if (target.webkitRequestFullscreen) {
+              target.webkitRequestFullscreen();
+            } else {
+              showToast('此瀏覽器不支援全螢幕 API', 'warning');
+            }
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            }
+          }
+        } catch (err) {
+          showToast(`無法切換全螢幕：${err.message || '瀏覽器拒絕請求'}`, 'warning');
+        }
+      }
+
+      // GitHub API: Load Latest Backdrop
+      async function fetchBgDirectory(owner, repo, branch, token) {
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/bg?ref=${encodeURIComponent(branch)}`;
+        const headers = {
+          'Accept': 'application/vnd.github+json'
+        };
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        return fetch(endpoint, {
+          method: 'GET',
+          headers,
+          cache: 'no-store'
+        });
+      }
+
+      async function loadLatestBackdrop() {
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          clearBackdropDisplay('請移至右下角設定並上傳活動背板');
+          return;
+        }
+
+        try {
+          let response = await fetchBgDirectory(config.owner, config.repo, config.branch, config.token);
+
+          // If stored token is invalid (401), try unauthenticated fetch for public repos
+          if (response.status === 401 && config.token) {
+            showToast('儲存的 GitHub Token 無效或已過期，已嘗試以公開模式讀取背板', 'warning', { duration: 4500 });
+            response = await fetchBgDirectory(config.owner, config.repo, config.branch, '');
+          }
+
+          if (response.status === 404) {
+            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+            return;
+          }
+
+          if (!response.ok) {
+            const errMsg = await extractGitHubErrorMessage(response);
+            if (!state.hasBackdrop) {
+              clearBackdropDisplay('無法載入活動背板，請檢查右下角系統設定');
+            }
+            showToast(`載入背板失敗 (${response.status})：${errMsg}`, 'error', { duration: 5500 });
+            return;
+          }
+
+          const items = await response.json();
+          if (!Array.isArray(items)) {
+            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+            return;
+          }
+
+          const imageFiles = items
+            .filter((item) => item && item.type === 'file' && typeof item.name === 'string' && IMAGE_EXT_REGEX.test(item.name) && item.download_url)
+            .sort((a, b) => (a.name < b.name ? 1 : a.name > b.name ? -1 : 0));
+
+          if (imageFiles.length === 0) {
+            clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
+            return;
+          }
+
+          const latest = imageFiles[0];
+          await displayBackdrop(latest.download_url);
+        } catch (err) {
+          if (!state.hasBackdrop) {
+            clearBackdropDisplay('載入背板時發生網路錯誤，請稍後重試');
+          }
+          showToast(`無法連線至 GitHub：${err.message || '請檢查網路狀態'}`, 'error', { duration: 5500 });
+        }
+      }
+
+      // Extract readable error message from GitHub API response
+      async function extractGitHubErrorMessage(response) {
+        let apiMessage = '';
+        try {
+          const data = await response.json();
+          if (data && typeof data.message === 'string') {
+            apiMessage = data.message;
+          }
+        } catch (_) {
+          // Non-JSON response
+        }
+
+        switch (response.status) {
+          case 401:
+            return 'Token 無效或已過期，請重新確認 Personal Access Token';
+          case 403:
+            if (apiMessage.toLowerCase().includes('rate limit')) {
+              return '已達 GitHub API 速率限制，建議設定 Token 後再試';
+            }
+            return '權限不足，請確認 PAT 具備目標 Repo 的 Contents: Read and write 權限';
+          case 404:
+            return '找不到指定的儲存庫或分支，請檢查 Owner、Repo 與 Branch 設定';
+          case 409:
+            return '檔案寫入發生版本衝突，請重新嘗試上傳';
+          case 422:
+            return `請求參數無效${apiMessage ? `（${apiMessage}）` : ''}`;
+          default:
+            return apiMessage || response.statusText || '未知錯誤';
+        }
+      }
+
+      // Timestamp Filename Helper (Local Time: bg_YYYYMMDD_HHMMSS.ext)
+      function generateTimestampFilename(extension) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const y = now.getFullYear();
+        const m = pad(now.getMonth() + 1);
+        const d = pad(now.getDate());
+        const hh = pad(now.getHours());
+        const mm = pad(now.getMinutes());
+        const ss = pad(now.getSeconds());
+        const cleanExt = (extension || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+        return `bg_${y}${m}${d}_${hh}${mm}${ss}.${cleanExt}`;
+      }
+
+      function inferImageExtension(file) {
+        const nameMatch = (file.name || '').match(/\.([a-zA-Z0-9]+)$/);
+        if (nameMatch) {
+          const ext = nameMatch[1].toLowerCase();
+          if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) {
+            return ext === 'jpeg' ? 'jpg' : ext;
+          }
+        }
+        const mimeMap = {
+          'image/jpeg': 'jpg',
+          'image/png': 'png',
+          'image/webp': 'webp',
+          'image/gif': 'gif'
+        };
+        return mimeMap[file.type] || 'jpg';
+      }
+
+      function formatMB(bytes) {
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      // Compress oversized image (> 5 MB) using HTML5 Canvas (max width 3840px, JPEG)
+      function compressImageFile(file) {
+        return new Promise((resolve, reject) => {
+          const tempUrl = URL.createObjectURL(file);
+          const img = new Image();
+
+          img.onload = () => {
+            URL.revokeObjectURL(tempUrl);
+            let { naturalWidth: width, naturalHeight: height } = img;
+            if (!width || !height) {
+              reject(new Error('無法讀取圖片尺寸'));
+              return;
+            }
+
+            const maxSide = Math.max(width, height);
+            if (maxSide > MAX_CANVAS_DIMENSION) {
+              const scale = MAX_CANVAS_DIMENSION / maxSide;
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              reject(new Error('無法初始化 Canvas 壓縮環境'));
+              return;
+            }
+
+            // Fill black background behind transparent PNGs when converting to JPEG
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+
+            const exportBlob = (quality) => new Promise((res) => {
+              canvas.toBlob((blob) => res(blob), 'image/jpeg', quality);
+            });
+
+            (async () => {
+              let blob = await exportBlob(0.88);
+              if (blob && blob.size > MAX_UPLOAD_BYTES) {
+                blob = await exportBlob(0.76);
+              }
+              if (blob && blob.size > MAX_UPLOAD_BYTES) {
+                blob = await exportBlob(0.62);
+              }
+              if (!blob) {
+                reject(new Error('圖片壓縮失敗'));
+                return;
+              }
+              resolve(blob);
+            })();
+          };
+
+          img.onerror = () => {
+            URL.revokeObjectURL(tempUrl);
+            reject(new Error('圖片解碼失敗，無法壓縮'));
+          };
+
+          img.src = tempUrl;
+        });
+      }
+
+      // Convert File/Blob to pure Base64 string (without Data URL prefix)
+      function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = typeof reader.result === 'string' ? reader.result : '';
+            const commaIndex = result.indexOf(',');
+            if (commaIndex === -1) {
+              reject(new Error('Base64 轉換失敗'));
+              return;
+            }
+            resolve(result.slice(commaIndex + 1));
+          };
+          reader.onerror = () => reject(new Error('讀取檔案失敗'));
+          reader.readAsDataURL(blob);
+        });
+      }
+
+      // Upload Flow
+      function setUploadingState(isUploading) {
+        state.isUploading = isUploading;
+        els.uploadBtn.disabled = isUploading;
+        els.dockHotzone.classList.toggle('is-busy', isUploading);
+        els.uploadBtnIcon.innerHTML = isUploading ? ICONS.spinner : ICONS.upload;
+        els.uploadBtn.dataset.tooltip = isUploading ? '背板上傳中...' : '上傳背板圖片';
+      }
+
+      function handleUploadButtonClick() {
+        if (state.isUploading) return;
+
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+
+        if (missing.length > 0) {
+          openSettingsModal(`上傳背板前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+
+        els.fileInput.value = '';
+        els.fileInput.click();
+      }
+
+      async function handleFileSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+
+        const isImage = (file.type && file.type.startsWith('image/')) || IMAGE_EXT_REGEX.test(file.name || '');
+        if (!isImage) {
+          showToast('請選擇有效的圖片檔案（JPG、PNG、WebP、GIF）', 'warning', { duration: 4000 });
+          return;
+        }
+
+        // 1. Instant zero-latency local preview
+        const previewUrl = URL.createObjectURL(file);
+        try {
+          await displayBackdrop(previewUrl, { isObjectUrl: true });
+        } catch (_) {
+          showToast('無法預覽所選圖片，請確認檔案是否損毀', 'error', { duration: 4500 });
+          return;
+        }
+
+        // 2. Verify credentials again before GitHub upload
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          openSettingsModal('已先顯示本機預覽，但缺少 GitHub 設定或 Token，請補齊後重新上傳以同步至雲端。');
+          return;
+        }
+
+        setUploadingState(true);
+        const loadingToast = showToast('正在準備並上傳背板至 GitHub...', 'loading', { sticky: true });
+
+        try {
+          let payloadBlob = file;
+          let ext = inferImageExtension(file);
+
+          // 3. Handle oversized files (> 5 MB)
+          if (file.size > MAX_UPLOAD_BYTES) {
+            if (file.type === 'image/gif') {
+              loadingToast.dismiss();
+              showToast(
+                `GIF 檔案超過 5 MB（目前 ${formatMB(file.size)}），已維持本機預覽但略過上傳，請壓縮後再試。`,
+                'warning',
+                { duration: 6000 }
+              );
+              return;
+            }
+
+            loadingToast.update(`圖片超過 5 MB（${formatMB(file.size)}），正在等比例最佳化壓縮...`);
+            const compressed = await compressImageFile(file);
+            payloadBlob = compressed;
+            ext = 'jpg';
+            loadingToast.update(`已最佳化（${formatMB(file.size)} → ${formatMB(compressed.size)}），上傳至 GitHub 中...`);
+          } else {
+            loadingToast.update('正在上傳背板至 GitHub...');
+          }
+
+          const base64Content = await blobToBase64(payloadBlob);
+          const filename = generateTimestampFilename(ext);
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/bg/${encodeURIComponent(filename)}`;
+
+          const response = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload backdrop: ${filename}`,
+              content: base64Content,
+              branch: config.branch
+            })
+          });
+
+          loadingToast.dismiss();
+
+          if (!response.ok) {
+            const errMsg = await extractGitHubErrorMessage(response);
+            showToast(`上傳失敗 (${response.status})：${errMsg}`, 'error', { duration: 6500 });
+            return;
+          }
+
+          showToast(`背板已成功上傳：${filename}`, 'success', { duration: 3800 });
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6000 });
+        } finally {
+          setUploadingState(false);
+        }
+      }
+
+      // Settings Modal Management
+      function setTokenVisibility(visible) {
+        els.inputToken.type = visible ? 'text' : 'password';
+        els.toggleTokenIcon.innerHTML = visible ? ICONS.eyeClosed : ICONS.eyeOpen;
+        els.toggleTokenBtn.setAttribute('aria-label', visible ? '隱藏 Token' : '顯示 Token');
+      }
+
+      function populateSettingsForm() {
+        const config = getConfig();
+        els.inputOwner.value = config.owner;
+        els.inputRepo.value = config.repo;
+        els.inputBranch.value = config.branch || 'main';
+        els.inputToken.value = config.token;
+
+        els.ownerBadge.textContent = config.ownerAutoDetected ? '已自動從網址偵測' : '帳號或組織名稱';
+        els.repoBadge.textContent = config.repoAutoDetected ? '已自動從網址偵測' : '儲存庫名稱';
+        setTokenVisibility(false);
+      }
+
+      function openSettingsModal(alertMessage = '') {
+        populateSettingsForm();
+
+        if (alertMessage) {
+          els.modalAlert.textContent = alertMessage;
+          els.modalAlert.classList.add('is-visible');
+        } else {
+          els.modalAlert.textContent = '';
+          els.modalAlert.classList.remove('is-visible');
+        }
+
+        state.isModalOpen = true;
+        document.body.classList.remove('cursor-hidden');
+        clearCursorIdleTimer();
+        els.settingsModal.classList.add('is-open');
+
+        // Focus first missing field, or owner input
+        window.setTimeout(() => {
+          if (!els.inputOwner.value.trim()) els.inputOwner.focus();
+          else if (!els.inputRepo.value.trim()) els.inputRepo.focus();
+          else if (!els.inputToken.value.trim()) els.inputToken.focus();
+          else els.inputOwner.focus();
+        }, 60);
+      }
+
+      function closeSettingsModal() {
+        state.isModalOpen = false;
+        els.settingsModal.classList.remove('is-open');
+        resetCursorIdleTimer();
+      }
+
+      function handleSaveSettings(event) {
+        event.preventDefault();
+
+        const owner = els.inputOwner.value.trim();
+        const repo = els.inputRepo.value.trim();
+        const branch = els.inputBranch.value.trim() || 'main';
+        const token = els.inputToken.value.trim();
+
+        storage.set(STORAGE_KEYS.OWNER, owner);
+        storage.set(STORAGE_KEYS.REPO, repo);
+        storage.set(STORAGE_KEYS.BRANCH, branch);
+        storage.set(STORAGE_KEYS.TOKEN, token);
+        state.autoDetectedOwner = false;
+        state.autoDetectedRepo = false;
+
+        closeSettingsModal();
+        showToast('設定已儲存，正在重新載入最新背板...', 'success', { duration: 2400 });
+        loadLatestBackdrop();
+      }
+
+      function handleClearSettings() {
+        Object.values(STORAGE_KEYS).forEach((key) => storage.remove(key));
+        state.autoDetectedOwner = false;
+        state.autoDetectedRepo = false;
+        applyFitMode('cover', false);
+
+        els.inputOwner.value = '';
+        els.inputRepo.value = '';
+        els.inputBranch.value = 'main';
+        els.inputToken.value = '';
+        els.ownerBadge.textContent = '帳號或組織名稱';
+        els.repoBadge.textContent = '儲存庫名稱';
+        els.modalAlert.textContent = '';
+        els.modalAlert.classList.remove('is-visible');
+
+        clearBackdropDisplay('請移至右下角設定並上傳活動背板');
+        showToast('已清除所有本機設定', 'warning', { duration: 2800 });
+      }
+
+      // Auto-hide Cursor After 3 Seconds of Inactivity
+      function clearCursorIdleTimer() {
+        if (state.idleTimerId !== null) {
+          window.clearTimeout(state.idleTimerId);
+          state.idleTimerId = null;
+        }
+      }
+
+      function resetCursorIdleTimer() {
+        document.body.classList.remove('cursor-hidden');
+        clearCursorIdleTimer();
+
+        if (state.isModalOpen || state.isPointerOnDock || state.isUploading) {
+          return;
+        }
+
+        state.idleTimerId = window.setTimeout(() => {
+          if (!state.isModalOpen && !state.isPointerOnDock && !state.isUploading) {
+            document.body.classList.add('cursor-hidden');
+          }
+        }, CURSOR_IDLE_MS);
+      }
+
+      // Touch support for bottom-right dock hot zone
+      function handleDockTouchStart() {
+        els.dockHotzone.classList.add('is-revealed');
+        if (state.touchRevealTimerId) window.clearTimeout(state.touchRevealTimerId);
+        state.touchRevealTimerId = window.setTimeout(() => {
+          els.dockHotzone.classList.remove('is-revealed');
+        }, 5000);
+      }
+
+      // Bind Event Listeners
+      function bindEvents() {
+        els.uploadBtn.addEventListener('click', handleUploadButtonClick);
+        els.fileInput.addEventListener('change', handleFileSelected);
+        els.fitBtn.addEventListener('click', toggleFitMode);
+        els.fullscreenBtn.addEventListener('click', toggleFullscreen);
+        els.settingsBtn.addEventListener('click', () => openSettingsModal());
+
+        els.closeModalBtn.addEventListener('click', closeSettingsModal);
+        els.settingsModal.addEventListener('click', (e) => {
+          if (e.target === els.settingsModal) {
+            closeSettingsModal();
+          }
+        });
+
+        els.settingsForm.addEventListener('submit', handleSaveSettings);
+        els.clearSettingsBtn.addEventListener('click', handleClearSettings);
+
+        els.toggleTokenBtn.addEventListener('click', () => {
+          const isPassword = els.inputToken.type === 'password';
+          setTokenVisibility(isPassword);
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && state.isModalOpen) {
+            closeSettingsModal();
+          }
+        });
+
+        document.addEventListener('fullscreenchange', updateFullscreenUI);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenUI);
+
+        // Cursor idle tracking
+        els.dockHotzone.addEventListener('mouseenter', () => {
+          state.isPointerOnDock = true;
+          document.body.classList.remove('cursor-hidden');
+          clearCursorIdleTimer();
+        });
+
+        els.dockHotzone.addEventListener('mouseleave', () => {
+          state.isPointerOnDock = false;
+          resetCursorIdleTimer();
+        });
+
+        els.dockHotzone.addEventListener('touchstart', handleDockTouchStart, { passive: true });
+
+        document.addEventListener('mousemove', resetCursorIdleTimer, { passive: true });
+        document.addEventListener('mousedown', resetCursorIdleTimer, { passive: true });
+      }
+
+      // Initialize App on DOMContentLoaded
+      function init() {
+        bootstrapDetectedConfig();
+        const config = getConfig();
+        applyFitMode(config.fitMode, false);
+        updateFullscreenUI();
+        setTokenVisibility(false);
+        bindEvents();
+        resetCursorIdleTimer();
+        loadLatestBackdrop();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
