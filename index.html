@@ -1080,6 +1080,12 @@
       color: var(--text-secondary);
     }
 
+    .music-source-tag.is-cloud {
+      background: rgba(34, 197, 94, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.34);
+    }
+
     .music-source-tag.is-youtube {
       background: rgba(239, 68, 68, 0.18);
       color: #fca5a5;
@@ -1299,8 +1305,8 @@
 
     .music-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       padding: 10px 14px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       flex-shrink: 0;
@@ -1310,17 +1316,19 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 4px;
       height: 34px;
+      padding: 0 6px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-secondary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
       font-family: inherit;
       cursor: pointer;
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      white-space: nowrap;
     }
 
     .music-tab-btn:hover {
@@ -1589,6 +1597,638 @@
       flex-shrink: 0;
     }
 
+    .cloud-upload-bar {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .cloud-upload-btn {
+      flex: 1;
+      height: 34px;
+    }
+
+    .cloud-track-del {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .cloud-track-del:hover {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+    }
+
+    .cloud-track-del.is-confirming {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+      padding: 0 9px;
+    }
+
+    .cloud-track-del:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .cloud-track-del svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    /* Projects & Cue List Drawer (FR-08) */
+    .projects-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 27;
+      display: flex;
+      justify-content: flex-end;
+      padding: 16px;
+      background: rgba(0, 0, 0, 0.36);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .projects-backdrop.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .projects-drawer {
+      width: min(440px, calc(100vw - 32px));
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      border-radius: 18px;
+      background: rgba(20, 20, 22, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      transform: translateX(24px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+      user-select: text;
+    }
+
+    .projects-backdrop.is-open .projects-drawer {
+      transform: translateX(0);
+    }
+
+    .projects-dirty-badge {
+      display: none;
+      align-items: center;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .projects-dirty-badge.is-visible {
+      display: inline-flex;
+    }
+
+    .projects-bar {
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      flex-shrink: 0;
+    }
+
+    .projects-select-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .projects-select {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(28, 28, 32, 0.95);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .projects-select:focus {
+      border-color: rgba(59, 130, 246, 0.8);
+    }
+
+    .projects-remote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .projects-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 12px;
+      user-select: none;
+    }
+
+    .projects-check-label input {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .projects-unsaved-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: rgba(245, 158, 11, 0.13);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fde68a;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .projects-unsaved-bar.is-visible {
+      display: flex;
+    }
+
+    .projects-inline-form {
+      display: none;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .projects-inline-form.is-visible {
+      display: flex;
+    }
+
+    .projects-edit-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .projects-scroll-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .projects-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .projects-scroll-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    .cue-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .cue-card:hover {
+      background: rgba(255, 255, 255, 0.085);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .cue-card.is-active {
+      background: rgba(59, 130, 246, 0.15);
+      border-color: rgba(59, 130, 246, 0.82);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
+    }
+
+    .cue-card.is-edit {
+      cursor: default;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .cue-edit-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cue-edit-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .cue-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cue-card.is-active .cue-num {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .cue-thumb {
+      position: relative;
+      width: 68px;
+      height: 40px;
+      border-radius: 7px;
+      background: #0c0c0f;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 10px;
+      text-align: center;
+      padding: 2px;
+      line-height: 1.2;
+    }
+
+    .cue-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cue-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cue-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cue-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cue-active-tag {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.85);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .cue-meta-row {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .cue-audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      max-width: 100%;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cue-audio-pill.is-repo {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .cue-audio-pill.is-yt {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+    }
+
+    .cue-audio-pill.is-none {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    .cue-play-indicator {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
+    .cue-card:hover .cue-play-indicator,
+    .cue-card.is-active .cue-play-indicator {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .cue-play-indicator svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    /* Inline Cue Editor Form */
+    .cue-editor {
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(28, 30, 36, 0.92);
+      border: 1px solid rgba(59, 130, 246, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cue-editor-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #bfdbfe;
+    }
+
+    .cue-field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .bg-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      max-height: 168px;
+      overflow-y: auto;
+      padding: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .bg-picker-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      padding: 0;
+      color: var(--text-secondary);
+      font-family: inherit;
+      text-align: left;
+      transition: border-color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .bg-picker-item:hover {
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    .bg-picker-item.is-selected {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.18);
+      color: #ffffff;
+    }
+
+    .bg-picker-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      padding: 4px;
+      text-align: center;
+    }
+
+    .bg-picker-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .bg-picker-caption {
+      padding: 3px 5px;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .cue-source-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .cue-editor-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .cue-editor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Projects Run-Mode Bottom Quick Audio Bar */
+    .projects-quick-audio {
+      position: relative;
+      z-index: 2;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(18, 18, 20, 0.96);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .projects-quick-audio.is-hidden {
+      display: none;
+    }
+
+    .projects-quick-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .projects-quick-track {
+      flex: 1;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-quick-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .projects-quick-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+      line-height: 0;
+      flex-shrink: 0;
+    }
+
+    .projects-quick-play:hover {
+      background: var(--accent-hover);
+    }
+
+    .projects-quick-play span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
+    .projects-quick-play svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .projects-edit-footer {
+      position: relative;
+      z-index: 2;
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(18, 18, 20, 0.96);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .projects-edit-footer.is-visible {
+      display: flex;
+    }
+
     @media (max-width: 480px) {
       .dock-hotzone {
         padding: 28px 16px 16px 28px;
@@ -1599,11 +2239,13 @@
       }
 
       .history-drawer,
-      .music-drawer {
+      .music-drawer,
+      .projects-drawer {
         width: calc(100vw - 20px);
       }
 
-      .music-backdrop {
+      .music-backdrop,
+      .projects-backdrop {
         padding: 10px;
       }
 
@@ -1639,6 +2281,7 @@
   <!-- Hidden File Inputs & Native Audio Element -->
   <input type="file" id="fileInput" class="sr-only" accept="image/*" aria-hidden="true">
   <input type="file" id="audioFileInput" class="sr-only" accept="audio/*" multiple aria-hidden="true">
+  <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
 
   <!-- Toast Container -->
@@ -1647,6 +2290,16 @@
   <!-- Floating Dock (Bottom-Right Hot Zone) -->
   <div class="dock-hotzone" id="dockHotzone">
     <nav class="dock" id="dock" aria-label="背板控制列">
+      <button type="button" class="dock-btn" id="projectsBtn" data-tooltip="專案情境包與流程卡片" aria-label="開啟專案情境包">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="4" rx="1.2"></rect>
+          <rect x="3" y="10" width="18" height="4" rx="1.2"></rect>
+          <rect x="3" y="16" width="12" height="4" rx="1.2"></rect>
+          <polygon points="18 16 22 18 18 20 18 16" fill="currentColor" stroke="none"></polygon>
+        </svg>
+        <span class="dock-btn-indicator" aria-hidden="true"></span>
+      </button>
+
       <button type="button" class="dock-btn" id="uploadBtn" data-tooltip="上傳背板圖片" aria-label="上傳背板圖片">
         <span id="uploadBtnIcon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -1666,7 +2319,7 @@
         </svg>
       </button>
 
-      <button type="button" class="dock-btn" id="musicBtn" data-tooltip="背景音樂（YouTube / 本機音檔）" aria-label="開啟背景音樂面板">
+      <button type="button" class="dock-btn" id="musicBtn" data-tooltip="背景音樂（雲端音檔 / YouTube / 本機音檔）" aria-label="開啟背景音樂面板">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 18V5l12-2v13"></path>
           <circle cx="6" cy="18" r="3"></circle>
@@ -1803,7 +2456,11 @@
 
         <!-- Mode Tabs -->
         <div class="music-tabs" role="tablist" aria-label="音源模式">
-          <button type="button" class="music-tab-btn is-active" id="musicTabYoutube" role="tab" aria-selected="true" aria-controls="musicPanelYoutube">
+          <button type="button" class="music-tab-btn is-active" id="musicTabCloud" role="tab" aria-selected="true" aria-controls="musicPanelCloud">
+            <span>雲端音檔</span>
+            <span class="music-tab-count" id="cloudAudioCountBadge">0</span>
+          </button>
+          <button type="button" class="music-tab-btn" id="musicTabYoutube" role="tab" aria-selected="false" aria-controls="musicPanelYoutube">
             <span>YouTube</span>
             <span class="music-tab-count" id="ytCountBadge">0</span>
           </button>
@@ -1813,8 +2470,24 @@
           </button>
         </div>
 
+        <!-- Cloud Audio Panel (FR-07: audio/ folder) -->
+        <div class="music-panel is-active" id="musicPanelCloud" role="tabpanel" aria-labelledby="musicTabCloud">
+          <div class="cloud-upload-bar">
+            <button type="button" class="music-pill-btn is-active cloud-upload-btn" id="uploadCloudAudioBtn">
+              <span id="uploadCloudAudioLabel">上傳音檔至雲端（上限 15 MB）</span>
+            </button>
+            <button type="button" class="icon-btn" id="refreshCloudAudioBtn" title="重新整理雲端音檔清單" aria-label="重新整理雲端音檔清單">
+              <span id="refreshCloudAudioIcon" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="music-toolbar">
+            <span>存於 Repo 的 audio/ · 跨裝置零廣告播放</span>
+          </div>
+          <div class="music-track-list" id="cloudAudioTrackList"></div>
+        </div>
+
         <!-- YouTube Panel -->
-        <div class="music-panel is-active" id="musicPanelYoutube" role="tabpanel" aria-labelledby="musicTabYoutube">
+        <div class="music-panel" id="musicPanelYoutube" role="tabpanel" aria-labelledby="musicTabYoutube">
           <form class="music-add-form" id="ytAddForm" novalidate>
             <input type="text" class="music-input" id="ytUrlInput" placeholder="貼上 YouTube 影片或播放清單網址..." autocomplete="off" spellcheck="false">
             <div class="music-add-row">
@@ -1849,6 +2522,95 @@
       </div>
 
       <div class="music-footer">快捷鍵：Space 播放/暫停 · V 淡出/淡入 · M 靜音 · ↑↓ 調音量</div>
+    </aside>
+  </div>
+
+  <!-- Projects & Cue List Drawer (FR-08) -->
+  <div class="projects-backdrop" id="projectsDrawerModal" role="dialog" aria-modal="true" aria-labelledby="projectsDrawerTitle">
+    <aside class="projects-drawer">
+      <div class="history-header">
+        <div class="history-title-group">
+          <h2 class="history-title" id="projectsDrawerTitle">專案情境包</h2>
+          <span class="projects-dirty-badge" id="projectsDirtyBadge">未儲存</span>
+        </div>
+        <div class="history-header-actions">
+          <button type="button" class="music-preview-toggle" id="projectsModeToggleBtn" title="切換執行模式與編輯模式">編輯模式</button>
+          <button type="button" class="icon-btn" id="refreshProjectsBtn" aria-label="重新整理專案設定" title="重新整理雲端專案">
+            <span id="refreshProjectsIcon" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="icon-btn" id="closeProjectsBtn" aria-label="關閉專案情境包" title="關閉 (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unsaved Changes Bar -->
+      <div class="projects-unsaved-bar" id="projectsUnsavedBar">
+        <span>有未儲存的專案變更（可先試播確認）</span>
+        <button type="button" class="music-pill-btn is-active" id="saveProjectsTopBtn" style="height:26px;font-size:11.5px;">儲存至雲端</button>
+      </div>
+
+      <!-- Project Selector & Controls Bar -->
+      <div class="projects-bar">
+        <div class="projects-select-row">
+          <select class="projects-select" id="projectSelect" aria-label="選擇活動專案"></select>
+        </div>
+
+        <!-- Run-mode Presenter Remote Toggle -->
+        <div class="projects-remote-row" id="projectsRunSubbar">
+          <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PageDown、← / PageUp）切換步驟">
+            <input type="checkbox" id="presenterRemoteCheckbox">
+            <span>啟用簡報筆切步驟</span>
+          </label>
+          <span>←/→ 或 PgUp/PgDn</span>
+        </div>
+
+        <!-- Edit-mode Project Actions -->
+        <div class="projects-edit-actions" id="projectsEditBar" style="display:none;">
+          <button type="button" class="music-mini-btn" id="newProjectBtn">＋ 新增專案</button>
+          <button type="button" class="music-mini-btn" id="renameProjectBtn">重新命名</button>
+          <button type="button" class="music-mini-btn music-mini-btn--danger" id="deleteProjectBtn">刪除專案</button>
+        </div>
+
+        <!-- Inline Project Name Input (Create / Rename without window.prompt) -->
+        <form class="projects-inline-form" id="projectNameForm" novalidate>
+          <input type="text" class="music-input" id="projectNameInput" placeholder="輸入專案名稱（如：兒童朝會）" autocomplete="off">
+          <button type="submit" class="music-pill-btn is-active" id="projectNameSubmitBtn" style="height:32px;">確定</button>
+          <button type="button" class="music-pill-btn" id="projectNameCancelBtn" style="height:32px;">取消</button>
+        </form>
+      </div>
+
+      <!-- Unified Scrollable Body (Cue List + Inline Editor) -->
+      <div class="projects-scroll-body" id="projectsScrollBody"></div>
+
+      <!-- Run-Mode Bottom Quick Audio Controls -->
+      <div class="projects-quick-audio" id="projectsQuickAudio">
+        <div class="projects-quick-top">
+          <div class="projects-quick-track" id="projectsQuickTrack">目前無播放音樂</div>
+          <div class="projects-quick-controls">
+            <button type="button" class="projects-quick-play" id="projectsQuickPlayBtn" title="播放 / 暫停 (Space)" aria-label="播放或暫停">
+              <span id="projectsQuickPlayIcon" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="music-mini-btn" id="projectsQuickFadeBtn" title="1.8 秒平滑淡出暫停或淡入播放 (V)">淡出暫停</button>
+          </div>
+        </div>
+        <div class="music-volume-row">
+          <button type="button" class="icon-btn" id="projectsQuickMuteBtn" title="靜音 / 取消靜音 (M)" aria-label="切換靜音" style="width:26px;height:26px;">
+            <span id="projectsQuickMuteIcon" aria-hidden="true"></span>
+          </button>
+          <input type="range" class="music-range" id="projectsQuickVolSlider" min="0" max="100" value="70" step="1" aria-label="快速音量調整">
+          <span class="music-volume-value" id="projectsQuickVolValue">70%</span>
+        </div>
+      </div>
+
+      <!-- Edit-Mode Bottom Action Bar -->
+      <div class="projects-edit-footer" id="projectsEditFooter">
+        <button type="button" class="music-pill-btn" id="addCueBtn">＋ 新增步驟</button>
+        <button type="button" class="music-pill-btn is-active" id="saveProjectsBottomBtn">儲存至雲端</button>
+      </div>
     </aside>
   </div>
 
@@ -1908,7 +2670,7 @@
 
         <div class="modal-actions">
           <button type="button" class="btn btn-danger" id="clearSettingsBtn">清除設定</button>
-          <button type="submit" class="btn btn-primary">儲存並重新載入背板</button>
+          <button type="submit" class="btn btn-primary">儲存並重新載入</button>
         </div>
       </form>
     </div>
@@ -1932,7 +2694,13 @@
         YT_PLAYLIST: 'backdrop_yt_playlist'
       };
 
+      const PROJECT_STORAGE_KEYS = {
+        ACTIVE_PROJECT_ID: 'backdrop_active_project_id'
+      };
+
       const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac|aac|webm|opus)$/i;
+      const CLOUD_AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac)$/i;
+      const MAX_CLOUD_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
       const FADE_DURATION_MS = 1800;
       const FADE_STEP_MS = 40;
 
@@ -2091,9 +2859,11 @@
         emptyStateText: document.getElementById('emptyStateText'),
         fileInput: document.getElementById('fileInput'),
         audioFileInput: document.getElementById('audioFileInput'),
+        cloudAudioFileInput: document.getElementById('cloudAudioFileInput'),
         localAudioPlayer: document.getElementById('localAudioPlayer'),
         toastContainer: document.getElementById('toastContainer'),
         dockHotzone: document.getElementById('dockHotzone'),
+        projectsBtn: document.getElementById('projectsBtn'),
         uploadBtn: document.getElementById('uploadBtn'),
         uploadBtnIcon: document.getElementById('uploadBtnIcon'),
         historyBtn: document.getElementById('historyBtn'),
@@ -2131,12 +2901,20 @@
         musicVolumeValue: document.getElementById('musicVolumeValue'),
         ytStageWrap: document.getElementById('ytStageWrap'),
         ytPlayerHost: document.getElementById('ytPlayerHost'),
+        musicTabCloud: document.getElementById('musicTabCloud'),
         musicTabYoutube: document.getElementById('musicTabYoutube'),
         musicTabLocal: document.getElementById('musicTabLocal'),
+        cloudAudioCountBadge: document.getElementById('cloudAudioCountBadge'),
         ytCountBadge: document.getElementById('ytCountBadge'),
         localCountBadge: document.getElementById('localCountBadge'),
+        musicPanelCloud: document.getElementById('musicPanelCloud'),
         musicPanelYoutube: document.getElementById('musicPanelYoutube'),
         musicPanelLocal: document.getElementById('musicPanelLocal'),
+        uploadCloudAudioBtn: document.getElementById('uploadCloudAudioBtn'),
+        uploadCloudAudioLabel: document.getElementById('uploadCloudAudioLabel'),
+        refreshCloudAudioBtn: document.getElementById('refreshCloudAudioBtn'),
+        refreshCloudAudioIcon: document.getElementById('refreshCloudAudioIcon'),
+        cloudAudioTrackList: document.getElementById('cloudAudioTrackList'),
         ytAddForm: document.getElementById('ytAddForm'),
         ytUrlInput: document.getElementById('ytUrlInput'),
         ytTitleInput: document.getElementById('ytTitleInput'),
@@ -2148,6 +2926,38 @@
         localAudioHint: document.getElementById('localAudioHint'),
         clearLocalAudioBtn: document.getElementById('clearLocalAudioBtn'),
         localTrackList: document.getElementById('localTrackList'),
+        projectsDrawerModal: document.getElementById('projectsDrawerModal'),
+        projectsDirtyBadge: document.getElementById('projectsDirtyBadge'),
+        projectsModeToggleBtn: document.getElementById('projectsModeToggleBtn'),
+        refreshProjectsBtn: document.getElementById('refreshProjectsBtn'),
+        refreshProjectsIcon: document.getElementById('refreshProjectsIcon'),
+        closeProjectsBtn: document.getElementById('closeProjectsBtn'),
+        projectsUnsavedBar: document.getElementById('projectsUnsavedBar'),
+        saveProjectsTopBtn: document.getElementById('saveProjectsTopBtn'),
+        projectSelect: document.getElementById('projectSelect'),
+        projectsRunSubbar: document.getElementById('projectsRunSubbar'),
+        presenterRemoteCheckbox: document.getElementById('presenterRemoteCheckbox'),
+        projectsEditBar: document.getElementById('projectsEditBar'),
+        newProjectBtn: document.getElementById('newProjectBtn'),
+        renameProjectBtn: document.getElementById('renameProjectBtn'),
+        deleteProjectBtn: document.getElementById('deleteProjectBtn'),
+        projectNameForm: document.getElementById('projectNameForm'),
+        projectNameInput: document.getElementById('projectNameInput'),
+        projectNameSubmitBtn: document.getElementById('projectNameSubmitBtn'),
+        projectNameCancelBtn: document.getElementById('projectNameCancelBtn'),
+        projectsScrollBody: document.getElementById('projectsScrollBody'),
+        projectsQuickAudio: document.getElementById('projectsQuickAudio'),
+        projectsQuickTrack: document.getElementById('projectsQuickTrack'),
+        projectsQuickPlayBtn: document.getElementById('projectsQuickPlayBtn'),
+        projectsQuickPlayIcon: document.getElementById('projectsQuickPlayIcon'),
+        projectsQuickFadeBtn: document.getElementById('projectsQuickFadeBtn'),
+        projectsQuickMuteBtn: document.getElementById('projectsQuickMuteBtn'),
+        projectsQuickMuteIcon: document.getElementById('projectsQuickMuteIcon'),
+        projectsQuickVolSlider: document.getElementById('projectsQuickVolSlider'),
+        projectsQuickVolValue: document.getElementById('projectsQuickVolValue'),
+        projectsEditFooter: document.getElementById('projectsEditFooter'),
+        addCueBtn: document.getElementById('addCueBtn'),
+        saveProjectsBottomBtn: document.getElementById('saveProjectsBottomBtn'),
         settingsModal: document.getElementById('settingsModal'),
         closeModalBtn: document.getElementById('closeModalBtn'),
         modalAlert: document.getElementById('modalAlert'),
@@ -2173,6 +2983,7 @@
         isModalOpen: false,
         isHistoryOpen: false,
         isMusicOpen: false,
+        isProjectsOpen: false,
         isLoadingHistory: false,
         historyItems: [],
         confirmDeleteName: '',
@@ -2185,8 +2996,8 @@
         autoDetectedOwner: false,
         autoDetectedRepo: false,
         music: {
-          activeTab: 'youtube', // 'youtube' | 'local'
-          activeSource: null, // 'youtube' | 'local' | null
+          activeTab: 'cloud', // 'cloud' | 'youtube' | 'local'
+          activeSource: null, // 'cloud' | 'youtube' | 'local' | null
           isPlaying: false,
           isBuffering: false,
           isMuted: false,
@@ -2195,9 +3006,20 @@
           isSeeking: false,
           isFading: false,
           fadeTimerId: null,
+          fadeResolve: null,
+          fadeSeq: 0,
           fadeMode: '', // 'in' | 'out' | ''
+          cloudTracks: [],
+          cloudLoaded: false,
+          cloudLoading: false,
+          cloudUploading: false,
+          cloudCurrentIndex: -1,
+          cloudConfirmDeleteName: '',
+          cloudConfirmDeleteTimerId: null,
+          cloudDeletingName: '',
           ytTracks: [],
           ytCurrentIndex: -1,
+          cueYoutubeTrack: null,
           ytPlayer: null,
           ytReady: false,
           ytShowPreview: false,
@@ -2207,6 +3029,22 @@
           ytSyncBusy: false,
           localTracks: [],
           localCurrentIndex: -1
+        },
+        projects: {
+          items: [],
+          activeProjectId: '',
+          activeCueId: '',
+          mode: 'run', // 'run' | 'edit'
+          isDirty: false,
+          isLoading: false,
+          isSaving: false,
+          presenterRemoteEnabled: false,
+          nameFormMode: '', // '' | 'new' | 'rename'
+          confirmDeleteProjectId: '',
+          confirmDeleteProjectTimerId: null,
+          editingCueId: null, // null | '__new__' | cue.id
+          cueDraft: null,
+          cueExecSeq: 0
         }
       };
 
@@ -2598,6 +3436,9 @@
           if (state.isHistoryOpen) {
             renderHistoryList();
           }
+          if (state.isProjectsOpen) {
+            renderProjectsDrawer();
+          }
         }
       }
 
@@ -2936,6 +3777,9 @@
         if (state.isMusicOpen) {
           closeMusicDrawer();
         }
+        if (state.isProjectsOpen) {
+          closeProjectsDrawer();
+        }
         clearDeleteConfirmation();
         state.isHistoryOpen = true;
         document.body.classList.remove('cursor-hidden');
@@ -3160,9 +4004,15 @@
       }
 
       function cancelAudioFade() {
+        state.music.fadeSeq += 1;
         if (state.music.fadeTimerId !== null) {
           window.clearInterval(state.music.fadeTimerId);
           state.music.fadeTimerId = null;
+        }
+        if (typeof state.music.fadeResolve === 'function') {
+          const resolveFn = state.music.fadeResolve;
+          state.music.fadeResolve = null;
+          resolveFn(false);
         }
         state.music.isFading = false;
         state.music.fadeMode = '';
@@ -3230,13 +4080,16 @@
           // Update dynamic title if available (especially helpful for playlists)
           if (typeof state.music.ytPlayer.getVideoData === 'function') {
             const vd = state.music.ytPlayer.getVideoData();
-            const currentTrack = state.music.ytTracks[state.music.ytCurrentIndex];
+            const currentTrack = state.music.ytCurrentIndex >= 0
+              ? state.music.ytTracks[state.music.ytCurrentIndex]
+              : state.music.cueYoutubeTrack;
             if (vd && vd.title && currentTrack) {
               const displayTitle = currentTrack.type === 'playlist'
                 ? `${currentTrack.title} — ${vd.title}`
                 : (currentTrack.title.startsWith('YouTube ') ? vd.title : currentTrack.title);
               if (els.musicNowTitle.textContent !== displayTitle) {
                 els.musicNowTitle.textContent = displayTitle;
+                els.projectsQuickTrack.textContent = displayTitle;
               }
             }
           }
@@ -3261,7 +4114,7 @@
       }
 
       function updateLocalProgressUI() {
-        if (state.music.activeSource !== 'local') return;
+        if (state.music.activeSource !== 'local' && state.music.activeSource !== 'cloud') return;
         const audio = els.localAudioPlayer;
         const current = audio.currentTime || 0;
         const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
@@ -3301,7 +4154,7 @@
         els.musicBtn.classList.toggle('is-playing', m.isPlaying);
         els.musicBtn.dataset.tooltip = m.isPlaying
           ? '背景音樂（播放中）— 點擊開啟面板'
-          : '背景音樂（YouTube / 本機音檔）';
+          : '背景音樂（雲端音檔 / YouTube / 本機音檔）';
 
         // Status pill
         els.musicStatusBadge.classList.remove('is-playing', 'is-fading');
@@ -3320,24 +4173,35 @@
         }
 
         // Source tag & title
-        els.musicSourceTag.classList.remove('is-youtube', 'is-local');
-        if (m.activeSource === 'youtube') {
-          const track = m.ytTracks[m.ytCurrentIndex];
+        els.musicSourceTag.classList.remove('is-cloud', 'is-youtube', 'is-local');
+        let quickTitleText = '目前無播放音樂';
+        if (m.activeSource === 'cloud') {
+          const track = m.cloudTracks[m.cloudCurrentIndex];
+          els.musicSourceTag.textContent = '雲端音檔';
+          els.musicSourceTag.classList.add('is-cloud');
+          const title = track ? track.title : '雲端音檔';
+          els.musicNowTitle.textContent = title;
+          quickTitleText = `雲端 · ${title}`;
+        } else if (m.activeSource === 'youtube') {
+          const track = m.ytCurrentIndex >= 0 ? m.ytTracks[m.ytCurrentIndex] : m.cueYoutubeTrack;
           els.musicSourceTag.textContent = 'YouTube';
           els.musicSourceTag.classList.add('is-youtube');
           if (track) {
-            if (!els.musicNowTitle.textContent || els.musicNowTitle.textContent === '請於下方選擇 YouTube 或本機音檔') {
+            if (!els.musicNowTitle.textContent || els.musicNowTitle.textContent === '請於下方選擇雲端音檔、YouTube 或本機音檔') {
               els.musicNowTitle.textContent = track.title;
             }
+            quickTitleText = `YT · ${els.musicNowTitle.textContent || track.title}`;
           }
         } else if (m.activeSource === 'local') {
           const track = m.localTracks[m.localCurrentIndex];
           els.musicSourceTag.textContent = '本機音檔';
           els.musicSourceTag.classList.add('is-local');
-          els.musicNowTitle.textContent = track ? track.title : '本機音檔';
+          const title = track ? track.title : '本機音檔';
+          els.musicNowTitle.textContent = title;
+          quickTitleText = `本機 · ${title}`;
         } else {
           els.musicSourceTag.textContent = '未選擇';
-          els.musicNowTitle.textContent = '請於下方選擇 YouTube 或本機音檔';
+          els.musicNowTitle.textContent = '請於下方選擇雲端音檔、YouTube 或本機音檔';
           els.musicTimeDisplay.textContent = '--:--';
           els.musicTimeDisplay.classList.remove('is-live');
           els.musicSeekSlider.disabled = true;
@@ -3345,17 +4209,18 @@
         }
 
         // Play/Pause button
-        els.musicPlayPauseIcon.innerHTML = m.isPlaying ? ICONS.pause : ICONS.play;
+        const playPauseSvg = m.isPlaying ? ICONS.pause : ICONS.play;
+        els.musicPlayPauseIcon.innerHTML = playPauseSvg;
         els.musicPlayPauseBtn.title = m.isPlaying ? '暫停 (Space)' : '播放 (Space)';
 
         // Fade button
-        els.musicFadeBtn.disabled = !m.activeSource && m.ytTracks.length === 0 && m.localTracks.length === 0;
+        const hasAnyTracks = m.cloudTracks.length > 0 || m.ytTracks.length > 0 || m.localTracks.length > 0;
+        els.musicFadeBtn.disabled = !m.activeSource && !hasAnyTracks;
         els.musicFadeBtn.classList.toggle('is-active', m.isFading);
-        if (m.isFading) {
-          els.musicFadeLabel.textContent = m.fadeMode === 'out' ? '淡出中...' : '淡入中...';
-        } else {
-          els.musicFadeLabel.textContent = m.isPlaying ? '淡出暫停' : '淡入播放';
-        }
+        const fadeText = m.isFading
+          ? (m.fadeMode === 'out' ? '淡出中...' : '淡入中...')
+          : (m.isPlaying ? '淡出暫停' : '淡入播放');
+        els.musicFadeLabel.textContent = fadeText;
 
         // Loop button
         const loopLabels = { all: '清單循環', one: '單曲循環', off: '不循環' };
@@ -3364,11 +4229,24 @@
 
         // Volume & Mute
         const effVol = getEffectiveVolume();
-        els.musicMuteIcon.innerHTML = (m.isMuted || m.volume === 0) ? ICONS.volumeMuted : ICONS.volumeOn;
+        const muteSvg = (m.isMuted || m.volume === 0) ? ICONS.volumeMuted : ICONS.volumeOn;
+        els.musicMuteIcon.innerHTML = muteSvg;
         els.musicVolumeSlider.value = String(m.volume);
         els.musicVolumeValue.textContent = `${effVol}%`;
 
+        // Sync Projects Drawer Run-Mode Quick Audio Bar
+        els.projectsQuickTrack.textContent = m.isFading
+          ? `${fadeText} · ${quickTitleText}`
+          : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText);
+        els.projectsQuickPlayIcon.innerHTML = playPauseSvg;
+        els.projectsQuickFadeBtn.textContent = fadeText;
+        els.projectsQuickFadeBtn.disabled = !m.activeSource && !hasAnyTracks;
+        els.projectsQuickMuteIcon.innerHTML = muteSvg;
+        els.projectsQuickVolSlider.value = String(m.volume);
+        els.projectsQuickVolValue.textContent = `${effVol}%`;
+
         // Tab counts
+        els.cloudAudioCountBadge.textContent = String(m.cloudTracks.length);
         els.ytCountBadge.textContent = String(m.ytTracks.length);
         els.localCountBadge.textContent = String(m.localTracks.length);
         els.clearLocalAudioBtn.disabled = m.localTracks.length === 0;
@@ -3380,17 +4258,23 @@
       }
 
       function switchMusicTab(tabName) {
-        const nextTab = tabName === 'local' ? 'local' : 'youtube';
+        const nextTab = ['cloud', 'youtube', 'local'].includes(tabName) ? tabName : 'cloud';
         state.music.activeTab = nextTab;
 
+        const isCloud = nextTab === 'cloud';
         const isYt = nextTab === 'youtube';
+        const isLocal = nextTab === 'local';
+
+        els.musicTabCloud.classList.toggle('is-active', isCloud);
+        els.musicTabCloud.setAttribute('aria-selected', String(isCloud));
         els.musicTabYoutube.classList.toggle('is-active', isYt);
         els.musicTabYoutube.setAttribute('aria-selected', String(isYt));
-        els.musicTabLocal.classList.toggle('is-active', !isYt);
-        els.musicTabLocal.setAttribute('aria-selected', String(!isYt));
+        els.musicTabLocal.classList.toggle('is-active', isLocal);
+        els.musicTabLocal.setAttribute('aria-selected', String(isLocal));
 
+        els.musicPanelCloud.classList.toggle('is-active', isCloud);
         els.musicPanelYoutube.classList.toggle('is-active', isYt);
-        els.musicPanelLocal.classList.toggle('is-active', !isYt);
+        els.musicPanelLocal.classList.toggle('is-active', isLocal);
         updateYouTubeStageVisibility();
       }
 
@@ -3549,6 +4433,14 @@
 
       function handleYouTubeTrackEnded() {
         const m = state.music;
+        if (m.ytCurrentIndex < 0 && m.cueYoutubeTrack) {
+          if (m.loopMode === 'one' || m.loopMode === 'all') {
+            playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true });
+          } else {
+            updateMusicUI();
+          }
+          return;
+        }
         if (m.ytTracks.length === 0) {
           updateMusicUI();
           return;
@@ -3577,13 +4469,15 @@
         stopYouTubeProgressPolling();
         updateMusicUI();
 
-        const track = state.music.ytTracks[state.music.ytCurrentIndex];
+        const track = state.music.ytCurrentIndex >= 0
+          ? state.music.ytTracks[state.music.ytCurrentIndex]
+          : state.music.cueYoutubeTrack;
         const title = track ? track.title : '此項目';
         let message = `YouTube 播放失敗（錯誤碼 ${code}）`;
         let canAutoSkip = false;
 
         if (code === 101 || code === 150) {
-          message = `「${title}」不允許嵌入外部網頁播放，請更換其他版本或改用本機音檔`;
+          message = `「${title}」不允許嵌入外部網頁播放，請更換其他版本或改用雲端／本機音檔`;
           canAutoSkip = true;
         } else if (code === 100) {
           message = `找不到「${title}」，影片可能已刪除或設為私人`;
@@ -3597,7 +4491,7 @@
 
         showToast(message, 'warning', { duration: 5000 });
 
-        if (canAutoSkip && state.music.ytTracks.length > 1) {
+        if (canAutoSkip && state.music.ytCurrentIndex >= 0 && state.music.ytTracks.length > 1) {
           state.music.ytConsecutiveErrors += 1;
           if (state.music.ytConsecutiveErrors < state.music.ytTracks.length) {
             const nextIdx = (state.music.ytCurrentIndex + 1) % state.music.ytTracks.length;
@@ -3610,24 +4504,26 @@
         }
       }
 
-      async function playYouTubeTrack(index, { fadeIn = false } = {}) {
-        const track = state.music.ytTracks[index];
+      async function playYouTubeTrackObject(track, { index = -1, fadeIn = false, fromCue = false } = {}) {
         if (!track) return;
 
         cancelAudioFade();
         stopLocalAudio({ resetTime: false });
 
         state.music.activeSource = 'youtube';
-        state.music.ytCurrentIndex = index;
+        state.music.ytCurrentIndex = fromCue ? -1 : index;
+        state.music.cueYoutubeTrack = fromCue ? track : null;
         state.music.isBuffering = true;
-        els.musicNowTitle.textContent = track.title;
+        els.musicNowTitle.textContent = track.title || 'YouTube 音樂';
+        renderCloudAudioTrackList();
         renderYouTubeTrackList();
         renderLocalTrackList();
         updateMusicUI();
 
         try {
           const player = await ensureYouTubePlayer();
-          if (state.music.activeSource !== 'youtube' || state.music.ytCurrentIndex !== index) {
+          if (state.music.activeSource !== 'youtube') return;
+          if (fromCue ? state.music.cueYoutubeTrack !== track : state.music.ytCurrentIndex !== index) {
             return;
           }
 
@@ -3654,6 +4550,60 @@
         }
       }
 
+      async function playYouTubeTrack(index, { fadeIn = false } = {}) {
+        const track = state.music.ytTracks[index];
+        if (!track) return;
+        return playYouTubeTrackObject(track, { index, fadeIn, fromCue: false });
+      }
+
+      function playCloudTrack(index, { fadeIn = false, autoPlay = true } = {}) {
+        const track = state.music.cloudTracks[index];
+        if (!track) return;
+
+        cancelAudioFade();
+        stopYouTubeAudio();
+
+        state.music.activeSource = 'cloud';
+        state.music.cloudCurrentIndex = index;
+        state.music.cueYoutubeTrack = null;
+        state.music.isBuffering = autoPlay;
+
+        const audio = els.localAudioPlayer;
+        if (audio.src !== track.download_url) {
+          audio.src = track.download_url;
+        } else {
+          try {
+            audio.currentTime = 0;
+          } catch (_) {}
+        }
+        applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+
+        if (autoPlay) {
+          const playPromise = audio.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              state.music.isPlaying = false;
+              state.music.isBuffering = false;
+              updateMusicUI();
+              showToast(`無法播放雲端音檔「${track.title}」：${err.message || '瀏覽器限制或網路異常'}`, 'error', { duration: 4800 });
+            });
+          }
+          if (fadeIn) {
+            runFadeInRamp();
+          }
+        } else {
+          audio.pause();
+          state.music.isPlaying = false;
+          state.music.isBuffering = false;
+        }
+
+        renderCloudAudioTrackList();
+        renderYouTubeTrackList();
+        renderLocalTrackList();
+        updateLocalProgressUI();
+        updateMusicUI();
+      }
+
       function playLocalTrack(index, { fadeIn = false } = {}) {
         const track = state.music.localTracks[index];
         if (!track) return;
@@ -3663,6 +4613,7 @@
 
         state.music.activeSource = 'local';
         state.music.localCurrentIndex = index;
+        state.music.cueYoutubeTrack = null;
         state.music.isBuffering = false;
 
         const audio = els.localAudioPlayer;
@@ -3684,6 +4635,7 @@
           runFadeInRamp();
         }
 
+        renderCloudAudioTrackList();
         renderYouTubeTrackList();
         renderLocalTrackList();
         updateLocalProgressUI();
@@ -3694,7 +4646,7 @@
         cancelAudioFade();
         const m = state.music;
 
-        if (m.activeSource === 'local') {
+        if (m.activeSource === 'local' || m.activeSource === 'cloud') {
           if (m.isPlaying) {
             els.localAudioPlayer.pause();
           } else {
@@ -3716,38 +4668,51 @@
                 m.ytPlayer.playVideo();
               }
             } catch (_) {
-              playYouTubeTrack(m.ytCurrentIndex);
+              if (m.ytCurrentIndex >= 0) playYouTubeTrack(m.ytCurrentIndex);
+              else if (m.cueYoutubeTrack) playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true });
             }
           } else if (m.ytCurrentIndex >= 0) {
             playYouTubeTrack(m.ytCurrentIndex);
+          } else if (m.cueYoutubeTrack) {
+            playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true });
           }
           return;
         }
 
-        // No active source yet: start first item in currently viewed tab (or fallback to the other tab)
-        if (m.activeTab === 'local' && m.localTracks.length > 0) {
+        // No active source yet: start first item in currently viewed tab (or fallback to others)
+        if (m.activeTab === 'cloud' && m.cloudTracks.length > 0) {
+          playCloudTrack(0);
+        } else if (m.activeTab === 'local' && m.localTracks.length > 0) {
           playLocalTrack(0);
         } else if (m.activeTab === 'youtube' && m.ytTracks.length > 0) {
+          playYouTubeTrack(0);
+        } else if (m.cloudTracks.length > 0) {
+          switchMusicTab('cloud');
+          playCloudTrack(0);
+        } else if (m.ytTracks.length > 0) {
+          switchMusicTab('youtube');
           playYouTubeTrack(0);
         } else if (m.localTracks.length > 0) {
           switchMusicTab('local');
           playLocalTrack(0);
-        } else if (m.ytTracks.length > 0) {
-          switchMusicTab('youtube');
-          playYouTubeTrack(0);
         } else {
-          showToast('請先加入 YouTube 網址或選擇本機音檔', 'warning', { duration: 2800 });
+          showToast('請先上傳雲端音檔、加入 YouTube 網址或選擇本機音檔', 'warning', { duration: 2800 });
         }
       }
 
       function playPreviousTrack() {
         const m = state.music;
+        if (m.activeSource === 'cloud' && m.cloudTracks.length > 0) {
+          const prev = (m.cloudCurrentIndex - 1 + m.cloudTracks.length) % m.cloudTracks.length;
+          playCloudTrack(prev);
+          return;
+        }
         if (m.activeSource === 'local' && m.localTracks.length > 0) {
           const prev = (m.localCurrentIndex - 1 + m.localTracks.length) % m.localTracks.length;
           playLocalTrack(prev);
           return;
         }
-        if (m.activeSource === 'youtube' && m.ytTracks.length > 0) {
+        if (m.activeSource === 'youtube' && m.ytTracks.length > 0 && m.ytCurrentIndex >= 0) {
           const currentTrack = m.ytTracks[m.ytCurrentIndex];
           if (currentTrack && currentTrack.type === 'playlist' && m.ytPlayer && m.ytReady && typeof m.ytPlayer.previousVideo === 'function') {
             try {
@@ -3764,12 +4729,17 @@
 
       function playNextTrack() {
         const m = state.music;
+        if (m.activeSource === 'cloud' && m.cloudTracks.length > 0) {
+          const next = (m.cloudCurrentIndex + 1) % m.cloudTracks.length;
+          playCloudTrack(next);
+          return;
+        }
         if (m.activeSource === 'local' && m.localTracks.length > 0) {
           const next = (m.localCurrentIndex + 1) % m.localTracks.length;
           playLocalTrack(next);
           return;
         }
-        if (m.activeSource === 'youtube' && m.ytTracks.length > 0) {
+        if (m.activeSource === 'youtube' && m.ytTracks.length > 0 && m.ytCurrentIndex >= 0) {
           const currentTrack = m.ytTracks[m.ytCurrentIndex];
           if (currentTrack && currentTrack.type === 'playlist' && m.ytPlayer && m.ytReady && typeof m.ytPlayer.nextVideo === 'function') {
             try {
@@ -3784,8 +4754,9 @@
         }
       }
 
-      function runFadeInRamp() {
+      function runFadeInRamp(durationMs = FADE_DURATION_MS) {
         cancelAudioFade();
+        const seq = state.music.fadeSeq;
         const target = state.music.volume > 0 ? state.music.volume : 70;
         if (state.music.isMuted) {
           state.music.isMuted = false;
@@ -3795,11 +4766,12 @@
         state.music.fadeMode = 'in';
         updateMusicUI();
 
-        const steps = Math.max(1, Math.round(FADE_DURATION_MS / FADE_STEP_MS));
+        const steps = Math.max(1, Math.round(durationMs / FADE_STEP_MS));
         let currentStep = 0;
         applyUnderlyingVolume(0);
 
         state.music.fadeTimerId = window.setInterval(() => {
+          if (seq !== state.music.fadeSeq) return;
           currentStep += 1;
           const progress = Math.min(1, currentStep / steps);
           applyUnderlyingVolume(target * progress);
@@ -3811,51 +4783,72 @@
         }, FADE_STEP_MS);
       }
 
-      function fadeOutAndPause() {
+      function fadeOutAndPauseAsync(durationMs = FADE_DURATION_MS) {
         cancelAudioFade();
         const m = state.music;
-        if (!m.isPlaying || !m.activeSource) return;
+        if (!m.isPlaying || !m.activeSource) {
+          return Promise.resolve(true);
+        }
 
         const startVol = getEffectiveVolume();
         if (startVol <= 0) {
-          if (m.activeSource === 'local') els.localAudioPlayer.pause();
+          if (m.activeSource === 'local' || m.activeSource === 'cloud') els.localAudioPlayer.pause();
           else if (m.ytPlayer && m.ytReady) {
             try { m.ytPlayer.pauseVideo(); } catch (_) {}
           }
-          return;
+          m.isPlaying = false;
+          updateMusicUI();
+          return Promise.resolve(true);
         }
 
-        m.isFading = true;
-        m.fadeMode = 'out';
-        updateMusicUI();
+        return new Promise((resolve) => {
+          const seq = m.fadeSeq;
+          m.fadeResolve = resolve;
+          m.isFading = true;
+          m.fadeMode = 'out';
+          updateMusicUI();
 
-        const steps = Math.max(1, Math.round(FADE_DURATION_MS / FADE_STEP_MS));
-        let currentStep = 0;
+          const steps = Math.max(1, Math.round(durationMs / FADE_STEP_MS));
+          let currentStep = 0;
 
-        m.fadeTimerId = window.setInterval(() => {
-          currentStep += 1;
-          const progress = Math.min(1, currentStep / steps);
-          applyUnderlyingVolume(startVol * (1 - progress));
-          if (progress >= 1) {
-            cancelAudioFade();
-            if (m.activeSource === 'local') {
-              els.localAudioPlayer.pause();
-            } else if (m.activeSource === 'youtube' && m.ytPlayer && m.ytReady) {
-              try {
-                m.ytPlayer.pauseVideo();
-              } catch (_) {
-                // Ignore
+          m.fadeTimerId = window.setInterval(() => {
+            if (seq !== m.fadeSeq) return;
+            currentStep += 1;
+            const progress = Math.min(1, currentStep / steps);
+            applyUnderlyingVolume(startVol * (1 - progress));
+            if (progress >= 1) {
+              if (m.fadeTimerId !== null) {
+                window.clearInterval(m.fadeTimerId);
+                m.fadeTimerId = null;
               }
+              m.isFading = false;
+              m.fadeMode = '';
+              if (m.activeSource === 'local' || m.activeSource === 'cloud') {
+                els.localAudioPlayer.pause();
+              } else if (m.activeSource === 'youtube' && m.ytPlayer && m.ytReady) {
+                try {
+                  m.ytPlayer.pauseVideo();
+                } catch (_) {
+                  // Ignore
+                }
+              }
+              m.isPlaying = false;
+              window.setTimeout(() => {
+                if (!state.music.isPlaying && !state.music.isFading) {
+                  applyUnderlyingVolume(getEffectiveVolume());
+                }
+              }, 80);
+              updateMusicUI();
+              const doneResolve = m.fadeResolve;
+              m.fadeResolve = null;
+              if (typeof doneResolve === 'function') doneResolve(true);
             }
-            // Restore player volume setting after pause so next normal play has expected volume
-            window.setTimeout(() => {
-              if (!state.music.isPlaying && !state.music.isFading) {
-                applyUnderlyingVolume(getEffectiveVolume());
-              }
-            }, 80);
-            updateMusicUI();
-          }
-        }, FADE_STEP_MS);
+          }, FADE_STEP_MS);
+        });
+      }
+
+      function fadeOutAndPause(durationMs = FADE_DURATION_MS) {
+        return fadeOutAndPauseAsync(durationMs);
       }
 
       function toggleFadeAction() {
@@ -3873,34 +4866,480 @@
         }
 
         // Fade in & resume or start first available track
-        if (m.activeSource === 'local' && m.localCurrentIndex >= 0) {
+        if ((m.activeSource === 'local' && m.localCurrentIndex >= 0) || (m.activeSource === 'cloud' && m.cloudCurrentIndex >= 0)) {
           applyUnderlyingVolume(0);
           els.localAudioPlayer.play().then(() => {
             runFadeInRamp();
           }).catch((err) => {
             showToast(`無法淡入播放：${err.message || '請再試一次'}`, 'warning');
           });
-        } else if (m.activeSource === 'youtube' && m.ytCurrentIndex >= 0) {
+        } else if (m.activeSource === 'youtube' && (m.ytCurrentIndex >= 0 || m.cueYoutubeTrack)) {
           if (m.ytPlayer && m.ytReady) {
             applyUnderlyingVolume(0);
             try {
               m.ytPlayer.playVideo();
               runFadeInRamp();
             } catch (_) {
-              playYouTubeTrack(m.ytCurrentIndex, { fadeIn: true });
+              if (m.ytCurrentIndex >= 0) playYouTubeTrack(m.ytCurrentIndex, { fadeIn: true });
+              else if (m.cueYoutubeTrack) playYouTubeTrackObject(m.cueYoutubeTrack, { fadeIn: true, fromCue: true });
             }
-          } else {
+          } else if (m.ytCurrentIndex >= 0) {
             playYouTubeTrack(m.ytCurrentIndex, { fadeIn: true });
+          } else if (m.cueYoutubeTrack) {
+            playYouTubeTrackObject(m.cueYoutubeTrack, { fadeIn: true, fromCue: true });
           }
+        } else if (m.activeTab === 'cloud' && m.cloudTracks.length > 0) {
+          playCloudTrack(0, { fadeIn: true });
         } else if (m.activeTab === 'local' && m.localTracks.length > 0) {
           playLocalTrack(0, { fadeIn: true });
+        } else if (m.activeTab === 'youtube' && m.ytTracks.length > 0) {
+          playYouTubeTrack(0, { fadeIn: true });
+        } else if (m.cloudTracks.length > 0) {
+          switchMusicTab('cloud');
+          playCloudTrack(0, { fadeIn: true });
         } else if (m.ytTracks.length > 0) {
+          switchMusicTab('youtube');
           playYouTubeTrack(0, { fadeIn: true });
         } else if (m.localTracks.length > 0) {
           switchMusicTab('local');
           playLocalTrack(0, { fadeIn: true });
         } else {
-          showToast('請先加入 YouTube 網址或選擇本機音檔', 'warning', { duration: 2800 });
+          showToast('請先上傳雲端音檔、加入 YouTube 網址或選擇本機音檔', 'warning', { duration: 2800 });
+        }
+      }
+
+      // =====================================================================
+      // FR-07: Cloud Audio Library (GitHub audio/ folder)
+      // =====================================================================
+
+      function sanitizeAudioFilename(originalName) {
+        const raw = (originalName || '').trim();
+        const extMatch = raw.match(/\.([a-zA-Z0-9]+)$/);
+        const rawExt = extMatch ? extMatch[1].toLowerCase() : 'mp3';
+        const validExt = ['mp3', 'm4a', 'wav', 'ogg', 'flac'].includes(rawExt) ? rawExt : 'mp3';
+        const rawBase = extMatch ? raw.slice(0, -extMatch[0].length) : raw;
+        const cleanedBase = rawBase
+          .replace(/[\/\\?#%*:|"<>]/g, '')
+          .replace(/[\x00-\x1f\x7f]/g, '')
+          .replace(/\s+/g, ' ')
+          .replace(/^\.+/, '')
+          .trim();
+
+        if (!cleanedBase) {
+          const now = new Date();
+          const pad = (n) => String(n).padStart(2, '0');
+          return `audio_${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}.${validExt}`;
+        }
+        return `${cleanedBase}.${validExt}`;
+      }
+
+      function clearCloudAudioDeleteConfirmation() {
+        if (state.music.cloudConfirmDeleteTimerId !== null) {
+          window.clearTimeout(state.music.cloudConfirmDeleteTimerId);
+          state.music.cloudConfirmDeleteTimerId = null;
+        }
+        state.music.cloudConfirmDeleteName = '';
+      }
+
+      function setCloudAudioLoading(loading) {
+        state.music.cloudLoading = loading;
+        els.refreshCloudAudioBtn.disabled = loading;
+        els.refreshCloudAudioIcon.innerHTML = loading ? ICONS.spinner : ICONS.refresh;
+      }
+
+      function setCloudAudioUploading(uploading) {
+        state.music.cloudUploading = uploading;
+        els.uploadCloudAudioBtn.disabled = uploading;
+        els.uploadCloudAudioLabel.textContent = uploading ? '音檔上傳中...' : '上傳音檔至雲端（上限 15 MB）';
+      }
+
+      async function fetchAudioDirectory(owner, repo, branch, token) {
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/audio?ref=${encodeURIComponent(branch)}`;
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(endpoint, { method: 'GET', headers, cache: 'no-store' });
+      }
+
+      async function fetchCloudAudioList({ silent = false } = {}) {
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          state.music.cloudTracks = [];
+          state.music.cloudLoaded = false;
+          renderCloudAudioTrackList();
+          updateMusicUI();
+          return { status: 'unconfigured', items: [] };
+        }
+
+        setCloudAudioLoading(true);
+        if (state.isMusicOpen && state.music.cloudTracks.length === 0) {
+          renderCloudAudioTrackList();
+        }
+
+        try {
+          let response = await fetchAudioDirectory(config.owner, config.repo, config.branch, config.token);
+          if (response.status === 401 && config.token) {
+            response = await fetchAudioDirectory(config.owner, config.repo, config.branch, '');
+          }
+
+          if (response.status === 404) {
+            state.music.cloudTracks = [];
+            state.music.cloudLoaded = true;
+            return { status: 'empty', items: [] };
+          }
+
+          if (!response.ok) {
+            if (!silent) {
+              const errMsg = await extractGitHubErrorMessage(response);
+              showToast(`讀取雲端音檔失敗 (${response.status})：${errMsg}`, 'error', { duration: 5000 });
+            }
+            return { status: 'error', items: state.music.cloudTracks };
+          }
+
+          const items = await response.json();
+          const audioFiles = Array.isArray(items)
+            ? items
+                .filter((item) => item && item.type === 'file' && typeof item.name === 'string' && CLOUD_AUDIO_EXT_REGEX.test(item.name) && item.download_url)
+                .map((item) => {
+                  const extMatch = item.name.match(/\.([a-z0-9]+)$/i);
+                  return {
+                    name: item.name,
+                    title: item.name.replace(/\.[^.]+$/, ''),
+                    ext: extMatch ? extMatch[1].toUpperCase() : 'AUDIO',
+                    sha: item.sha || '',
+                    size: typeof item.size === 'number' ? item.size : 0,
+                    download_url: item.download_url
+                  };
+                })
+                .sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'))
+            : [];
+
+          // Keep active index pointing to the same filename if currently playing cloud audio
+          const activeCloudName = (state.music.activeSource === 'cloud' && state.music.cloudTracks[state.music.cloudCurrentIndex])
+            ? state.music.cloudTracks[state.music.cloudCurrentIndex].name
+            : '';
+
+          state.music.cloudTracks = audioFiles;
+          state.music.cloudLoaded = true;
+          if (activeCloudName) {
+            state.music.cloudCurrentIndex = audioFiles.findIndex((t) => t.name === activeCloudName);
+          }
+
+          return { status: audioFiles.length > 0 ? 'ok' : 'empty', items: audioFiles };
+        } catch (err) {
+          if (!silent) {
+            showToast(`讀取雲端音檔失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5000 });
+          }
+          return { status: 'network_error', items: state.music.cloudTracks };
+        } finally {
+          setCloudAudioLoading(false);
+          renderCloudAudioTrackList();
+          updateMusicUI();
+          if (state.isProjectsOpen) {
+            renderProjectsDrawer();
+          }
+        }
+      }
+
+      function renderCloudAudioTrackList() {
+        const container = els.cloudAudioTrackList;
+        container.innerHTML = '';
+
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.style.padding = '28px 16px';
+          box.innerHTML = `${ICONS.musicNote}<div>尚未設定 GitHub 儲存庫，無法讀取雲端音檔庫。</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        if (state.music.cloudLoading && state.music.cloudTracks.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.style.padding = '28px 16px';
+          box.innerHTML = `${ICONS.spinner}<div>正在讀取雲端音檔庫（audio/）...</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        if (state.music.cloudTracks.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.style.padding = '28px 16px';
+          box.innerHTML = `${ICONS.musicNote}<div>雲端音檔庫目前為空。<br>點擊上方按鈕上傳國歌、國旗歌、頒獎樂等固定曲目，即可跨裝置零廣告播放。</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        state.music.cloudTracks.forEach((track, idx) => {
+          const isActive = state.music.activeSource === 'cloud' && state.music.cloudCurrentIndex === idx;
+          const isConfirming = state.music.cloudConfirmDeleteName === track.name;
+          const isDeleting = state.music.cloudDeletingName === track.name;
+
+          const item = document.createElement('div');
+          item.className = `music-track-item${isActive ? ' is-active' : ''}`;
+          item.setAttribute('role', 'button');
+          item.setAttribute('tabindex', '0');
+
+          const thumb = document.createElement('div');
+          thumb.className = 'music-track-thumb';
+          thumb.innerHTML = ICONS.musicNote;
+
+          const meta = document.createElement('div');
+          meta.className = 'music-track-meta';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'music-track-title';
+          titleEl.textContent = track.title;
+
+          const subParts = [track.ext || 'AUDIO'];
+          if (track.size) subParts.push(formatFileSize(track.size));
+          const subEl = document.createElement('div');
+          subEl.className = 'music-track-sub';
+          subEl.textContent = subParts.join(' · ');
+
+          meta.appendChild(titleEl);
+          meta.appendChild(subEl);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = `cloud-track-del${isConfirming ? ' is-confirming' : ''}`;
+          delBtn.disabled = isDeleting;
+          delBtn.title = isConfirming ? '再次點擊以確認從雲端刪除' : '刪除此雲端音檔';
+          delBtn.setAttribute('aria-label', isConfirming ? `確認刪除 ${track.name}` : `刪除 ${track.name}`);
+
+          if (isDeleting) {
+            delBtn.innerHTML = ICONS.spinner;
+          } else if (isConfirming) {
+            delBtn.textContent = '確認刪除';
+          } else {
+            delBtn.innerHTML = ICONS.trash;
+          }
+
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            handleDeleteCloudAudioClick(track);
+          });
+
+          item.appendChild(thumb);
+          item.appendChild(meta);
+          item.appendChild(delBtn);
+
+          const onSelect = () => {
+            if (state.music.cloudDeletingName === track.name) return;
+            clearCloudAudioDeleteConfirmation();
+            playCloudTrack(idx);
+          };
+          item.addEventListener('click', onSelect);
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelect();
+            }
+          });
+
+          fragment.appendChild(item);
+        });
+
+        container.appendChild(fragment);
+      }
+
+      function handleUploadCloudAudioButtonClick() {
+        if (state.music.cloudUploading) return;
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          openSettingsModal(`上傳雲端音檔前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+        els.cloudAudioFileInput.value = '';
+        els.cloudAudioFileInput.click();
+      }
+
+      async function handleCloudAudioFileSelected(event) {
+        const file = event.target.files && event.target.files[0];
+        event.target.value = '';
+        if (!file) return;
+
+        const isValidAudio = CLOUD_AUDIO_EXT_REGEX.test(file.name || '') || (file.type && file.type.startsWith('audio/'));
+        if (!isValidAudio) {
+          showToast('請選擇支援的音檔格式（MP3、M4A、WAV、OGG、FLAC）', 'warning', { duration: 4000 });
+          return;
+        }
+
+        if (file.size > MAX_CLOUD_AUDIO_BYTES) {
+          showToast(
+            `音檔超過 15 MB 上限（目前 ${formatMB(file.size)}），建議壓縮為 MP3 128–192kbps 後再上傳。`,
+            'warning',
+            { duration: 6000 }
+          );
+          return;
+        }
+
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          openSettingsModal('上傳雲端音檔前，請先補齊 GitHub Owner、Repository Name 與 Token。');
+          return;
+        }
+
+        const safeName = sanitizeAudioFilename(file.name);
+
+        // Ensure latest cloud list before duplicate check
+        if (!state.music.cloudLoaded) {
+          await fetchCloudAudioList({ silent: true });
+        }
+
+        const duplicate = state.music.cloudTracks.some((t) => t.name.toLowerCase() === safeName.toLowerCase());
+        if (duplicate) {
+          showToast(`雲端已有同名音檔「${safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
+          return;
+        }
+
+        setCloudAudioUploading(true);
+        const loadingToast = showToast(`正在上傳音檔「${safeName}」至 GitHub audio/...`, 'loading', { sticky: true });
+
+        try {
+          const base64Content = await blobToBase64(file);
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/audio/${encodeURIComponent(safeName)}`;
+          const response = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload audio: ${safeName}`,
+              content: base64Content,
+              branch: config.branch
+            })
+          });
+
+          loadingToast.dismiss();
+
+          if (!response.ok) {
+            if (response.status === 422) {
+              showToast(`雲端已有同名音檔「${safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
+              fetchCloudAudioList({ silent: true });
+              return;
+            }
+            const errMsg = await extractGitHubErrorMessage(response);
+            showToast(`音檔上傳失敗 (${response.status})：${errMsg}`, 'error', { duration: 6500 });
+            return;
+          }
+
+          showToast(`雲端音檔已上傳：${safeName}`, 'success', { duration: 3500 });
+          await fetchCloudAudioList({ silent: true });
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`音檔上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6000 });
+        } finally {
+          setCloudAudioUploading(false);
+        }
+      }
+
+      function handleDeleteCloudAudioClick(track) {
+        if (state.music.cloudDeletingName) return;
+
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          clearCloudAudioDeleteConfirmation();
+          openSettingsModal(`刪除雲端音檔前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+
+        if (state.music.cloudConfirmDeleteName !== track.name) {
+          clearCloudAudioDeleteConfirmation();
+          state.music.cloudConfirmDeleteName = track.name;
+          renderCloudAudioTrackList();
+          state.music.cloudConfirmDeleteTimerId = window.setTimeout(() => {
+            if (state.music.cloudConfirmDeleteName === track.name) {
+              state.music.cloudConfirmDeleteName = '';
+              state.music.cloudConfirmDeleteTimerId = null;
+              renderCloudAudioTrackList();
+            }
+          }, 4000);
+          return;
+        }
+
+        clearCloudAudioDeleteConfirmation();
+        deleteCloudAudioFile(track);
+      }
+
+      async function deleteCloudAudioFile(track) {
+        const config = getConfig();
+        if (!track.sha) {
+          showToast('缺少檔案 SHA，請先重新整理清單後再試', 'warning', { duration: 4000 });
+          return;
+        }
+
+        state.music.cloudDeletingName = track.name;
+        renderCloudAudioTrackList();
+        const loadingToast = showToast(`正在從 GitHub 刪除 ${track.name}...`, 'loading', { sticky: true });
+
+        try {
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/audio/${encodeURIComponent(track.name)}`;
+          const response = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Delete audio: ${track.name}`,
+              sha: track.sha,
+              branch: config.branch
+            })
+          });
+
+          loadingToast.dismiss();
+
+          if (!response.ok) {
+            const errMsg = await extractGitHubErrorMessage(response);
+            showToast(`刪除失敗 (${response.status})：${errMsg}`, 'error', { duration: 6000 });
+            return;
+          }
+
+          const currentTrack = state.music.activeSource === 'cloud'
+            ? state.music.cloudTracks[state.music.cloudCurrentIndex]
+            : null;
+          const wasPlayingThis = currentTrack && currentTrack.name === track.name;
+
+          state.music.cloudTracks = state.music.cloudTracks.filter((item) => item.name !== track.name);
+
+          if (wasPlayingThis) {
+            cancelAudioFade();
+            stopLocalAudio({ resetTime: true });
+            els.localAudioPlayer.removeAttribute('src');
+            els.localAudioPlayer.load();
+            state.music.isPlaying = false;
+            state.music.activeSource = null;
+            state.music.cloudCurrentIndex = -1;
+          } else if (state.music.activeSource === 'cloud' && currentTrack) {
+            state.music.cloudCurrentIndex = state.music.cloudTracks.findIndex((item) => item.name === currentTrack.name);
+          }
+
+          showToast(`已刪除雲端音檔：${track.name}`, 'success', { duration: 3200 });
+          if (state.isProjectsOpen) {
+            renderProjectsDrawer();
+          }
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`刪除失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5500 });
+        } finally {
+          state.music.cloudDeletingName = '';
+          renderCloudAudioTrackList();
+          updateMusicUI();
         }
       }
 
@@ -4412,22 +5851,1237 @@
         if (state.isHistoryOpen) {
           closeHistoryDrawer();
         }
+        if (state.isProjectsOpen) {
+          closeProjectsDrawer();
+        }
+        clearCloudAudioDeleteConfirmation();
         state.isMusicOpen = true;
         document.body.classList.remove('cursor-hidden');
         clearCursorIdleTimer();
         els.musicDrawerModal.inert = false;
         els.musicDrawerModal.setAttribute('aria-hidden', 'false');
         els.musicDrawerModal.classList.add('is-open');
+        renderCloudAudioTrackList();
         renderYouTubeTrackList();
         renderLocalTrackList();
         updateMusicUI();
+        if (!state.music.cloudLoaded && !state.music.cloudLoading) {
+          fetchCloudAudioList({ silent: true });
+        }
       }
 
       function closeMusicDrawer() {
+        clearCloudAudioDeleteConfirmation();
         state.isMusicOpen = false;
         els.musicDrawerModal.classList.remove('is-open');
         els.musicDrawerModal.setAttribute('aria-hidden', 'true');
         els.musicDrawerModal.inert = true;
+        resetCursorIdleTimer();
+      }
+
+      // =====================================================================
+      // FR-08: Projects & Cue List System (projects.json)
+      // =====================================================================
+
+      function generateProjectId() {
+        return `proj_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function generateCueId() {
+        return `cue_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function getCurrentIsoWithOffset() {
+        const now = new Date();
+        const tzMin = -now.getTimezoneOffset();
+        const sign = tzMin >= 0 ? '+' : '-';
+        const absMin = Math.abs(tzMin);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}${sign}${pad(Math.floor(absMin / 60))}:${pad(absMin % 60)}`;
+      }
+
+      function normalizeCueObject(rawCue, idx = 0) {
+        const rawAudio = rawCue && typeof rawCue.audio === 'object' && rawCue.audio ? rawCue.audio : {};
+        const source = ['repo_audio', 'youtube', 'none'].includes(rawAudio.source) ? rawAudio.source : 'none';
+        const value = typeof rawAudio.value === 'string' ? rawAudio.value.trim() : '';
+        const fallbackLabel = source === 'repo_audio'
+          ? value.replace(/\.[^.]+$/, '')
+          : (source === 'youtube' ? 'YouTube 音樂' : '');
+        const label = typeof rawAudio.label === 'string' && rawAudio.label.trim() ? rawAudio.label.trim() : fallbackLabel;
+        const loop = ['one', 'all', 'off'].includes(rawAudio.loop) ? rawAudio.loop : 'off';
+
+        return {
+          id: rawCue && typeof rawCue.id === 'string' && rawCue.id ? rawCue.id : generateCueId(),
+          title: rawCue && typeof rawCue.title === 'string' && rawCue.title.trim() ? rawCue.title.trim() : `步驟 ${idx + 1}`,
+          bgFilename: rawCue && typeof rawCue.bgFilename === 'string' ? rawCue.bgFilename.trim() : '',
+          audio: {
+            source,
+            value,
+            label,
+            autoPlay: source === 'none' ? false : rawAudio.autoPlay !== false,
+            loop
+          }
+        };
+      }
+
+      function normalizeProjectsPayload(raw) {
+        const rawProjects = raw && Array.isArray(raw.projects) ? raw.projects : [];
+        const projects = rawProjects
+          .filter((p) => p && typeof p === 'object')
+          .map((p, idx) => ({
+            id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : generateProjectId(),
+            name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `未命名專案 ${idx + 1}`,
+            updatedAt: typeof p.updatedAt === 'string' && p.updatedAt ? p.updatedAt : getCurrentIsoWithOffset(),
+            cues: Array.isArray(p.cues) ? p.cues.map((c, cIdx) => normalizeCueObject(c, cIdx)) : []
+          }));
+
+        const remoteActiveId = raw && typeof raw.activeProjectId === 'string' ? raw.activeProjectId.trim() : '';
+        return { projects, remoteActiveId };
+      }
+
+      function getActiveProject() {
+        const p = state.projects;
+        if (p.items.length === 0) return null;
+        const found = p.items.find((item) => item.id === p.activeProjectId);
+        return found || p.items[0];
+      }
+
+      function setActiveProjectId(projectId, { persist = true } = {}) {
+        const found = state.projects.items.find((item) => item.id === projectId);
+        const nextId = found ? found.id : (state.projects.items[0] ? state.projects.items[0].id : '');
+        state.projects.activeProjectId = nextId;
+        state.projects.activeCueId = '';
+        state.projects.editingCueId = null;
+        state.projects.cueDraft = null;
+        if (persist) {
+          if (nextId) storage.set(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID, nextId);
+          else storage.remove(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID);
+        }
+      }
+
+      function clearProjectDeleteConfirmation() {
+        if (state.projects.confirmDeleteProjectTimerId !== null) {
+          window.clearTimeout(state.projects.confirmDeleteProjectTimerId);
+          state.projects.confirmDeleteProjectTimerId = null;
+        }
+        state.projects.confirmDeleteProjectId = '';
+      }
+
+      function setProjectsLoading(loading) {
+        state.projects.isLoading = loading;
+        els.refreshProjectsBtn.disabled = loading;
+        els.refreshProjectsIcon.innerHTML = loading ? ICONS.spinner : ICONS.refresh;
+      }
+
+      function setProjectsSaving(saving) {
+        state.projects.isSaving = saving;
+        els.saveProjectsTopBtn.disabled = saving;
+        els.saveProjectsBottomBtn.disabled = saving;
+        const label = saving ? '儲存中...' : '儲存至雲端';
+        els.saveProjectsTopBtn.textContent = label;
+        els.saveProjectsBottomBtn.textContent = label;
+      }
+
+      function markProjectsDirty(dirty = true) {
+        state.projects.isDirty = dirty;
+        const proj = getActiveProject();
+        if (dirty && proj) {
+          proj.updatedAt = getCurrentIsoWithOffset();
+        }
+        updateProjectsChromeUI();
+      }
+
+      function updateProjectsChromeUI() {
+        const p = state.projects;
+        const isEdit = p.mode === 'edit';
+        const activeProj = getActiveProject();
+
+        els.projectsDirtyBadge.classList.toggle('is-visible', p.isDirty);
+        els.projectsUnsavedBar.classList.toggle('is-visible', p.isDirty);
+        els.projectsModeToggleBtn.textContent = isEdit ? '返回執行' : '編輯模式';
+        els.projectsModeToggleBtn.classList.toggle('is-active', isEdit);
+
+        els.projectsRunSubbar.style.display = isEdit ? 'none' : 'flex';
+        els.projectsEditBar.style.display = isEdit ? 'flex' : 'none';
+        els.projectsQuickAudio.classList.toggle('is-hidden', isEdit);
+        els.projectsEditFooter.classList.toggle('is-visible', isEdit);
+
+        els.presenterRemoteCheckbox.checked = p.presenterRemoteEnabled;
+        els.projectsBtn.classList.toggle('is-playing', p.presenterRemoteEnabled);
+        els.projectsBtn.dataset.tooltip = p.presenterRemoteEnabled
+          ? '專案情境包（簡報筆切步驟已啟用）'
+          : '專案情境包與流程卡片';
+
+        els.renameProjectBtn.disabled = !activeProj;
+        els.deleteProjectBtn.disabled = !activeProj;
+        els.addCueBtn.disabled = !activeProj;
+
+        const isConfirmingDel = Boolean(activeProj && p.confirmDeleteProjectId === activeProj.id);
+        els.deleteProjectBtn.textContent = isConfirmingDel ? '確認刪除' : '刪除專案';
+
+        // Populate project dropdown
+        els.projectSelect.innerHTML = '';
+        if (p.items.length === 0) {
+          const opt = document.createElement('option');
+          opt.value = '';
+          opt.textContent = '（尚無活動專案）';
+          els.projectSelect.appendChild(opt);
+          els.projectSelect.disabled = true;
+        } else {
+          els.projectSelect.disabled = false;
+          p.items.forEach((proj) => {
+            const opt = document.createElement('option');
+            opt.value = proj.id;
+            opt.textContent = `${proj.name}（${proj.cues.length} 步驟）`;
+            if (activeProj && proj.id === activeProj.id) opt.selected = true;
+            els.projectSelect.appendChild(opt);
+          });
+        }
+
+        // Inline name form visibility
+        els.projectNameForm.classList.toggle('is-visible', Boolean(isEdit && p.nameFormMode));
+      }
+
+      async function fetchProjectsFile(owner, repo, branch, token) {
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/projects.json?ref=${encodeURIComponent(branch)}`;
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(endpoint, { method: 'GET', headers, cache: 'no-store' });
+      }
+
+      async function fetchProjectsFromGitHub({ silent = false } = {}) {
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          state.projects.items = [];
+          state.projects.activeProjectId = '';
+          if (state.isProjectsOpen) renderProjectsDrawer();
+          else updateProjectsChromeUI();
+          return { status: 'unconfigured' };
+        }
+
+        setProjectsLoading(true);
+        try {
+          let response = await fetchProjectsFile(config.owner, config.repo, config.branch, config.token);
+          if (response.status === 401 && config.token) {
+            response = await fetchProjectsFile(config.owner, config.repo, config.branch, '');
+          }
+
+          if (response.status === 404) {
+            state.projects.items = [];
+            state.projects.activeProjectId = '';
+            state.projects.isDirty = false;
+            return { status: 'empty' };
+          }
+
+          if (!response.ok) {
+            if (!silent) {
+              const errMsg = await extractGitHubErrorMessage(response);
+              showToast(`讀取專案設定失敗 (${response.status})：${errMsg}`, 'error', { duration: 5000 });
+            }
+            return { status: 'error' };
+          }
+
+          const data = await response.json();
+          const rawJson = decodeUtf8Base64(data.content || '');
+          const parsed = JSON.parse(rawJson);
+          const normalized = normalizeProjectsPayload(parsed);
+
+          state.projects.items = normalized.projects;
+          state.projects.isDirty = false;
+          state.projects.editingCueId = null;
+          state.projects.cueDraft = null;
+
+          const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
+          const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
+            ? savedLocalActiveId
+            : (state.projects.items.some((p) => p.id === normalized.remoteActiveId)
+                ? normalized.remoteActiveId
+                : (state.projects.items[0] ? state.projects.items[0].id : ''));
+
+          setActiveProjectId(preferredId, { persist: Boolean(preferredId) });
+          return { status: 'ok' };
+        } catch (err) {
+          if (!silent) {
+            showToast(`讀取 projects.json 失敗：${err.message || '格式或網路異常'}`, 'error', { duration: 5000 });
+          }
+          return { status: 'error' };
+        } finally {
+          setProjectsLoading(false);
+          if (state.isProjectsOpen) {
+            renderProjectsDrawer();
+          } else {
+            updateProjectsChromeUI();
+          }
+        }
+      }
+
+      async function saveProjectsToGitHub() {
+        if (state.projects.isSaving) return;
+
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          openSettingsModal(`儲存專案情境包前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+
+        // If user has an open cue editor, remind or apply first
+        if (state.projects.editingCueId) {
+          showToast('請先點選步驟編輯區的「確定套用」或「取消」再儲存至雲端', 'warning', { duration: 3500 });
+          return;
+        }
+
+        setProjectsSaving(true);
+        const loadingToast = showToast('正在將專案情境包儲存至 GitHub projects.json...', 'loading', { sticky: true });
+
+        try {
+          let existingSha = '';
+          const checkRes = await fetchProjectsFile(config.owner, config.repo, config.branch, config.token);
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            if (existing && typeof existing.sha === 'string') {
+              existingSha = existing.sha;
+            }
+          } else if (checkRes.status !== 404) {
+            loadingToast.dismiss();
+            const errMsg = await extractGitHubErrorMessage(checkRes);
+            showToast(`無法檢查雲端 projects.json (${checkRes.status})：${errMsg}`, 'error', { duration: 5500 });
+            return;
+          }
+
+          const activeProj = getActiveProject();
+          const payload = {
+            version: 1,
+            activeProjectId: activeProj ? activeProj.id : '',
+            projects: state.projects.items.map((proj) => ({
+              id: proj.id,
+              name: proj.name,
+              updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
+              cues: proj.cues.map((c) => ({
+                id: c.id,
+                title: c.title,
+                bgFilename: c.bgFilename || '',
+                audio: {
+                  source: c.audio.source,
+                  value: c.audio.value || '',
+                  label: c.audio.label || '',
+                  autoPlay: Boolean(c.audio.autoPlay),
+                  loop: c.audio.loop || 'off'
+                }
+              }))
+            }))
+          };
+
+          const jsonText = JSON.stringify(payload, null, 2) + '\n';
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/projects.json`;
+          const body = {
+            message: `Update projects.json (${payload.projects.length} projects)`,
+            content: encodeUtf8Base64(jsonText),
+            branch: config.branch
+          };
+          if (existingSha) body.sha = existingSha;
+
+          const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+
+          loadingToast.dismiss();
+          if (!putRes.ok) {
+            const errMsg = await extractGitHubErrorMessage(putRes);
+            showToast(`儲存專案失敗 (${putRes.status})：${errMsg}`, 'error', { duration: 6000 });
+            return;
+          }
+
+          state.projects.isDirty = false;
+          updateProjectsChromeUI();
+          showToast('專案情境包已同步儲存至雲端 projects.json', 'success', { duration: 3400 });
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`儲存專案失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5500 });
+        } finally {
+          setProjectsSaving(false);
+        }
+      }
+
+      function describeCueAudio(audio) {
+        if (!audio || audio.source === 'none') {
+          return { text: '無音樂（自動淡出）', cls: 'is-none' };
+        }
+        const loopSuffix = audio.loop === 'one' ? ' · 單曲循環' : (audio.loop === 'all' ? ' · 清單循環' : '');
+        const manualSuffix = audio.autoPlay === false ? ' · 手動播' : '';
+        if (audio.source === 'repo_audio') {
+          const name = audio.label || (audio.value || '').replace(/\.[^.]+$/, '') || '未指定雲端音檔';
+          return { text: `雲端：${name}${loopSuffix}${manualSuffix}`, cls: 'is-repo' };
+        }
+        const ytName = audio.label || audio.value || '未指定 YouTube';
+        return { text: `YT：${ytName}${loopSuffix}${manualSuffix}`, cls: 'is-yt' };
+      }
+
+      async function executeCue(cue, { fromPresenter = false, stepNumber = 0, totalSteps = 0 } = {}) {
+        if (!cue) return;
+        const seq = ++state.projects.cueExecSeq;
+        state.projects.activeCueId = cue.id;
+        if (state.isProjectsOpen) {
+          renderProjectsDrawer();
+        }
+
+        if (fromPresenter && !state.isProjectsOpen) {
+          const prefix = totalSteps > 0 ? `步驟 ${stepNumber}/${totalSteps}：` : '切換步驟：';
+          showToast(`${prefix}${cue.title}`, 'success', { duration: 2000 });
+        }
+
+        // 1. Backdrop switching
+        if (cue.bgFilename) {
+          if (state.historyItems.length === 0) {
+            await fetchBgImagesList({ silent: true });
+            if (seq !== state.projects.cueExecSeq) return;
+          }
+          const bgItem = state.historyItems.find((item) => item.name === cue.bgFilename);
+          if (bgItem) {
+            if (state.currentBackdropName !== bgItem.name || !state.hasBackdrop) {
+              displayBackdrop(bgItem.download_url, { backdropName: bgItem.name }).catch(() => {
+                showToast(`無法載入背板圖檔「${cue.bgFilename}」`, 'error', { duration: 4000 });
+              });
+            }
+          } else {
+            showToast(`找不到背板圖檔「${cue.bgFilename}」，可能已被移除`, 'warning', { duration: 4000 });
+          }
+        }
+
+        // 2. Audio coordination
+        const audioCfg = cue.audio || { source: 'none', value: '', label: '', autoPlay: false, loop: 'off' };
+
+        if (audioCfg.source === 'none') {
+          if (state.music.isPlaying) {
+            await fadeOutAndPauseAsync(FADE_DURATION_MS);
+          }
+          return;
+        }
+
+        const targetLoop = ['one', 'all', 'off'].includes(audioCfg.loop) ? audioCfg.loop : 'off';
+        state.music.loopMode = targetLoop;
+        updateMusicUI();
+
+        if (!audioCfg.autoPlay) {
+          if (state.music.isPlaying) {
+            await fadeOutAndPauseAsync(850);
+          }
+          return;
+        }
+
+        // Smoothly fade out currently playing audio before starting cue's music
+        if (state.music.isPlaying) {
+          const completed = await fadeOutAndPauseAsync(850);
+          if (!completed || seq !== state.projects.cueExecSeq) return;
+        }
+
+        if (audioCfg.source === 'repo_audio') {
+          if (!audioCfg.value) {
+            showToast(`步驟「${cue.title}」尚未指定雲端音檔`, 'warning', { duration: 3200 });
+            return;
+          }
+          if (!state.music.cloudLoaded) {
+            await fetchCloudAudioList({ silent: true });
+            if (seq !== state.projects.cueExecSeq) return;
+          }
+          const cloudIdx = state.music.cloudTracks.findIndex((t) => t.name === audioCfg.value);
+          if (cloudIdx === -1) {
+            showToast(`找不到雲端音檔「${audioCfg.value}」，可能尚未上傳或已刪除`, 'warning', { duration: 4500 });
+            return;
+          }
+          playCloudTrack(cloudIdx, { fadeIn: false, autoPlay: true });
+        } else if (audioCfg.source === 'youtube') {
+          const parsed = parseYouTubeInput(audioCfg.value);
+          if (!parsed) {
+            showToast(`步驟「${cue.title}」的 YouTube 連結無效`, 'warning', { duration: 4000 });
+            return;
+          }
+          const ytTrackObj = {
+            id: cue.id,
+            type: parsed.type,
+            videoId: parsed.videoId,
+            listId: parsed.listId,
+            url: parsed.url,
+            title: audioCfg.label || cue.title || 'YouTube 音樂'
+          };
+          playYouTubeTrackObject(ytTrackObj, { fromCue: true, fadeIn: false });
+        }
+      }
+
+      function stepProjectCue(delta, { fromPresenter = false } = {}) {
+        const proj = getActiveProject();
+        if (!proj || proj.cues.length === 0) return;
+
+        const currentIdx = proj.cues.findIndex((c) => c.id === state.projects.activeCueId);
+        let nextIdx;
+        if (currentIdx === -1) {
+          nextIdx = delta >= 0 ? 0 : proj.cues.length - 1;
+        } else {
+          nextIdx = Math.max(0, Math.min(proj.cues.length - 1, currentIdx + delta));
+          if (nextIdx === currentIdx) return;
+        }
+
+        executeCue(proj.cues[nextIdx], {
+          fromPresenter,
+          stepNumber: nextIdx + 1,
+          totalSteps: proj.cues.length
+        });
+      }
+
+      // Edit-Mode Project Management
+      function openProjectNameForm(mode) {
+        const activeProj = getActiveProject();
+        if (mode === 'rename' && !activeProj) return;
+        clearProjectDeleteConfirmation();
+        state.projects.nameFormMode = mode;
+        els.projectNameInput.value = mode === 'rename' ? activeProj.name : '';
+        els.projectNameInput.placeholder = mode === 'rename' ? '輸入新的專案名稱' : '輸入新專案名稱（如：兒童朝會）';
+        updateProjectsChromeUI();
+        window.setTimeout(() => els.projectNameInput.focus(), 30);
+      }
+
+      function closeProjectNameForm() {
+        state.projects.nameFormMode = '';
+        els.projectNameInput.value = '';
+        updateProjectsChromeUI();
+      }
+
+      function handleProjectNameFormSubmit(event) {
+        event.preventDefault();
+        const name = els.projectNameInput.value.trim();
+        if (!name) {
+          showToast('請輸入專案名稱', 'warning', { duration: 2400 });
+          els.projectNameInput.focus();
+          return;
+        }
+
+        if (state.projects.nameFormMode === 'new') {
+          const newProj = {
+            id: generateProjectId(),
+            name,
+            updatedAt: getCurrentIsoWithOffset(),
+            cues: []
+          };
+          state.projects.items.push(newProj);
+          setActiveProjectId(newProj.id, { persist: true });
+          markProjectsDirty(true);
+          closeProjectNameForm();
+          renderProjectsDrawer();
+          showToast(`已建立專案「${name}」，可開始新增流程步驟`, 'success', { duration: 2600 });
+        } else if (state.projects.nameFormMode === 'rename') {
+          const activeProj = getActiveProject();
+          if (activeProj) {
+            activeProj.name = name;
+            markProjectsDirty(true);
+            closeProjectNameForm();
+            renderProjectsDrawer();
+            showToast(`專案已重新命名為「${name}」`, 'success', { duration: 2200 });
+          }
+        }
+      }
+
+      function handleDeleteProjectClick() {
+        const activeProj = getActiveProject();
+        if (!activeProj) return;
+
+        if (state.projects.confirmDeleteProjectId !== activeProj.id) {
+          clearProjectDeleteConfirmation();
+          state.projects.confirmDeleteProjectId = activeProj.id;
+          updateProjectsChromeUI();
+          state.projects.confirmDeleteProjectTimerId = window.setTimeout(() => {
+            if (state.projects.confirmDeleteProjectId === activeProj.id) {
+              state.projects.confirmDeleteProjectId = '';
+              state.projects.confirmDeleteProjectTimerId = null;
+              updateProjectsChromeUI();
+            }
+          }, 4000);
+          return;
+        }
+
+        clearProjectDeleteConfirmation();
+        const deletedName = activeProj.name;
+        state.projects.items = state.projects.items.filter((p) => p.id !== activeProj.id);
+        setActiveProjectId(state.projects.items[0] ? state.projects.items[0].id : '', { persist: true });
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+        showToast(`已刪除專案「${deletedName}」（請記得點擊「儲存至雲端」）`, 'warning', { duration: 3200 });
+      }
+
+      function startAddCueEditor() {
+        const activeProj = getActiveProject();
+        if (!activeProj) {
+          openProjectNameForm('new');
+          showToast('請先建立一個活動專案', 'warning', { duration: 2600 });
+          return;
+        }
+        state.projects.editingCueId = '__new__';
+        state.projects.cueDraft = {
+          id: generateCueId(),
+          title: '',
+          bgFilename: '',
+          audio: {
+            source: 'repo_audio',
+            value: state.music.cloudTracks[0] ? state.music.cloudTracks[0].name : '',
+            label: state.music.cloudTracks[0] ? state.music.cloudTracks[0].title : '',
+            autoPlay: true,
+            loop: 'off'
+          }
+        };
+        if (state.music.cloudTracks.length === 0) {
+          state.projects.cueDraft.audio.source = 'none';
+          state.projects.cueDraft.audio.autoPlay = false;
+        }
+        renderProjectsDrawer();
+        els.projectsScrollBody.scrollTop = els.projectsScrollBody.scrollHeight;
+      }
+
+      function startEditCueEditor(cue) {
+        if (!cue) return;
+        state.projects.editingCueId = cue.id;
+        state.projects.cueDraft = {
+          id: cue.id,
+          title: cue.title,
+          bgFilename: cue.bgFilename || '',
+          audio: {
+            source: cue.audio.source || 'none',
+            value: cue.audio.value || '',
+            label: cue.audio.label || '',
+            autoPlay: cue.audio.autoPlay !== false,
+            loop: cue.audio.loop || 'off'
+          }
+        };
+        renderProjectsDrawer();
+      }
+
+      function cancelCueEditor() {
+        state.projects.editingCueId = null;
+        state.projects.cueDraft = null;
+        renderProjectsDrawer();
+      }
+
+      function commitCueDraft() {
+        const proj = getActiveProject();
+        const draft = state.projects.cueDraft;
+        if (!proj || !draft) return;
+
+        const title = (draft.title || '').trim();
+        if (!title) {
+          showToast('請輸入步驟名稱（例如：唱國歌）', 'warning', { duration: 2600 });
+          return;
+        }
+
+        if (draft.audio.source === 'repo_audio' && !draft.audio.value) {
+          showToast('請選擇一首雲端音檔，或將音源改為 YouTube／無音樂', 'warning', { duration: 3200 });
+          return;
+        }
+
+        if (draft.audio.source === 'youtube') {
+          const parsed = parseYouTubeInput(draft.audio.value);
+          if (!parsed) {
+            showToast('請輸入有效的 YouTube 影片或播放清單網址', 'warning', { duration: 3200 });
+            return;
+          }
+          draft.audio.value = parsed.url;
+          if (!draft.audio.label.trim()) {
+            draft.audio.label = title;
+          }
+        }
+
+        if (draft.audio.source === 'none') {
+          draft.audio.value = '';
+          draft.audio.label = '';
+          draft.audio.autoPlay = false;
+          draft.audio.loop = 'off';
+        }
+
+        const savedCue = normalizeCueObject({
+          id: draft.id,
+          title,
+          bgFilename: draft.bgFilename || '',
+          audio: draft.audio
+        }, proj.cues.length);
+
+        if (state.projects.editingCueId === '__new__') {
+          proj.cues.push(savedCue);
+        } else {
+          const idx = proj.cues.findIndex((c) => c.id === state.projects.editingCueId);
+          if (idx >= 0) proj.cues[idx] = savedCue;
+          else proj.cues.push(savedCue);
+        }
+
+        state.projects.editingCueId = null;
+        state.projects.cueDraft = null;
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+      }
+
+      function moveCueOrder(index, delta) {
+        const proj = getActiveProject();
+        if (!proj) return;
+        const target = index + delta;
+        if (target < 0 || target >= proj.cues.length) return;
+        const temp = proj.cues[index];
+        proj.cues[index] = proj.cues[target];
+        proj.cues[target] = temp;
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+      }
+
+      function deleteCueAt(index) {
+        const proj = getActiveProject();
+        if (!proj || index < 0 || index >= proj.cues.length) return;
+        const [removed] = proj.cues.splice(index, 1);
+        if (removed && state.projects.activeCueId === removed.id) {
+          state.projects.activeCueId = '';
+        }
+        if (removed && state.projects.editingCueId === removed.id) {
+          state.projects.editingCueId = null;
+          state.projects.cueDraft = null;
+        }
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+      }
+
+      function buildCueEditorElement() {
+        const draft = state.projects.cueDraft;
+        const isNew = state.projects.editingCueId === '__new__';
+
+        const box = document.createElement('div');
+        box.className = 'cue-editor';
+
+        const heading = document.createElement('div');
+        heading.className = 'cue-editor-heading';
+        heading.textContent = isNew ? '新增流程步驟' : '編輯流程步驟';
+        box.appendChild(heading);
+
+        // 1. Step title
+        const titleWrap = document.createElement('div');
+        const titleLbl = document.createElement('div');
+        titleLbl.className = 'cue-field-label';
+        titleLbl.textContent = '步驟名稱';
+        const titleInput = document.createElement('input');
+        titleInput.type = 'text';
+        titleInput.className = 'music-input';
+        titleInput.placeholder = '例如：集合進場、唱國歌、校長勉勵';
+        titleInput.value = draft.title;
+        titleInput.addEventListener('input', (e) => {
+          draft.title = e.target.value;
+        });
+        titleWrap.appendChild(titleLbl);
+        titleWrap.appendChild(titleInput);
+        box.appendChild(titleWrap);
+
+        // 2. Backdrop Thumbnail Grid Picker
+        const bgWrap = document.createElement('div');
+        const bgLbl = document.createElement('div');
+        bgLbl.className = 'cue-field-label';
+        const bgLblText = document.createElement('span');
+        bgLblText.textContent = '綁定背板（bg/）';
+        const bgRefreshBtn = document.createElement('button');
+        bgRefreshBtn.type = 'button';
+        bgRefreshBtn.className = 'music-mini-btn';
+        bgRefreshBtn.textContent = '重新整理圖庫';
+        bgRefreshBtn.addEventListener('click', async () => {
+          await fetchBgImagesList({ silent: true });
+          renderProjectsDrawer();
+        });
+        bgLbl.appendChild(bgLblText);
+        bgLbl.appendChild(bgRefreshBtn);
+        bgWrap.appendChild(bgLbl);
+
+        const bgGrid = document.createElement('div');
+        bgGrid.className = 'bg-picker-grid';
+
+        // Keep previous backdrop option
+        const keepBtn = document.createElement('button');
+        keepBtn.type = 'button';
+        keepBtn.className = `bg-picker-item${!draft.bgFilename ? ' is-selected' : ''}`;
+        keepBtn.innerHTML = `<div class="bg-picker-thumb">沿用前一張<br>（不切換）</div><div class="bg-picker-caption">沿用目前背板</div>`;
+        keepBtn.addEventListener('click', () => {
+          draft.bgFilename = '';
+          renderProjectsDrawer();
+        });
+        bgGrid.appendChild(keepBtn);
+
+        state.historyItems.forEach((imgItem) => {
+          const meta = formatBackdropMeta(imgItem);
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.className = `bg-picker-item${draft.bgFilename === imgItem.name ? ' is-selected' : ''}`;
+
+          const thumbDiv = document.createElement('div');
+          thumbDiv.className = 'bg-picker-thumb';
+          const img = document.createElement('img');
+          img.src = imgItem.download_url;
+          img.alt = meta.title;
+          img.loading = 'lazy';
+          thumbDiv.appendChild(img);
+
+          const capDiv = document.createElement('div');
+          capDiv.className = 'bg-picker-caption';
+          capDiv.textContent = meta.title;
+          capDiv.title = imgItem.name;
+
+          itemBtn.appendChild(thumbDiv);
+          itemBtn.appendChild(capDiv);
+          itemBtn.addEventListener('click', () => {
+            draft.bgFilename = imgItem.name;
+            renderProjectsDrawer();
+          });
+          bgGrid.appendChild(itemBtn);
+        });
+
+        bgWrap.appendChild(bgGrid);
+        box.appendChild(bgWrap);
+
+        // 3. Audio Source Selector
+        const audioWrap = document.createElement('div');
+        const audioLbl = document.createElement('div');
+        audioLbl.className = 'cue-field-label';
+        audioLbl.textContent = '綁定音樂';
+        audioWrap.appendChild(audioLbl);
+
+        const srcTabs = document.createElement('div');
+        srcTabs.className = 'cue-source-tabs';
+        const sources = [
+          { key: 'repo_audio', label: '雲端音檔' },
+          { key: 'youtube', label: 'YouTube' },
+          { key: 'none', label: '無音樂淡出' }
+        ];
+        sources.forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-tab-btn${draft.audio.source === s.key ? ' is-active' : ''}`;
+          btn.style.height = '30px';
+          btn.style.fontSize = '11.5px';
+          btn.textContent = s.label;
+          btn.addEventListener('click', () => {
+            draft.audio.source = s.key;
+            if (s.key === 'repo_audio') {
+              const matched = state.music.cloudTracks.find((t) => t.name === draft.audio.value);
+              if (!matched && state.music.cloudTracks[0]) {
+                draft.audio.value = state.music.cloudTracks[0].name;
+                draft.audio.label = state.music.cloudTracks[0].title;
+              }
+              draft.audio.autoPlay = true;
+            } else if (s.key === 'youtube') {
+              if (state.music.cloudTracks.some((t) => t.name === draft.audio.value)) {
+                draft.audio.value = '';
+                draft.audio.label = '';
+              }
+              draft.audio.autoPlay = true;
+            } else {
+              draft.audio.autoPlay = false;
+            }
+            renderProjectsDrawer();
+          });
+          srcTabs.appendChild(btn);
+        });
+        audioWrap.appendChild(srcTabs);
+
+        if (draft.audio.source === 'repo_audio') {
+          const sel = document.createElement('select');
+          sel.className = 'projects-select';
+          sel.style.width = '100%';
+          if (state.music.cloudTracks.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '（尚無雲端音檔，請先至背景音樂上傳）';
+            sel.appendChild(opt);
+          } else {
+            const placeholderOpt = document.createElement('option');
+            placeholderOpt.value = '';
+            placeholderOpt.textContent = '請選擇 audio/ 雲端音檔...';
+            sel.appendChild(placeholderOpt);
+            state.music.cloudTracks.forEach((track) => {
+              const opt = document.createElement('option');
+              opt.value = track.name;
+              opt.textContent = `${track.title} (${track.ext})`;
+              if (draft.audio.value === track.name) opt.selected = true;
+              sel.appendChild(opt);
+            });
+          }
+          sel.addEventListener('change', (e) => {
+            const val = e.target.value;
+            draft.audio.value = val;
+            const found = state.music.cloudTracks.find((t) => t.name === val);
+            draft.audio.label = found ? found.title : val.replace(/\.[^.]+$/, '');
+          });
+          audioWrap.appendChild(sel);
+        } else if (draft.audio.source === 'youtube') {
+          const ytUrl = document.createElement('input');
+          ytUrl.type = 'text';
+          ytUrl.className = 'music-input';
+          ytUrl.style.width = '100%';
+          ytUrl.style.marginBottom = '6px';
+          ytUrl.placeholder = '貼上 YouTube 影片或播放清單網址...';
+          ytUrl.value = draft.audio.value;
+          ytUrl.addEventListener('input', (e) => {
+            draft.audio.value = e.target.value;
+          });
+
+          const ytLabel = document.createElement('input');
+          ytLabel.type = 'text';
+          ytLabel.className = 'music-input';
+          ytLabel.style.width = '100%';
+          ytLabel.placeholder = '音樂顯示名稱（選填，如：暖場輕音樂）';
+          ytLabel.value = draft.audio.label;
+          ytLabel.addEventListener('input', (e) => {
+            draft.audio.label = e.target.value;
+          });
+
+          audioWrap.appendChild(ytUrl);
+          audioWrap.appendChild(ytLabel);
+        } else {
+          const hint = document.createElement('div');
+          hint.style.fontSize = '11.5px';
+          hint.style.color = 'var(--text-secondary)';
+          hint.style.lineHeight = '1.45';
+          hint.textContent = '切換至此步驟時，會自動將目前播放中的音樂以 1.8 秒平滑淡出並暫停。';
+          audioWrap.appendChild(hint);
+        }
+
+        if (draft.audio.source !== 'none') {
+          const optRow = document.createElement('div');
+          optRow.className = 'cue-editor-options';
+
+          const autoLbl = document.createElement('label');
+          autoLbl.className = 'projects-check-label';
+          const autoChk = document.createElement('input');
+          autoChk.type = 'checkbox';
+          autoChk.checked = draft.audio.autoPlay !== false;
+          autoChk.addEventListener('change', (e) => {
+            draft.audio.autoPlay = e.target.checked;
+          });
+          const autoSpan = document.createElement('span');
+          autoSpan.textContent = '切步驟時自動播放';
+          autoLbl.appendChild(autoChk);
+          autoLbl.appendChild(autoSpan);
+
+          const loopSel = document.createElement('select');
+          loopSel.className = 'projects-select';
+          loopSel.style.flex = '0 0 auto';
+          loopSel.style.height = '28px';
+          loopSel.style.fontSize = '11.5px';
+          [
+            { v: 'off', t: '播完停止（不循環）' },
+            { v: 'one', t: '單曲循環' },
+            { v: 'all', t: '清單循環' }
+          ].forEach((o) => {
+            const opt = document.createElement('option');
+            opt.value = o.v;
+            opt.textContent = o.t;
+            if (draft.audio.loop === o.v) opt.selected = true;
+            loopSel.appendChild(opt);
+          });
+          loopSel.addEventListener('change', (e) => {
+            draft.audio.loop = e.target.value;
+          });
+
+          optRow.appendChild(autoLbl);
+          optRow.appendChild(loopSel);
+          audioWrap.appendChild(optRow);
+        }
+
+        box.appendChild(audioWrap);
+
+        // 4. Footer buttons
+        const footer = document.createElement('div');
+        footer.className = 'cue-editor-footer';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'music-pill-btn';
+        cancelBtn.style.height = '30px';
+        cancelBtn.textContent = '取消';
+        cancelBtn.addEventListener('click', cancelCueEditor);
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'button';
+        okBtn.className = 'music-pill-btn is-active';
+        okBtn.style.height = '30px';
+        okBtn.textContent = '確定套用';
+        okBtn.addEventListener('click', commitCueDraft);
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(okBtn);
+        box.appendChild(footer);
+
+        return box;
+      }
+
+      function renderProjectsDrawer() {
+        updateProjectsChromeUI();
+        const container = els.projectsScrollBody;
+        container.innerHTML = '';
+
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.galleryEmpty}<div>尚未設定 GitHub 儲存庫，無法讀取專案情境包。</div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary';
+          btn.style.flex = '0 0 auto';
+          btn.textContent = '前往系統設定';
+          btn.addEventListener('click', () => openSettingsModal());
+          box.appendChild(btn);
+          container.appendChild(box);
+          return;
+        }
+
+        if (state.projects.isLoading && state.projects.items.length === 0) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.spinner}<div>正在讀取專案情境包（projects.json）...</div>`;
+          container.appendChild(box);
+          return;
+        }
+
+        const activeProj = getActiveProject();
+        const isEdit = state.projects.mode === 'edit';
+
+        if (!activeProj) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.playlistIcon}<div>尚未建立任何活動專案情境包。<br>建立專案（如「兒童朝會」）即可一鍵聯動背板與音樂！</div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary';
+          btn.style.flex = '0 0 auto';
+          btn.textContent = '建立第一個活動專案';
+          btn.addEventListener('click', () => {
+            state.projects.mode = 'edit';
+            openProjectNameForm('new');
+            renderProjectsDrawer();
+          });
+          box.appendChild(btn);
+          container.appendChild(box);
+          return;
+        }
+
+        const bgMap = new Map(state.historyItems.map((item) => [item.name, item]));
+
+        if (activeProj.cues.length === 0 && !state.projects.editingCueId) {
+          const box = document.createElement('div');
+          box.className = 'history-state-box';
+          box.innerHTML = `${ICONS.playlistIcon}<div>專案「${activeProj.name}」目前尚無流程步驟。</div>`;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-primary';
+          btn.style.flex = '0 0 auto';
+          btn.textContent = '＋ 新增第一個流程步驟';
+          btn.addEventListener('click', () => {
+            state.projects.mode = 'edit';
+            startAddCueEditor();
+          });
+          box.appendChild(btn);
+          container.appendChild(box);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        activeProj.cues.forEach((cue, idx) => {
+          if (isEdit && state.projects.editingCueId === cue.id) {
+            fragment.appendChild(buildCueEditorElement());
+            return;
+          }
+
+          const isActive = state.projects.activeCueId === cue.id;
+          const bgItem = cue.bgFilename ? bgMap.get(cue.bgFilename) : null;
+          const audioDesc = describeCueAudio(cue.audio);
+
+          const card = document.createElement('div');
+          card.className = `cue-card${isActive ? ' is-active' : ''}${isEdit ? ' is-edit' : ''}`;
+
+          const topWrap = isEdit ? document.createElement('div') : card;
+          if (isEdit) topWrap.className = 'cue-edit-top';
+
+          const numEl = document.createElement('span');
+          numEl.className = 'cue-num';
+          numEl.textContent = String(idx + 1).padStart(2, '0');
+
+          const thumbEl = document.createElement('div');
+          thumbEl.className = 'cue-thumb';
+          if (bgItem) {
+            const img = document.createElement('img');
+            img.src = bgItem.download_url;
+            img.alt = cue.title;
+            img.loading = 'lazy';
+            thumbEl.appendChild(img);
+          } else if (cue.bgFilename) {
+            thumbEl.textContent = '找不到圖檔';
+          } else {
+            thumbEl.textContent = '沿用背板';
+          }
+
+          const bodyEl = document.createElement('div');
+          bodyEl.className = 'cue-body';
+
+          const titleRow = document.createElement('div');
+          titleRow.className = 'cue-title-row';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'cue-title';
+          titleEl.textContent = cue.title;
+          titleRow.appendChild(titleEl);
+
+          if (isActive) {
+            const tag = document.createElement('span');
+            tag.className = 'cue-active-tag';
+            tag.textContent = '執行中';
+            titleRow.appendChild(tag);
+          }
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'cue-meta-row';
+          const pill = document.createElement('span');
+          pill.className = `cue-audio-pill ${audioDesc.cls}`;
+          pill.textContent = audioDesc.text;
+          metaRow.appendChild(pill);
+
+          bodyEl.appendChild(titleRow);
+          bodyEl.appendChild(metaRow);
+
+          topWrap.appendChild(numEl);
+          topWrap.appendChild(thumbEl);
+          topWrap.appendChild(bodyEl);
+
+          if (!isEdit) {
+            const playInd = document.createElement('span');
+            playInd.className = 'cue-play-indicator';
+            playInd.innerHTML = ICONS.play;
+            topWrap.appendChild(playInd);
+
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            const onRun = () => executeCue(cue, { stepNumber: idx + 1, totalSteps: activeProj.cues.length });
+            card.addEventListener('click', onRun);
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onRun();
+              }
+            });
+          } else {
+            card.appendChild(topWrap);
+
+            const ctrlRow = document.createElement('div');
+            ctrlRow.className = 'cue-edit-controls';
+
+            const leftGroup = document.createElement('div');
+            leftGroup.className = 'music-toolbar-actions';
+
+            const upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'music-mini-btn';
+            upBtn.textContent = '↑ 上移';
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener('click', () => moveCueOrder(idx, -1));
+
+            const downBtn = document.createElement('button');
+            downBtn.type = 'button';
+            downBtn.className = 'music-mini-btn';
+            downBtn.textContent = '↓ 下移';
+            downBtn.disabled = idx === activeProj.cues.length - 1;
+            downBtn.addEventListener('click', () => moveCueOrder(idx, 1));
+
+            const testBtn = document.createElement('button');
+            testBtn.type = 'button';
+            testBtn.className = 'music-mini-btn';
+            testBtn.textContent = '▶ 試播';
+            testBtn.addEventListener('click', () => executeCue(cue, { stepNumber: idx + 1, totalSteps: activeProj.cues.length }));
+
+            leftGroup.appendChild(upBtn);
+            leftGroup.appendChild(downBtn);
+            leftGroup.appendChild(testBtn);
+
+            const rightGroup = document.createElement('div');
+            rightGroup.className = 'music-toolbar-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.type = 'button';
+            editBtn.className = 'music-mini-btn';
+            editBtn.textContent = '編輯';
+            editBtn.addEventListener('click', () => startEditCueEditor(cue));
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'music-mini-btn music-mini-btn--danger';
+            delBtn.textContent = '刪除';
+            delBtn.addEventListener('click', () => deleteCueAt(idx));
+
+            rightGroup.appendChild(editBtn);
+            rightGroup.appendChild(delBtn);
+
+            ctrlRow.appendChild(leftGroup);
+            ctrlRow.appendChild(rightGroup);
+            card.appendChild(ctrlRow);
+          }
+
+          fragment.appendChild(card);
+        });
+
+        if (isEdit && state.projects.editingCueId === '__new__') {
+          fragment.appendChild(buildCueEditorElement());
+        }
+
+        container.appendChild(fragment);
+      }
+
+      function toggleProjectsEditMode() {
+        clearProjectDeleteConfirmation();
+        closeProjectNameForm();
+        state.projects.editingCueId = null;
+        state.projects.cueDraft = null;
+        state.projects.mode = state.projects.mode === 'edit' ? 'run' : 'edit';
+        if (state.projects.mode === 'edit') {
+          if (state.historyItems.length === 0) fetchBgImagesList({ silent: true });
+          if (!state.music.cloudLoaded) fetchCloudAudioList({ silent: true });
+        }
+        renderProjectsDrawer();
+      }
+
+      function openProjectsDrawer() {
+        if (state.isModalOpen) {
+          closeSettingsModal();
+        }
+        if (state.isHistoryOpen) {
+          closeHistoryDrawer();
+        }
+        if (state.isMusicOpen) {
+          closeMusicDrawer();
+        }
+        clearProjectDeleteConfirmation();
+        state.isProjectsOpen = true;
+        document.body.classList.remove('cursor-hidden');
+        clearCursorIdleTimer();
+        els.projectsDrawerModal.classList.add('is-open');
+        renderProjectsDrawer();
+        if (!state.projects.isDirty && state.projects.items.length === 0 && !state.projects.isLoading) {
+          fetchProjectsFromGitHub({ silent: false });
+        }
+        if (!state.music.cloudLoaded && !state.music.cloudLoading) {
+          fetchCloudAudioList({ silent: true });
+        }
+      }
+
+      function closeProjectsDrawer() {
+        clearProjectDeleteConfirmation();
+        closeProjectNameForm();
+        state.isProjectsOpen = false;
+        els.projectsDrawerModal.classList.remove('is-open');
         resetCursorIdleTimer();
       }
 
@@ -4724,6 +7378,9 @@
         if (state.isMusicOpen) {
           closeMusicDrawer();
         }
+        if (state.isProjectsOpen) {
+          closeProjectsDrawer();
+        }
         populateSettingsForm();
 
         if (alertMessage) {
@@ -4770,8 +7427,10 @@
         state.autoDetectedRepo = false;
 
         closeSettingsModal();
-        showToast('設定已儲存，正在重新載入最新背板...', 'success', { duration: 2400 });
+        showToast('設定已儲存，正在重新載入雲端資料...', 'success', { duration: 2400 });
         loadLatestBackdrop();
+        fetchCloudAudioList({ silent: true });
+        fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
       }
 
@@ -4791,7 +7450,17 @@
         els.modalAlert.classList.remove('is-visible');
 
         state.historyItems = [];
+        state.music.cloudTracks = [];
+        state.music.cloudLoaded = false;
+        state.projects.items = [];
+        state.projects.activeProjectId = '';
+        state.projects.activeCueId = '';
+        state.projects.isDirty = false;
+        storage.remove(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID);
         updateHistoryCountBadge();
+        renderCloudAudioTrackList();
+        updateMusicUI();
+        updateProjectsChromeUI();
         clearBackdropDisplay('請移至右下角設定並上傳活動背板');
         showToast('已清除所有本機設定', 'warning', { duration: 2800 });
       }
@@ -4808,12 +7477,12 @@
         document.body.classList.remove('cursor-hidden');
         clearCursorIdleTimer();
 
-        if (state.isModalOpen || state.isHistoryOpen || state.isMusicOpen || state.isPointerOnDock || state.isUploading) {
+        if (state.isModalOpen || state.isHistoryOpen || state.isMusicOpen || state.isProjectsOpen || state.isPointerOnDock || state.isUploading) {
           return;
         }
 
         state.idleTimerId = window.setTimeout(() => {
-          if (!state.isModalOpen && !state.isHistoryOpen && !state.isMusicOpen && !state.isPointerOnDock && !state.isUploading) {
+          if (!state.isModalOpen && !state.isHistoryOpen && !state.isMusicOpen && !state.isProjectsOpen && !state.isPointerOnDock && !state.isUploading) {
             document.body.classList.add('cursor-hidden');
           }
         }, CURSOR_IDLE_MS);
@@ -4830,6 +7499,7 @@
 
       // Bind Event Listeners
       function bindEvents() {
+        els.projectsBtn.addEventListener('click', openProjectsDrawer);
         els.uploadBtn.addEventListener('click', handleUploadButtonClick);
         els.fileInput.addEventListener('change', handleFileSelected);
         els.historyBtn.addEventListener('click', openHistoryDrawer);
@@ -4846,6 +7516,54 @@
           }
         });
 
+        // Projects Drawer Events (FR-08)
+        els.closeProjectsBtn.addEventListener('click', closeProjectsDrawer);
+        els.projectsDrawerModal.addEventListener('click', (e) => {
+          if (e.target === els.projectsDrawerModal) {
+            closeProjectsDrawer();
+          }
+        });
+        els.projectsModeToggleBtn.addEventListener('click', toggleProjectsEditMode);
+        els.refreshProjectsBtn.addEventListener('click', () => {
+          if (state.projects.isDirty) {
+            showToast('目前有未儲存的變更，已先重新讀取雲端資料覆蓋', 'warning', { duration: 3000 });
+          }
+          fetchProjectsFromGitHub({ silent: false });
+          fetchBgImagesList({ silent: true });
+          fetchCloudAudioList({ silent: true });
+        });
+        els.projectSelect.addEventListener('change', (e) => {
+          clearProjectDeleteConfirmation();
+          closeProjectNameForm();
+          setActiveProjectId(e.target.value, { persist: true });
+          renderProjectsDrawer();
+        });
+        els.presenterRemoteCheckbox.addEventListener('change', (e) => {
+          state.projects.presenterRemoteEnabled = e.target.checked;
+          updateProjectsChromeUI();
+          showToast(
+            e.target.checked ? '已啟用簡報筆切步驟（關閉抽屜後可用 ←/→ 或 PgUp/PgDn）' : '已關閉背景簡報筆切步驟',
+            'success',
+            { duration: 2400 }
+          );
+        });
+        els.newProjectBtn.addEventListener('click', () => openProjectNameForm('new'));
+        els.renameProjectBtn.addEventListener('click', () => openProjectNameForm('rename'));
+        els.deleteProjectBtn.addEventListener('click', handleDeleteProjectClick);
+        els.projectNameForm.addEventListener('submit', handleProjectNameFormSubmit);
+        els.projectNameCancelBtn.addEventListener('click', closeProjectNameForm);
+        els.addCueBtn.addEventListener('click', startAddCueEditor);
+        els.saveProjectsTopBtn.addEventListener('click', saveProjectsToGitHub);
+        els.saveProjectsBottomBtn.addEventListener('click', saveProjectsToGitHub);
+
+        // Projects Run-Mode Quick Audio Bar Events
+        els.projectsQuickPlayBtn.addEventListener('click', togglePlayPause);
+        els.projectsQuickFadeBtn.addEventListener('click', toggleFadeAction);
+        els.projectsQuickMuteBtn.addEventListener('click', toggleMute);
+        els.projectsQuickVolSlider.addEventListener('input', (e) => {
+          setMusicVolume(Number(e.target.value), { persist: true, cancelFade: true });
+        });
+
         // Music Drawer Events
         els.ytTogglePreviewBtn.addEventListener('click', toggleYouTubePreview);
         els.closeMusicBtn.addEventListener('click', closeMusicDrawer);
@@ -4854,8 +7572,12 @@
             closeMusicDrawer();
           }
         });
+        els.musicTabCloud.addEventListener('click', () => switchMusicTab('cloud'));
         els.musicTabYoutube.addEventListener('click', () => switchMusicTab('youtube'));
         els.musicTabLocal.addEventListener('click', () => switchMusicTab('local'));
+        els.uploadCloudAudioBtn.addEventListener('click', handleUploadCloudAudioButtonClick);
+        els.cloudAudioFileInput.addEventListener('change', handleCloudAudioFileSelected);
+        els.refreshCloudAudioBtn.addEventListener('click', () => fetchCloudAudioList({ silent: false }));
         els.musicPlayPauseBtn.addEventListener('click', togglePlayPause);
         els.musicPrevBtn.addEventListener('click', playPreviousTrack);
         els.musicNextBtn.addEventListener('click', playNextTrack);
@@ -4880,7 +7602,7 @@
         });
         els.musicSeekSlider.addEventListener('change', (e) => {
           const targetSec = Number(e.target.value);
-          if (state.music.activeSource === 'local') {
+          if (state.music.activeSource === 'local' || state.music.activeSource === 'cloud') {
             try {
               els.localAudioPlayer.currentTime = targetSec;
             } catch (_) {}
@@ -4929,33 +7651,55 @@
         });
         els.clearLocalAudioBtn.addEventListener('click', clearAllLocalTracks);
 
-        // Native <audio> Player Events
+        // Native <audio> Player Events (shared by Cloud Audio & Local Audio)
         els.localAudioPlayer.addEventListener('play', () => {
-          if (state.music.activeSource !== 'local') return;
+          if (state.music.activeSource !== 'local' && state.music.activeSource !== 'cloud') return;
           state.music.isPlaying = true;
           state.music.isBuffering = false;
           updateMusicUI();
         });
         els.localAudioPlayer.addEventListener('pause', () => {
-          if (state.music.activeSource !== 'local') return;
+          if (state.music.activeSource !== 'local' && state.music.activeSource !== 'cloud') return;
           state.music.isPlaying = false;
+          updateMusicUI();
+        });
+        els.localAudioPlayer.addEventListener('waiting', () => {
+          if (state.music.activeSource !== 'cloud') return;
+          state.music.isBuffering = true;
+          updateMusicUI();
+        });
+        els.localAudioPlayer.addEventListener('playing', () => {
+          if (state.music.activeSource !== 'cloud' && state.music.activeSource !== 'local') return;
+          state.music.isPlaying = true;
+          state.music.isBuffering = false;
           updateMusicUI();
         });
         els.localAudioPlayer.addEventListener('timeupdate', updateLocalProgressUI);
         els.localAudioPlayer.addEventListener('loadedmetadata', updateLocalProgressUI);
         els.localAudioPlayer.addEventListener('ended', () => {
-          if (state.music.activeSource !== 'local') return;
           const m = state.music;
-          if (m.localTracks.length === 0) return;
-          if (m.loopMode === 'one') {
-            playLocalTrack(m.localCurrentIndex);
-          } else if (m.loopMode === 'all') {
-            playLocalTrack((m.localCurrentIndex + 1) % m.localTracks.length);
-          } else if (m.localCurrentIndex + 1 < m.localTracks.length) {
-            playLocalTrack(m.localCurrentIndex + 1);
-          } else {
-            m.isPlaying = false;
-            updateMusicUI();
+          if (m.activeSource === 'local') {
+            if (m.localTracks.length === 0) return;
+            if (m.loopMode === 'one') {
+              playLocalTrack(m.localCurrentIndex);
+            } else if (m.loopMode === 'all') {
+              playLocalTrack((m.localCurrentIndex + 1) % m.localTracks.length);
+            } else if (m.localCurrentIndex + 1 < m.localTracks.length) {
+              playLocalTrack(m.localCurrentIndex + 1);
+            } else {
+              m.isPlaying = false;
+              updateMusicUI();
+            }
+          } else if (m.activeSource === 'cloud') {
+            if (m.cloudTracks.length === 0) return;
+            if (m.loopMode === 'one') {
+              playCloudTrack(m.cloudCurrentIndex);
+            } else if (m.loopMode === 'all') {
+              playCloudTrack((m.cloudCurrentIndex + 1) % m.cloudTracks.length);
+            } else {
+              m.isPlaying = false;
+              updateMusicUI();
+            }
           }
         });
 
@@ -4978,6 +7722,8 @@
           if (e.key === 'Escape') {
             if (state.isModalOpen) {
               closeSettingsModal();
+            } else if (state.isProjectsOpen) {
+              closeProjectsDrawer();
             } else if (state.isHistoryOpen) {
               closeHistoryDrawer();
             } else if (state.isMusicOpen) {
@@ -4993,22 +7739,37 @@
           const isTypingTarget = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (activeEl && activeEl.isContentEditable);
           if (isTypingTarget) return;
 
-          const isInteractiveFocused = ['BUTTON', 'A'].includes(tag) || (activeEl && activeEl.getAttribute('role') === 'button');
-          const hasAnyAudio = Boolean(state.music.activeSource) || state.music.ytTracks.length > 0 || state.music.localTracks.length > 0;
+          // Presenter Remote / Keyboard Cue Step Navigation (FR-08)
+          const presenterActive = (state.isProjectsOpen && state.projects.mode === 'run') || state.projects.presenterRemoteEnabled;
+          if (presenterActive && !state.isHistoryOpen && !state.isMusicOpen) {
+            if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+              e.preventDefault();
+              stepProjectCue(1, { fromPresenter: true });
+              return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+              e.preventDefault();
+              stepProjectCue(-1, { fromPresenter: true });
+              return;
+            }
+          }
 
-          if (e.key === ' ' && !isInteractiveFocused && (state.music.activeSource || (state.isMusicOpen && hasAnyAudio))) {
+          const isInteractiveFocused = ['BUTTON', 'A'].includes(tag) || (activeEl && activeEl.getAttribute('role') === 'button');
+          const hasAnyAudio = Boolean(state.music.activeSource) || state.music.cloudTracks.length > 0 || state.music.ytTracks.length > 0 || state.music.localTracks.length > 0;
+
+          if (e.key === ' ' && !isInteractiveFocused && (state.music.activeSource || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
             togglePlayPause();
-          } else if ((e.key === 'v' || e.key === 'V') && (state.music.activeSource || (state.isMusicOpen && hasAnyAudio))) {
+          } else if ((e.key === 'v' || e.key === 'V') && (state.music.activeSource || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
             toggleFadeAction();
-          } else if ((e.key === 'm' || e.key === 'M') && (state.music.activeSource || state.isMusicOpen)) {
+          } else if ((e.key === 'm' || e.key === 'M') && (state.music.activeSource || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             toggleMute();
-          } else if (e.key === 'ArrowUp' && (state.music.isPlaying || state.isMusicOpen)) {
+          } else if (e.key === 'ArrowUp' && (state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             adjustVolumeBy(5);
-          } else if (e.key === 'ArrowDown' && (state.music.isPlaying || state.isMusicOpen)) {
+          } else if (e.key === 'ArrowDown' && (state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             adjustVolumeBy(-5);
           }
@@ -5043,13 +7804,20 @@
         applyFitMode(config.fitMode, false);
         updateFullscreenUI();
         setTokenVisibility(false);
+        els.refreshCloudAudioIcon.innerHTML = ICONS.refresh;
+        els.refreshProjectsIcon.innerHTML = ICONS.refresh;
         applyUnderlyingVolume(getEffectiveVolume());
+        switchMusicTab('cloud');
+        renderCloudAudioTrackList();
         renderYouTubeTrackList();
         renderLocalTrackList();
         updateMusicUI();
+        updateProjectsChromeUI();
         bindEvents();
         resetCursorIdleTimer();
         loadLatestBackdrop();
+        fetchCloudAudioList({ silent: true });
+        fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
       }
 
