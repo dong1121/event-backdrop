@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxkk65ls_bgmy",
+  "activeProjectId": "proj_mxkked5a_m42d",
   "projects": [
     {
       "id": "proj_mxkk65ls_bgmy",
@@ -11,6 +11,25 @@
           "id": "cue_mxkk671i_ym2k",
           "title": "背板圖",
           "bgFilename": "bg_20261212_231620.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        }
+      ]
+    },
+    {
+      "id": "proj_mxkked5a_m42d",
+      "name": "兒童朝會",
+      "updatedAt": "2026-12-12T23:23:46+08:00",
+      "cues": [
+        {
+          "id": "cue_mxkkeeap_p4k6",
+          "title": "集合進場",
+          "bgFilename": "bg_20261211_222835.jpg",
           "audio": {
             "source": "none",
             "value": "",
