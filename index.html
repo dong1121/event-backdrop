@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>活動背板展示</title>
+  <title>幕光控台｜StageCue</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Crect x='5' y='8' width='22' height='16' rx='2.5' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='11.5' cy='13.5' r='1.75' fill='%23ffffff'/%3E%3Cpath d='M7 22l6-5.5 4.2 3.8 3.2-2.8L25 22' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -2705,6 +2705,8 @@
       const FADE_STEP_MS = 40;
 
       const IMAGE_EXT_REGEX = /\.(jpe?g|png|webp|gif)$/i;
+      const DEFAULT_BACKDROP_URL = './default-bg.jpg';
+      const DEFAULT_BACKDROP_NAME = '__default__';
       const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
       const MAX_CANVAS_DIMENSION = 3840;
       const CURSOR_IDLE_MS = 3000;
@@ -3256,7 +3258,13 @@
         });
       }
 
-      function clearBackdropDisplay(emptyHint = '請移至右下角設定並上傳活動背板') {
+      function clearBackdropDisplay(emptyHint = '請移至右下角設定並上傳活動背板', { useDefaultFallback = true } = {}) {
+        if (useDefaultFallback) {
+          displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {
+            clearBackdropDisplay(emptyHint, { useDefaultFallback: false });
+          });
+          return;
+        }
         state.loadSequence++;
         els.backdropLayers.forEach((img) => {
           img.classList.remove('is-visible');
@@ -3547,11 +3555,12 @@
         }
 
         if (state.historyItems.length === 0) {
-          const box = document.createElement('div');
-          box.className = 'history-state-box';
-          box.innerHTML = `${ICONS.galleryEmpty}<div>目前尚無歷史背板圖檔。<br>點擊右下角「上傳」即可新增第一張背板。</div>`;
-          container.appendChild(box);
-          return;
+          const emptyNote = document.createElement('div');
+          emptyNote.className = 'history-subbar';
+          emptyNote.style.borderRadius = '10px';
+          emptyNote.style.border = '1px solid rgba(255,255,255,0.08)';
+          emptyNote.textContent = '目前雲端 bg/ 尚無上傳背板，點擊右下角「上傳」即可新增；下方提供內建預設背板。';
+          container.appendChild(emptyNote);
         }
 
         const fragment = document.createDocumentFragment();
@@ -3652,6 +3661,57 @@
 
           fragment.appendChild(card);
         });
+
+        // Built-in 1920x1080 Default Backdrop Card (always available, non-deletable)
+        const isDefaultActive = state.currentBackdropName === DEFAULT_BACKDROP_NAME;
+        const defaultCard = document.createElement('div');
+        defaultCard.className = `history-card${isDefaultActive ? ' is-active' : ''}`;
+        defaultCard.setAttribute('role', 'button');
+        defaultCard.setAttribute('tabindex', '0');
+        defaultCard.setAttribute('aria-label', '切換至內建預設背板');
+
+        const defThumbWrap = document.createElement('div');
+        defThumbWrap.className = 'history-thumb-wrap';
+        const defThumb = document.createElement('img');
+        defThumb.className = 'history-thumb';
+        defThumb.src = DEFAULT_BACKDROP_URL;
+        defThumb.alt = '內建預設背板';
+        defThumb.loading = 'lazy';
+        defThumbWrap.appendChild(defThumb);
+
+        const defBadges = document.createElement('div');
+        defBadges.className = 'history-badges';
+        if (isDefaultActive) {
+          const activeBadge = document.createElement('span');
+          activeBadge.className = 'history-badge history-badge--active';
+          activeBadge.textContent = '目前顯示';
+          defBadges.appendChild(activeBadge);
+        }
+        const builtInBadge = document.createElement('span');
+        builtInBadge.className = 'history-badge history-badge--latest';
+        builtInBadge.textContent = '內建預設';
+        defBadges.appendChild(builtInBadge);
+        defThumbWrap.appendChild(defBadges);
+
+        const defInfo = document.createElement('div');
+        defInfo.className = 'history-info';
+        defInfo.innerHTML = `<div class="history-meta"><div class="history-name">幕光控台｜StageCue 預設背板</div><div class="history-sub">default-bg.jpg · 1920×1080 · 內建待機背板</div></div>`;
+
+        defaultCard.appendChild(defThumbWrap);
+        defaultCard.appendChild(defInfo);
+
+        const selectDefault = () => handleSelectHistoryBackdrop(
+          { name: DEFAULT_BACKDROP_NAME, download_url: DEFAULT_BACKDROP_URL },
+          '內建預設背板'
+        );
+        defaultCard.addEventListener('click', selectDefault);
+        defaultCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectDefault();
+          }
+        });
+        fragment.appendChild(defaultCard);
 
         container.appendChild(fragment);
       }
@@ -5578,6 +5638,9 @@
           saveYouTubePlaylistToStorage();
           renderYouTubeTrackList();
           updateMusicUI();
+          if (state.isProjectsOpen && state.projects.mode === 'edit') {
+            renderProjectsDrawer();
+          }
 
           if (!silent) {
             showToast(`已從雲端載入 ${sanitized.length} 筆 YouTube 歌單`, 'success', { duration: 3000 });
@@ -6019,24 +6082,28 @@
         const isConfirmingDel = Boolean(activeProj && p.confirmDeleteProjectId === activeProj.id);
         els.deleteProjectBtn.textContent = isConfirmingDel ? '確認刪除' : '刪除專案';
 
-        // Populate project dropdown
-        els.projectSelect.innerHTML = '';
-        if (p.items.length === 0) {
-          const opt = document.createElement('option');
-          opt.value = '';
-          opt.textContent = '（尚無活動專案）';
-          els.projectSelect.appendChild(opt);
-          els.projectSelect.disabled = true;
-        } else {
-          els.projectSelect.disabled = false;
-          p.items.forEach((proj) => {
+        // Populate project dropdown only when options signature changed (avoid disrupting active selection)
+        const nextSig = p.items.map((proj) => `${proj.id}\u0000${proj.name}\u0000${proj.cues.length}`).join('\u0001');
+        if (els.projectSelect.dataset.sig !== nextSig) {
+          els.projectSelect.dataset.sig = nextSig;
+          els.projectSelect.innerHTML = '';
+          if (p.items.length === 0) {
             const opt = document.createElement('option');
-            opt.value = proj.id;
-            opt.textContent = `${proj.name}（${proj.cues.length} 步驟）`;
-            if (activeProj && proj.id === activeProj.id) opt.selected = true;
+            opt.value = '';
+            opt.textContent = '（尚無活動專案）';
             els.projectSelect.appendChild(opt);
-          });
+            els.projectSelect.disabled = true;
+          } else {
+            els.projectSelect.disabled = false;
+            p.items.forEach((proj) => {
+              const opt = document.createElement('option');
+              opt.value = proj.id;
+              opt.textContent = `${proj.name}（${proj.cues.length} 步驟）`;
+              els.projectSelect.appendChild(opt);
+            });
+          }
         }
+        els.projectSelect.value = activeProj ? activeProj.id : '';
 
         // Inline name form visibility
         els.projectNameForm.classList.toggle('is-visible', Boolean(isEdit && p.nameFormMode));
@@ -6240,7 +6307,13 @@
         }
 
         // 1. Backdrop switching
-        if (cue.bgFilename) {
+        if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+          if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
+            displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {
+              showToast('無法載入內建預設背板', 'error', { duration: 4000 });
+            });
+          }
+        } else if (cue.bgFilename) {
           if (state.historyItems.length === 0) {
             await fetchBgImagesList({ silent: true });
             if (seq !== state.projects.cueExecSeq) return;
@@ -6612,6 +6685,28 @@
         });
         bgGrid.appendChild(keepBtn);
 
+        // Built-in 1920x1080 default backdrop option
+        const defaultBgBtn = document.createElement('button');
+        defaultBgBtn.type = 'button';
+        defaultBgBtn.className = `bg-picker-item${draft.bgFilename === DEFAULT_BACKDROP_NAME ? ' is-selected' : ''}`;
+        const defPickThumb = document.createElement('div');
+        defPickThumb.className = 'bg-picker-thumb';
+        const defPickImg = document.createElement('img');
+        defPickImg.src = DEFAULT_BACKDROP_URL;
+        defPickImg.alt = '內建預設背板';
+        defPickImg.loading = 'lazy';
+        defPickThumb.appendChild(defPickImg);
+        const defPickCap = document.createElement('div');
+        defPickCap.className = 'bg-picker-caption';
+        defPickCap.textContent = '內建預設背板';
+        defaultBgBtn.appendChild(defPickThumb);
+        defaultBgBtn.appendChild(defPickCap);
+        defaultBgBtn.addEventListener('click', () => {
+          draft.bgFilename = DEFAULT_BACKDROP_NAME;
+          renderProjectsDrawer();
+        });
+        bgGrid.appendChild(defaultBgBtn);
+
         state.historyItems.forEach((imgItem) => {
           const meta = formatBackdropMeta(imgItem);
           const itemBtn = document.createElement('button');
@@ -6647,7 +6742,22 @@
         const audioWrap = document.createElement('div');
         const audioLbl = document.createElement('div');
         audioLbl.className = 'cue-field-label';
-        audioLbl.textContent = '綁定音樂';
+        const audioLblText = document.createElement('span');
+        audioLblText.textContent = '綁定音樂';
+        const audioRefreshBtn = document.createElement('button');
+        audioRefreshBtn.type = 'button';
+        audioRefreshBtn.className = 'music-mini-btn';
+        audioRefreshBtn.textContent = '重新整理音樂';
+        audioRefreshBtn.addEventListener('click', async () => {
+          await fetchCloudAudioList({ silent: true });
+          if (state.music.ytTracks.length === 0) {
+            await loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
+          }
+          renderProjectsDrawer();
+          showToast('已更新雲端音檔與背景音樂清單', 'success', { duration: 1800 });
+        });
+        audioLbl.appendChild(audioLblText);
+        audioLbl.appendChild(audioRefreshBtn);
         audioWrap.appendChild(audioLbl);
 
         const srcTabs = document.createElement('div');
@@ -6677,6 +6787,9 @@
               if (state.music.cloudTracks.some((t) => t.name === draft.audio.value)) {
                 draft.audio.value = '';
                 draft.audio.label = '';
+              }
+              if (!draft.audio.value && state.music.ytTracks.length === 0) {
+                loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
               }
               draft.audio.autoPlay = true;
             } else {
@@ -6717,13 +6830,50 @@
             draft.audio.label = found ? found.title : val.replace(/\.[^.]+$/, '');
           });
           audioWrap.appendChild(sel);
+          if (state.music.localTracks.length > 0 && state.music.cloudTracks.length === 0) {
+            const localNote = document.createElement('div');
+            localNote.style.marginTop = '5px';
+            localNote.style.fontSize = '11px';
+            localNote.style.color = 'var(--text-secondary)';
+            localNote.textContent = '提示：本機音檔無法跨裝置儲存，建議先於「背景音樂 → 雲端音檔」上傳至 audio/。';
+            audioWrap.appendChild(localNote);
+          }
         } else if (draft.audio.source === 'youtube') {
+          // Quick-pick dropdown from existing "背景音樂 → YouTube" history/playlist
+          const ytHistorySel = document.createElement('select');
+          ytHistorySel.className = 'projects-select';
+          ytHistorySel.style.width = '100%';
+          ytHistorySel.style.marginBottom = '6px';
+
+          const firstOpt = document.createElement('option');
+          firstOpt.value = '';
+          firstOpt.textContent = state.music.ytTracks.length > 0
+            ? `從「背景音樂」YouTube 紀錄選取（共 ${state.music.ytTracks.length} 筆）...`
+            : '（「背景音樂」尚無 YouTube 紀錄，可直接貼網址）';
+          ytHistorySel.appendChild(firstOpt);
+
+          const draftParsed = parseYouTubeInput(draft.audio.value);
+          state.music.ytTracks.forEach((track) => {
+            const opt = document.createElement('option');
+            opt.value = track.id;
+            const kind = track.type === 'playlist' ? '播放清單' : '影片';
+            opt.textContent = `${track.title} (${kind})`;
+            const isMatched = draft.audio.value === track.url || (
+              draftParsed && (
+                (track.type === 'playlist' && draftParsed.listId && draftParsed.listId === track.listId) ||
+                (track.type === 'video' && draftParsed.videoId && draftParsed.videoId === track.videoId && !draftParsed.listId)
+              )
+            );
+            if (isMatched) opt.selected = true;
+            ytHistorySel.appendChild(opt);
+          });
+
           const ytUrl = document.createElement('input');
           ytUrl.type = 'text';
           ytUrl.className = 'music-input';
           ytUrl.style.width = '100%';
           ytUrl.style.marginBottom = '6px';
-          ytUrl.placeholder = '貼上 YouTube 影片或播放清單網址...';
+          ytUrl.placeholder = '或直接貼上 YouTube 影片／播放清單網址...';
           ytUrl.value = draft.audio.value;
           ytUrl.addEventListener('input', (e) => {
             draft.audio.value = e.target.value;
@@ -6739,6 +6889,16 @@
             draft.audio.label = e.target.value;
           });
 
+          ytHistorySel.addEventListener('change', (e) => {
+            const picked = state.music.ytTracks.find((t) => t.id === e.target.value);
+            if (!picked) return;
+            draft.audio.value = picked.url;
+            draft.audio.label = picked.title;
+            ytUrl.value = picked.url;
+            ytLabel.value = picked.title;
+          });
+
+          audioWrap.appendChild(ytHistorySel);
           audioWrap.appendChild(ytUrl);
           audioWrap.appendChild(ytLabel);
         } else {
@@ -6914,7 +7074,13 @@
 
           const thumbEl = document.createElement('div');
           thumbEl.className = 'cue-thumb';
-          if (bgItem) {
+          if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+            const img = document.createElement('img');
+            img.src = DEFAULT_BACKDROP_URL;
+            img.alt = '內建預設背板';
+            img.loading = 'lazy';
+            thumbEl.appendChild(img);
+          } else if (bgItem) {
             const img = document.createElement('img');
             img.src = bgItem.download_url;
             img.alt = cue.title;
@@ -7048,7 +7214,8 @@
         state.projects.mode = state.projects.mode === 'edit' ? 'run' : 'edit';
         if (state.projects.mode === 'edit') {
           if (state.historyItems.length === 0) fetchBgImagesList({ silent: true });
-          if (!state.music.cloudLoaded) fetchCloudAudioList({ silent: true });
+          if (!state.music.cloudLoading) fetchCloudAudioList({ silent: true });
+          if (state.music.ytTracks.length === 0) loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
         }
         renderProjectsDrawer();
       }
@@ -7533,9 +7700,11 @@
           fetchCloudAudioList({ silent: true });
         });
         els.projectSelect.addEventListener('change', (e) => {
+          const nextProjectId = e.target.value;
           clearProjectDeleteConfirmation();
-          closeProjectNameForm();
-          setActiveProjectId(e.target.value, { persist: true });
+          state.projects.nameFormMode = '';
+          els.projectNameInput.value = '';
+          setActiveProjectId(nextProjectId, { persist: true });
           renderProjectsDrawer();
         });
         els.presenterRemoteCheckbox.addEventListener('change', (e) => {
