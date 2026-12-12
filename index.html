@@ -721,9 +721,17 @@
       cursor: wait;
     }
 
+    .icon-btn span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
     .icon-btn svg {
       width: 17px;
       height: 17px;
+      display: block;
     }
 
     .history-subbar {
@@ -1173,11 +1181,13 @@
       justify-content: center;
       width: 38px;
       height: 38px;
+      padding: 0;
       border: none;
       border-radius: 50%;
       background: var(--accent);
       color: #ffffff;
       cursor: pointer;
+      line-height: 0;
       transition: background-color 0.18s ease, transform 0.12s ease;
     }
 
@@ -1189,9 +1199,17 @@
       transform: scale(0.94);
     }
 
+    .music-play-btn span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+    }
+
     .music-play-btn svg {
       width: 18px;
       height: 18px;
+      display: block;
     }
 
     .music-pill-btn {
@@ -2029,17 +2047,8 @@
             <path d="M21 15l-4.5-4.5L9 18"></path>
           </svg>
         `,
-        play: `
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="6 4 20 12 6 20 6 4"></polygon>
-          </svg>
-        `,
-        pause: `
-          <svg viewBox="0 0 24 24" fill="currentColor">
-            <rect x="6" y="4" width="4.5" height="16" rx="1"></rect>
-            <rect x="13.5" y="4" width="4.5" height="16" rx="1"></rect>
-          </svg>
-        `,
+        play: `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="7.5 4.5 19.5 12 7.5 19.5"></polygon></svg>`,
+        pause: `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.2" height="15" rx="1.1"></rect><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.1"></rect></svg>`,
         volumeOn: `
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
