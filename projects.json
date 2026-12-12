@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "activeProjectId": "proj_mxkk65ls_bgmy",
+  "projects": [
+    {
+      "id": "proj_mxkk65ls_bgmy",
+      "name": "會長就職餐會",
+      "updatedAt": "2026-12-12T23:18:42+08:00",
+      "cues": [
+        {
+          "id": "cue_mxkk671i_ym2k",
+          "title": "背板圖",
+          "bgFilename": "bg_20261212_231620.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        }
+      ]
+    }
+  ]
+}
