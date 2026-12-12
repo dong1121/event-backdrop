@@ -85,6 +85,65 @@
       opacity: 1;
     }
 
+    /* Smooth Stage Blackout Overlay (FR-09 / FR-10) */
+    .stage-blackout {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      background-color: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    .stage-blackout.is-active {
+      opacity: 1;
+    }
+
+    /* Pure Stage Projection Mode (?mode=stage) */
+    body.is-stage-mode .dock-hotzone,
+    body.is-stage-mode .history-backdrop,
+    body.is-stage-mode .music-backdrop,
+    body.is-stage-mode .projects-backdrop,
+    body.is-stage-mode .modal-backdrop,
+    body.is-stage-mode .toast-container,
+    body.is-stage-mode .empty-state {
+      display: none !important;
+    }
+
+    .stage-mode-hint {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(16, 18, 24, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    body.is-stage-mode .stage-mode-hint {
+      display: inline-flex;
+    }
+
+    body.is-stage-mode .stage-mode-hint.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* Empty State Hint */
     .empty-state {
       position: fixed;
@@ -1752,11 +1811,69 @@
 
     .projects-remote-row {
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .projects-stage-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .projects-stage-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .projects-stage-status.is-connected {
+      color: #86efac;
+    }
+
+    .projects-stage-status.is-connected .projects-stage-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+    }
+
+    .projects-toggles-line {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11.5px;
-      color: var(--text-secondary);
+      flex-wrap: wrap;
+    }
+
+    .projects-shortcut-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .music-mini-btn.is-blackout {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(239, 68, 68, 0.6);
+      color: #fecaca;
     }
 
     .projects-check-label {
@@ -2265,7 +2382,11 @@
   <main class="stage" id="stage" aria-label="活動背板展示區">
     <img class="backdrop-img" id="backdropA" alt="" decoding="async">
     <img class="backdrop-img" id="backdropB" alt="" decoding="async">
+    <div class="stage-blackout" id="stageBlackout" aria-hidden="true"></div>
   </main>
+
+  <!-- Pure Stage Mode Setup Hint (shown briefly in ?mode=stage) -->
+  <div class="stage-mode-hint" id="stageModeHint" aria-hidden="true">純淨投影模式 · 拖曳至延伸螢幕後「雙擊畫面」進入全螢幕</div>
 
   <!-- Empty State -->
   <div class="empty-state" id="emptyState" aria-live="polite">
@@ -2334,6 +2455,16 @@
 
       <button type="button" class="dock-btn" id="fullscreenBtn" data-tooltip="進入全螢幕" aria-label="切換全螢幕">
         <span id="fullscreenBtnIcon" aria-hidden="true"></span>
+      </button>
+
+      <button type="button" class="dock-btn" id="stageWindowBtn" data-tooltip="開啟純淨投影視窗（延伸螢幕專用）" aria-label="開啟純淨投影視窗">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="13" rx="2"></rect>
+          <line x1="8" y1="21" x2="16" y2="21"></line>
+          <line x1="12" y1="17" x2="12" y2="21"></line>
+          <path d="M9 10.5l2 2 4-4"></path>
+        </svg>
+        <span class="dock-btn-indicator" aria-hidden="true"></span>
       </button>
 
       <span class="dock-divider" aria-hidden="true"></span>
@@ -2559,13 +2690,29 @@
           <select class="projects-select" id="projectSelect" aria-label="選擇活動專案"></select>
         </div>
 
-        <!-- Run-mode Presenter Remote Toggle -->
+        <!-- Run-mode Stage Sync & Blind-Control Toggles -->
         <div class="projects-remote-row" id="projectsRunSubbar">
-          <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PageDown、← / PageUp）切換步驟">
-            <input type="checkbox" id="presenterRemoteCheckbox">
-            <span>啟用簡報筆切步驟</span>
-          </label>
-          <span>←/→ 或 PgUp/PgDn</span>
+          <div class="projects-stage-strip">
+            <span class="projects-stage-status" id="stageSyncStatus">
+              <span class="projects-stage-dot" aria-hidden="true"></span>
+              <span id="stageSyncStatusText">單螢幕模式</span>
+            </span>
+            <div class="music-toolbar-actions">
+              <button type="button" class="music-mini-btn" id="projectsBlackoutBtn" title="一鍵平滑黑屏 / 恢復畫面 (B)">黑屏 (B)</button>
+              <button type="button" class="music-mini-btn" id="openStageFromProjectsBtn" title="開啟純淨投影視窗拖曳至延伸螢幕">開投影視窗</button>
+            </div>
+          </div>
+          <div class="projects-toggles-line">
+            <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PgDn、← / PgUp）或數字鍵 1-9 切換步驟">
+              <input type="checkbox" id="presenterRemoteCheckbox">
+              <span>簡報筆 / 1–9 切步驟</span>
+            </label>
+            <label class="projects-check-label" title="啟用後，當所有抽屜關閉時會隱藏畫面右上角所有提示訊息，避免單螢幕投影穿幫">
+              <input type="checkbox" id="silentModeCheckbox">
+              <span>演出靜默 (藏提示)</span>
+            </label>
+          </div>
+          <div class="projects-shortcut-hint">快捷鍵：←/→ · PgUp/PgDn · 1–9 直跳步驟 · B 黑屏</div>
         </div>
 
         <!-- Edit-mode Project Actions -->
@@ -2695,8 +2842,13 @@
       };
 
       const PROJECT_STORAGE_KEYS = {
-        ACTIVE_PROJECT_ID: 'backdrop_active_project_id'
+        ACTIVE_PROJECT_ID: 'backdrop_active_project_id',
+        SILENT_MODE: 'backdrop_silent_mode'
       };
+
+      const STAGE_SYNC_CHANNEL = 'stagecue_sync_v1';
+      const IS_STAGE_MODE = new URLSearchParams(window.location.search).get('mode') === 'stage';
+      const STAGE_CURSOR_IDLE_MS = 1500;
 
       const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac|aac|webm|opus)$/i;
       const CLOUD_AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac)$/i;
@@ -2857,6 +3009,8 @@
           document.getElementById('backdropA'),
           document.getElementById('backdropB')
         ],
+        stageBlackout: document.getElementById('stageBlackout'),
+        stageModeHint: document.getElementById('stageModeHint'),
         emptyState: document.getElementById('emptyState'),
         emptyStateText: document.getElementById('emptyStateText'),
         fileInput: document.getElementById('fileInput'),
@@ -2874,6 +3028,7 @@
         fitBtnIcon: document.getElementById('fitBtnIcon'),
         fullscreenBtn: document.getElementById('fullscreenBtn'),
         fullscreenBtnIcon: document.getElementById('fullscreenBtnIcon'),
+        stageWindowBtn: document.getElementById('stageWindowBtn'),
         settingsBtn: document.getElementById('settingsBtn'),
         historyDrawerModal: document.getElementById('historyDrawerModal'),
         historyCount: document.getElementById('historyCount'),
@@ -2938,7 +3093,12 @@
         saveProjectsTopBtn: document.getElementById('saveProjectsTopBtn'),
         projectSelect: document.getElementById('projectSelect'),
         projectsRunSubbar: document.getElementById('projectsRunSubbar'),
+        stageSyncStatus: document.getElementById('stageSyncStatus'),
+        stageSyncStatusText: document.getElementById('stageSyncStatusText'),
+        projectsBlackoutBtn: document.getElementById('projectsBlackoutBtn'),
+        openStageFromProjectsBtn: document.getElementById('openStageFromProjectsBtn'),
         presenterRemoteCheckbox: document.getElementById('presenterRemoteCheckbox'),
+        silentModeCheckbox: document.getElementById('silentModeCheckbox'),
         projectsEditBar: document.getElementById('projectsEditBar'),
         newProjectBtn: document.getElementById('newProjectBtn'),
         renameProjectBtn: document.getElementById('renameProjectBtn'),
@@ -2979,13 +3139,25 @@
       const state = {
         activeLayerIndex: -1,
         currentObjectUrl: null,
+        currentBackdropUrl: '',
         currentBackdropName: '',
         hasBackdrop: false,
+        isBlackout: false,
+        silentMode: false,
         isUploading: false,
         isModalOpen: false,
         isHistoryOpen: false,
         isMusicOpen: false,
         isProjectsOpen: false,
+        stageSync: {
+          channel: null,
+          clientId: `sc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+          clients: new Map(),
+          popupRef: null,
+          receivedInitialSync: false,
+          seenMsgIds: [],
+          hintTimerId: null
+        },
         isLoadingHistory: false,
         historyItems: [],
         confirmDeleteName: '',
@@ -3138,9 +3310,19 @@
         }
       }
 
-      // Toast Notification System
+      function isAnyOverlayOpen() {
+        return state.isModalOpen || state.isHistoryOpen || state.isMusicOpen || state.isProjectsOpen;
+      }
+
+      // Toast Notification System (respects Stage Mode & Silent Projection Mode)
       function showToast(message, type = 'info', options = {}) {
-        const { duration = 3500, sticky = false } = options;
+        const { duration = 3500, sticky = false, forceShow = false } = options;
+        if (IS_STAGE_MODE || (state.silentMode && !isAnyOverlayOpen() && !forceShow)) {
+          return {
+            update() {},
+            dismiss() {}
+          };
+        }
         const toast = document.createElement('div');
         toast.className = `toast toast--${type}`;
 
@@ -3240,9 +3422,13 @@
 
             state.activeLayerIndex = nextIndex;
             state.currentObjectUrl = isObjectUrl ? imageUrl : null;
+            state.currentBackdropUrl = imageUrl;
             state.currentBackdropName = backdropName;
             state.hasBackdrop = true;
             setEmptyState(false);
+            if (!IS_STAGE_MODE) {
+              broadcastStageSync();
+            }
             if (state.isHistoryOpen) {
               renderHistoryList();
             }
@@ -3275,6 +3461,7 @@
           state.currentObjectUrl = null;
         }
         state.activeLayerIndex = -1;
+        state.currentBackdropUrl = '';
         state.currentBackdropName = '';
         state.hasBackdrop = false;
         setEmptyState(true, emptyHint);
@@ -3301,6 +3488,298 @@
         if (persist) {
           storage.set(STORAGE_KEYS.FIT_MODE, normalized);
         }
+        if (!IS_STAGE_MODE) {
+          broadcastStageSync();
+        }
+      }
+
+      // Stage Blackout & Dual-Window Sync Engine (FR-09 / FR-10)
+      function applyBlackout(active, { broadcast = true } = {}) {
+        state.isBlackout = Boolean(active);
+        els.stageBlackout.classList.toggle('is-active', state.isBlackout);
+        if (!IS_STAGE_MODE) {
+          els.projectsBlackoutBtn.classList.toggle('is-blackout', state.isBlackout);
+          els.projectsBlackoutBtn.textContent = state.isBlackout ? '恢復畫面 (B)' : '黑屏 (B)';
+          if (broadcast) {
+            broadcastStageSync();
+          }
+        }
+      }
+
+      function toggleBlackout() {
+        applyBlackout(!state.isBlackout, { broadcast: true });
+        showToast(
+          state.isBlackout ? '已切換黑屏 (Blackout) — 再按 B 恢復畫面' : '已恢復背板畫面',
+          'success',
+          { duration: 1800 }
+        );
+      }
+
+      function createSyncMessageId() {
+        return `msg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function hasSeenSyncMessage(msgId) {
+        if (!msgId) return false;
+        const list = state.stageSync.seenMsgIds;
+        if (list.includes(msgId)) return true;
+        list.push(msgId);
+        if (list.length > 60) list.shift();
+        return false;
+      }
+
+      function buildStageSyncPayload() {
+        return {
+          channel: STAGE_SYNC_CHANNEL,
+          type: 'SYNC_STATE',
+          msgId: createSyncMessageId(),
+          imageUrl: state.currentBackdropUrl || DEFAULT_BACKDROP_URL,
+          backdropName: state.currentBackdropName || DEFAULT_BACKDROP_NAME,
+          fitMode: els.stage.classList.contains('fit-contain') ? 'contain' : 'cover',
+          blackout: state.isBlackout
+        };
+      }
+
+      function sendStageMessage(payload) {
+        if (!payload) return;
+        const msg = Object.assign({ channel: STAGE_SYNC_CHANNEL }, payload);
+        if (!msg.msgId) msg.msgId = createSyncMessageId();
+
+        if (state.stageSync.channel) {
+          try {
+            state.stageSync.channel.postMessage(msg);
+          } catch (_) {
+            // Ignore BroadcastChannel errors
+          }
+        }
+
+        // Direct window.postMessage fallback (works on file:// as well as https://)
+        const targetOrigin = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? window.location.origin
+          : '*';
+
+        if (!IS_STAGE_MODE && state.stageSync.popupRef && !state.stageSync.popupRef.closed) {
+          try {
+            state.stageSync.popupRef.postMessage(msg, targetOrigin);
+          } catch (_) {
+            // Ignore cross-window errors
+          }
+        } else if (IS_STAGE_MODE && window.opener && !window.opener.closed) {
+          try {
+            window.opener.postMessage(msg, targetOrigin);
+          } catch (_) {
+            // Ignore opener errors
+          }
+        }
+      }
+
+      function broadcastStageSync() {
+        if (IS_STAGE_MODE) return;
+        sendStageMessage(buildStageSyncPayload());
+      }
+
+      function pruneStaleStageClients() {
+        const now = Date.now();
+        let changed = false;
+        state.stageSync.clients.forEach((ts, id) => {
+          if (now - ts > 12000) {
+            state.stageSync.clients.delete(id);
+            changed = true;
+          }
+        });
+        if (state.stageSync.popupRef && state.stageSync.popupRef.closed) {
+          state.stageSync.popupRef = null;
+          changed = true;
+        }
+        if (changed) {
+          updateStageSyncUI();
+        }
+      }
+
+      function updateStageSyncUI() {
+        if (IS_STAGE_MODE) return;
+        const count = state.stageSync.clients.size;
+        const hasPopup = Boolean(state.stageSync.popupRef && !state.stageSync.popupRef.closed);
+        const connected = count > 0 || hasPopup;
+        const displayCount = Math.max(count, hasPopup ? 1 : 0);
+
+        els.stageWindowBtn.classList.toggle('is-playing', connected);
+        els.stageWindowBtn.dataset.tooltip = connected
+          ? `純淨投影視窗（已連線 ${displayCount} 個）— 點擊聚焦或再開啟`
+          : '開啟純淨投影視窗（延伸螢幕專用）';
+
+        els.stageSyncStatus.classList.toggle('is-connected', connected);
+        els.stageSyncStatusText.textContent = connected
+          ? `投影視窗：已連線 (${displayCount})`
+          : '單螢幕模式';
+        els.openStageFromProjectsBtn.textContent = connected ? '聚焦投影視窗' : '開投影視窗';
+      }
+
+      function handleIncomingStageMessage(msg) {
+        if (!msg || typeof msg !== 'object' || msg.channel !== STAGE_SYNC_CHANNEL) return;
+        if (hasSeenSyncMessage(msg.msgId)) return;
+
+        if (IS_STAGE_MODE) {
+          if (msg.type === 'SYNC_STATE') {
+            state.stageSync.receivedInitialSync = true;
+            if (msg.fitMode) {
+              applyFitMode(msg.fitMode, false);
+            }
+            applyBlackout(Boolean(msg.blackout), { broadcast: false });
+            if (msg.imageUrl && (msg.imageUrl !== state.currentBackdropUrl || !state.hasBackdrop)) {
+              displayBackdrop(msg.imageUrl, { backdropName: msg.backdropName || '' }).catch(() => {
+                if (msg.backdropName === DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
+                  displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {});
+                }
+              });
+            }
+          }
+          return;
+        }
+
+        // Controller side handling
+        if (msg.type === 'STAGE_HELLO') {
+          if (msg.clientId) {
+            state.stageSync.clients.set(msg.clientId, Date.now());
+            updateStageSyncUI();
+          }
+          broadcastStageSync();
+        } else if (msg.type === 'STAGE_PING') {
+          if (msg.clientId) {
+            state.stageSync.clients.set(msg.clientId, Date.now());
+            updateStageSyncUI();
+          }
+        } else if (msg.type === 'STAGE_BYE') {
+          if (msg.clientId) {
+            state.stageSync.clients.delete(msg.clientId);
+            updateStageSyncUI();
+          }
+        }
+      }
+
+      function initStageSyncTransport() {
+        if (typeof window.BroadcastChannel === 'function') {
+          try {
+            const ch = new window.BroadcastChannel(STAGE_SYNC_CHANNEL);
+            ch.onmessage = (ev) => handleIncomingStageMessage(ev.data);
+            state.stageSync.channel = ch;
+          } catch (_) {
+            state.stageSync.channel = null;
+          }
+        }
+
+        window.addEventListener('message', (ev) => {
+          if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+            if (ev.origin !== window.location.origin) return;
+          }
+          handleIncomingStageMessage(ev.data);
+        });
+
+        if (!IS_STAGE_MODE) {
+          window.setInterval(pruneStaleStageClients, 5000);
+          updateStageSyncUI();
+        }
+      }
+
+      function openStageWindow() {
+        if (state.stageSync.popupRef && !state.stageSync.popupRef.closed) {
+          try {
+            state.stageSync.popupRef.focus();
+          } catch (_) {}
+          broadcastStageSync();
+          showToast('純淨投影視窗已連線中，請拖曳至延伸大螢幕並「雙擊畫面」全螢幕', 'success', { duration: 3500 });
+          return;
+        }
+
+        let stageUrl = '?mode=stage';
+        try {
+          const parsed = new URL(window.location.href);
+          parsed.searchParams.set('mode', 'stage');
+          stageUrl = parsed.toString();
+        } catch (_) {
+          // Fallback relative query
+        }
+
+        const win = window.open(
+          stageUrl,
+          'stagecue_stage_window',
+          'width=1280,height=720,menubar=no,toolbar=no,location=no,status=no'
+        );
+
+        if (!win) {
+          showToast('瀏覽器封鎖了彈出視窗，請允許本站開啟視窗，或手動開新分頁前往 ?mode=stage', 'warning', { duration: 5500 });
+          return;
+        }
+
+        state.stageSync.popupRef = win;
+        updateStageSyncUI();
+        showToast('已開啟純淨投影視窗：請拖曳至大螢幕並「雙擊畫面」全螢幕', 'success', { duration: 4200 });
+        window.setTimeout(() => broadcastStageSync(), 600);
+      }
+
+      function hideStageModeHint() {
+        if (state.stageSync.hintTimerId !== null) {
+          window.clearTimeout(state.stageSync.hintTimerId);
+          state.stageSync.hintTimerId = null;
+        }
+        els.stageModeHint.classList.remove('is-visible');
+      }
+
+      function initStageMode() {
+        document.body.classList.add('is-stage-mode');
+        document.title = '幕光控台｜純淨投影畫面';
+        bootstrapDetectedConfig();
+        const config = getConfig();
+        applyFitMode(config.fitMode, false);
+        initStageSyncTransport();
+
+        // Brief setup hint at top (auto-fades in 5.5s or immediately on dblclick/fullscreen)
+        requestAnimationFrame(() => {
+          els.stageModeHint.classList.add('is-visible');
+        });
+        state.stageSync.hintTimerId = window.setTimeout(hideStageModeHint, 5500);
+
+        document.addEventListener('dblclick', () => {
+          hideStageModeHint();
+          toggleFullscreen();
+        });
+        document.addEventListener('fullscreenchange', () => {
+          if (getFullscreenElement()) hideStageModeHint();
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+          if (getFullscreenElement()) hideStageModeHint();
+        });
+
+        // Fast cursor auto-hide in pure projection mode
+        const resetStageCursor = () => {
+          document.body.classList.remove('cursor-hidden');
+          clearCursorIdleTimer();
+          state.idleTimerId = window.setTimeout(() => {
+            document.body.classList.add('cursor-hidden');
+          }, STAGE_CURSOR_IDLE_MS);
+        };
+        document.addEventListener('mousemove', resetStageCursor, { passive: true });
+        document.addEventListener('mousedown', resetStageCursor, { passive: true });
+        resetStageCursor();
+
+        // Handshake with controller window
+        sendStageMessage({ type: 'STAGE_HELLO', clientId: state.stageSync.clientId });
+        window.setInterval(() => {
+          sendStageMessage({ type: 'STAGE_PING', clientId: state.stageSync.clientId });
+        }, 4000);
+
+        const sendBye = () => {
+          sendStageMessage({ type: 'STAGE_BYE', clientId: state.stageSync.clientId });
+        };
+        window.addEventListener('pagehide', sendBye);
+        window.addEventListener('beforeunload', sendBye);
+
+        // Standalone fallback if opened directly without an active controller
+        window.setTimeout(() => {
+          if (!state.stageSync.receivedInitialSync && !state.hasBackdrop) {
+            loadLatestBackdrop();
+          }
+        }, 650);
       }
 
       function toggleFitMode() {
@@ -6070,10 +6549,11 @@
         els.projectsEditFooter.classList.toggle('is-visible', isEdit);
 
         els.presenterRemoteCheckbox.checked = p.presenterRemoteEnabled;
-        els.projectsBtn.classList.toggle('is-playing', p.presenterRemoteEnabled);
+        els.silentModeCheckbox.checked = state.silentMode;
+        els.projectsBtn.classList.toggle('is-playing', p.presenterRemoteEnabled || state.silentMode);
         els.projectsBtn.dataset.tooltip = p.presenterRemoteEnabled
-          ? '專案情境包（簡報筆切步驟已啟用）'
-          : '專案情境包與流程卡片';
+          ? `專案情境包（簡報筆/1-9已啟用${state.silentMode ? ' · 演出靜默' : ''}）`
+          : (state.silentMode ? '專案情境包（演出靜默已啟用）' : '專案情境包與流程卡片');
 
         els.renameProjectBtn.disabled = !activeProj;
         els.deleteProjectBtn.disabled = !activeProj;
@@ -7673,6 +8153,7 @@
         els.musicBtn.addEventListener('click', openMusicDrawer);
         els.fitBtn.addEventListener('click', toggleFitMode);
         els.fullscreenBtn.addEventListener('click', toggleFullscreen);
+        els.stageWindowBtn.addEventListener('click', openStageWindow);
         els.settingsBtn.addEventListener('click', () => openSettingsModal());
 
         els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
@@ -7711,11 +8192,23 @@
           state.projects.presenterRemoteEnabled = e.target.checked;
           updateProjectsChromeUI();
           showToast(
-            e.target.checked ? '已啟用簡報筆切步驟（關閉抽屜後可用 ←/→ 或 PgUp/PgDn）' : '已關閉背景簡報筆切步驟',
+            e.target.checked ? '已啟用簡報筆與數字鍵 1–9 切步驟（關閉抽屜後亦可使用）' : '已關閉背景簡報筆切步驟',
             'success',
             { duration: 2400 }
           );
         });
+        els.silentModeCheckbox.addEventListener('change', (e) => {
+          state.silentMode = e.target.checked;
+          storage.set(PROJECT_STORAGE_KEYS.SILENT_MODE, state.silentMode ? '1' : '0');
+          updateProjectsChromeUI();
+          showToast(
+            state.silentMode ? '已開啟演出靜默模式（關閉抽屜後將隱藏所有右上角提示）' : '已關閉演出靜默模式',
+            'success',
+            { duration: 2600 }
+          );
+        });
+        els.projectsBlackoutBtn.addEventListener('click', toggleBlackout);
+        els.openStageFromProjectsBtn.addEventListener('click', openStageWindow);
         els.newProjectBtn.addEventListener('click', () => openProjectNameForm('new'));
         els.renameProjectBtn.addEventListener('click', () => openProjectNameForm('rename'));
         els.deleteProjectBtn.addEventListener('click', handleDeleteProjectClick);
@@ -7908,7 +8401,7 @@
           const isTypingTarget = ['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (activeEl && activeEl.isContentEditable);
           if (isTypingTarget) return;
 
-          // Presenter Remote / Keyboard Cue Step Navigation (FR-08)
+          // Presenter Remote / Keyboard Cue Step Navigation (FR-08 & FR-10)
           const presenterActive = (state.isProjectsOpen && state.projects.mode === 'run') || state.projects.presenterRemoteEnabled;
           if (presenterActive && !state.isHistoryOpen && !state.isMusicOpen) {
             if (e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -7921,6 +8414,25 @@
               stepProjectCue(-1, { fromPresenter: true });
               return;
             }
+            if (e.key >= '1' && e.key <= '9') {
+              const proj = getActiveProject();
+              const targetIdx = parseInt(e.key, 10) - 1;
+              if (proj && proj.cues[targetIdx]) {
+                e.preventDefault();
+                executeCue(proj.cues[targetIdx], {
+                  fromPresenter: true,
+                  stepNumber: targetIdx + 1,
+                  totalSteps: proj.cues.length
+                });
+                return;
+              }
+            }
+          }
+
+          if (e.key === 'b' || e.key === 'B') {
+            e.preventDefault();
+            toggleBlackout();
+            return;
           }
 
           const isInteractiveFocused = ['BUTTON', 'A'].includes(tag) || (activeEl && activeEl.getAttribute('role') === 'button');
@@ -7967,10 +8479,16 @@
 
       // Initialize App on DOMContentLoaded
       function init() {
+        if (IS_STAGE_MODE) {
+          initStageMode();
+          return;
+        }
         bootstrapDetectedConfig();
         loadMusicPreferencesFromStorage();
+        state.silentMode = storage.get(PROJECT_STORAGE_KEYS.SILENT_MODE) === '1';
         const config = getConfig();
         applyFitMode(config.fitMode, false);
+        applyBlackout(false, { broadcast: false });
         updateFullscreenUI();
         setTokenVisibility(false);
         els.refreshCloudAudioIcon.innerHTML = ICONS.refresh;
@@ -7982,6 +8500,7 @@
         renderLocalTrackList();
         updateMusicUI();
         updateProjectsChromeUI();
+        initStageSyncTransport();
         bindEvents();
         resetCursorIdleTimer();
         loadLatestBackdrop();
