@@ -691,12 +691,12 @@
     }
 
     .history-drawer {
-      width: min(380px, calc(100vw - 32px));
+      width: min(440px, calc(100vw - 32px));
       height: 100%;
       display: flex;
       flex-direction: column;
       border-radius: 18px;
-      background: rgba(20, 20, 22, 0.86);
+      background: rgba(20, 20, 22, 0.88);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border);
@@ -794,18 +794,92 @@
     }
 
     .history-subbar {
-      padding: 10px 18px;
-      font-size: 12px;
+      padding: 8px 14px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       background: rgba(255, 255, 255, 0.02);
       flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-filter-bar {
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.015);
+      flex-shrink: 0;
+      max-height: 92px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .history-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .history-chip:hover {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.24);
+      color: var(--text-primary);
+    }
+
+    .history-chip.is-active {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: rgba(59, 130, 246, 0.65);
+      color: #ffffff;
+    }
+
+    .history-chip--tag {
+      border-color: rgba(34, 197, 94, 0.28);
+      color: #a7f3d0;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .history-chip--tag:hover {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #d1fae5;
+    }
+
+    .history-chip--tag.is-active {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: rgba(34, 197, 94, 0.72);
+      color: #ffffff;
+    }
+
+    .history-chip-count {
+      font-size: 10.5px;
+      opacity: 0.75;
+      font-variant-numeric: tabular-nums;
     }
 
     .history-list {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 14px;
+      padding: 12px 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
@@ -826,24 +900,119 @@
       border-radius: 999px;
     }
 
+    .history-group {
+      flex-shrink: 0;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      overflow: hidden;
+    }
+
+    .history-group-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border: none;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .history-group-header:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .history-group-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-group-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .history-group.is-collapsed .history-group-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .history-group-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-group-pill {
+      flex-shrink: 0;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-group-pill--accent {
+      background: rgba(59, 130, 246, 0.2);
+      color: #bfdbfe;
+      border: 1px solid rgba(59, 130, 246, 0.36);
+    }
+
+    .history-group-body {
+      padding: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .history-group.is-collapsed .history-group-body {
+      display: none;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
     .history-card {
       position: relative;
-      border-radius: 13px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       overflow: hidden;
       transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
       cursor: pointer;
     }
 
     .history-card:hover {
-      background: rgba(255, 255, 255, 0.075);
-      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
     .history-card.is-active {
       border-color: rgba(59, 130, 246, 0.85);
-      background: rgba(59, 130, 246, 0.1);
+      background: rgba(59, 130, 246, 0.12);
       box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
 
@@ -853,6 +1022,7 @@
       aspect-ratio: 16 / 9;
       background: #09090b;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .history-thumb {
@@ -869,18 +1039,20 @@
 
     .history-badges {
       position: absolute;
-      top: 8px;
-      left: 8px;
+      top: 6px;
+      left: 6px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 4px;
       pointer-events: none;
+      max-width: calc(100% - 70px);
     }
 
     .history-badge {
-      padding: 3px 8px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       letter-spacing: 0.02em;
       backdrop-filter: blur(8px);
@@ -888,22 +1060,86 @@
     }
 
     .history-badge--active {
-      background: rgba(59, 130, 246, 0.88);
+      background: rgba(59, 130, 246, 0.9);
       color: #ffffff;
     }
 
     .history-badge--latest {
-      background: rgba(20, 20, 22, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: rgba(255, 255, 255, 0.9);
+      background: rgba(16, 16, 20, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .history-card-actions {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      z-index: 2;
+    }
+
+    .history-card-icon-btn,
+    .history-delete-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 7px;
+      background: rgba(14, 14, 18, 0.74);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 11px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .history-card-icon-btn:hover {
+      background: rgba(59, 130, 246, 0.85);
+      border-color: rgba(147, 197, 253, 0.65);
+      color: #ffffff;
+    }
+
+    .history-card-icon-btn svg,
+    .history-delete-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    .history-delete-btn:hover {
+      background: rgba(220, 38, 38, 0.88);
+      border-color: rgba(252, 165, 165, 0.65);
+      color: #ffffff;
+    }
+
+    .history-delete-btn.is-confirming {
+      background: rgba(220, 38, 38, 0.92);
+      border-color: rgba(254, 202, 202, 0.75);
+      color: #ffffff;
+      padding: 0 8px;
+    }
+
+    .history-delete-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     .history-info {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 9px 8px;
+      min-width: 0;
     }
 
     .history-meta {
@@ -912,8 +1148,8 @@
     }
 
     .history-name {
-      font-size: 13px;
-      font-weight: 500;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
       overflow: hidden;
@@ -921,54 +1157,138 @@
     }
 
     .history-sub {
-      margin-top: 2px;
-      font-size: 11.5px;
+      margin-top: 1px;
+      font-size: 10.5px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .history-delete-btn {
-      flex-shrink: 0;
-      display: inline-flex;
+    .history-tags-row {
+      display: flex;
       align-items: center;
-      justify-content: center;
+      flex-wrap: wrap;
       gap: 4px;
-      min-width: 30px;
-      height: 30px;
-      padding: 0 7px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 11.5px;
+      margin-top: 2px;
+    }
+
+    .history-tag-pill {
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
       font-weight: 500;
-      font-family: inherit;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: #a7f3d0;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta-editor {
+      flex-shrink: 0;
+      padding: 12px;
+      border-radius: 13px;
+      background: rgba(28, 30, 38, 0.95);
+      border: 1px solid rgba(59, 130, 246, 0.58);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .history-meta-editor-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-meta-editor-thumb {
+      width: 72px;
+      height: 42px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .history-meta-editor-head {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-meta-editor-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #bfdbfe;
+    }
+
+    .history-meta-editor-file {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta-tag-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .history-default-card {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
-      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
     }
 
-    .history-delete-btn:hover {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
+    .history-default-card:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
-    .history-delete-btn.is-confirming {
-      background: rgba(239, 68, 68, 0.24);
-      border-color: rgba(239, 68, 68, 0.6);
-      color: #fecaca;
-      padding: 0 10px;
+    .history-default-card.is-active {
+      border-color: rgba(59, 130, 246, 0.85);
+      background: rgba(59, 130, 246, 0.12);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
 
-    .history-delete-btn:disabled {
-      opacity: 0.5;
-      cursor: wait;
+    .history-default-thumb {
+      width: 88px;
+      aspect-ratio: 16 / 9;
+      border-radius: 7px;
+      object-fit: cover;
+      background: #09090b;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      display: block;
     }
 
-    .history-delete-btn svg {
-      width: 15px;
-      height: 15px;
+    .history-default-body {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-default-badges {
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .history-state-box {
@@ -2165,6 +2485,13 @@
       color: rgba(255, 255, 255, 0.84);
     }
 
+    .bg-picker-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 7px;
+    }
+
     .bg-picker-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -2400,7 +2727,7 @@
   </div>
 
   <!-- Hidden File Inputs & Native Audio Element -->
-  <input type="file" id="fileInput" class="sr-only" accept="image/*" aria-hidden="true">
+  <input type="file" id="fileInput" class="sr-only" accept="image/*" multiple aria-hidden="true">
   <input type="file" id="audioFileInput" class="sr-only" accept="audio/*" multiple aria-hidden="true">
   <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
@@ -2421,7 +2748,7 @@
         <span class="dock-btn-indicator" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="dock-btn" id="uploadBtn" data-tooltip="上傳背板圖片" aria-label="上傳背板圖片">
+      <button type="button" class="dock-btn" id="uploadBtn" data-tooltip="上傳背板圖片（支援多選批次上傳）" aria-label="上傳背板圖片">
         <span id="uploadBtnIcon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -2487,6 +2814,7 @@
           <span class="history-count" id="historyCount">0</span>
         </div>
         <div class="history-header-actions">
+          <button type="button" class="music-mini-btn" id="historyUploadBtn" title="上傳背板（可多選批次上傳）">＋ 上傳</button>
           <button type="button" class="icon-btn" id="refreshHistoryBtn" aria-label="重新整理歷史背板" title="重新整理清單">
             <span id="refreshHistoryIcon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -2504,7 +2832,11 @@
           </button>
         </div>
       </div>
-      <div class="history-subbar">點擊縮圖即可立即切換顯示；再次點擊刪除鈕可移除雲端圖檔。</div>
+      <div class="history-filter-bar" id="historyFilterBar"></div>
+      <div class="history-subbar">
+        <span id="historySubbarHint">點擊縮圖立即切換；右上角可編輯標籤或刪除。</span>
+        <button type="button" class="music-mini-btn" id="historyToggleAllBtn" style="display:none;">全部收合</button>
+      </div>
       <div class="history-list" id="historyList"></div>
     </aside>
   </div>
@@ -2999,6 +3331,17 @@
             <line x1="3" y1="18" x2="11" y2="18"></line>
             <polygon points="16 14 21 17 16 20 16 14"></polygon>
           </svg>
+        `,
+        edit: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+          </svg>
+        `,
+        chevronDown: `
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
         `
       };
 
@@ -3032,9 +3375,13 @@
         settingsBtn: document.getElementById('settingsBtn'),
         historyDrawerModal: document.getElementById('historyDrawerModal'),
         historyCount: document.getElementById('historyCount'),
+        historyUploadBtn: document.getElementById('historyUploadBtn'),
         refreshHistoryBtn: document.getElementById('refreshHistoryBtn'),
         refreshHistoryIcon: document.getElementById('refreshHistoryIcon'),
         closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+        historyFilterBar: document.getElementById('historyFilterBar'),
+        historySubbarHint: document.getElementById('historySubbarHint'),
+        historyToggleAllBtn: document.getElementById('historyToggleAllBtn'),
         historyList: document.getElementById('historyList'),
         musicDrawerModal: document.getElementById('musicDrawerModal'),
         musicStatusBadge: document.getElementById('musicStatusBadge'),
@@ -3160,6 +3507,11 @@
         },
         isLoadingHistory: false,
         historyItems: [],
+        backdropMeta: {}, // { [filename]: { label: string, tags: string[] } }
+        historyFilter: 'all', // 'all' | 'unassigned' | 'proj:<id>' | 'tag:<tag>'
+        historyExpandedGroups: {}, // { [groupKey]: boolean }
+        editingBackdropName: '',
+        savingBackdropMeta: false,
         confirmDeleteName: '',
         confirmDeleteTimerId: null,
         deletingName: '',
@@ -3218,6 +3570,7 @@
           confirmDeleteProjectTimerId: null,
           editingCueId: null, // null | '__new__' | cue.id
           cueDraft: null,
+          bgPickerFilter: 'all', // 'all' | 'unassigned' | 'project' | 'tag:<tag>'
           cueExecSeq: 0
         }
       };
@@ -3948,23 +4301,31 @@
 
       function formatBackdropMeta(item) {
         const sizeLabel = formatFileSize(item.size);
-        const match = item.name.match(/^bg_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})\.([a-z0-9]+)$/i);
+        const stored = getBackdropMeta(item.name);
+        const match = item.name.match(/^bg_(\d{4})(\d{2})(\d{2})_(\d{2})(\d{2})(\d{2})(?:_(\d+))?\.([a-z0-9]+)$/i);
+        let timeLabel = '';
+        let extLabel = '';
         if (match) {
-          const [, y, m, d, hh, mm, ss, ext] = match;
-          const parts = [ext.toUpperCase()];
-          if (sizeLabel) parts.push(sizeLabel);
-          return {
-            title: `${y}/${m}/${d} ${hh}:${mm}:${ss}`,
-            subtitle: `${item.name} · ${parts.join(' · ')}`
-          };
+          const [, y, m, d, hh, mm, ss, , ext] = match;
+          timeLabel = `${y}/${m}/${d} ${hh}:${mm}`;
+          extLabel = ext.toUpperCase();
+        } else {
+          const extMatch = item.name.match(/\.([a-z0-9]+)$/i);
+          if (extMatch) extLabel = extMatch[1].toUpperCase();
         }
-        const extMatch = item.name.match(/\.([a-z0-9]+)$/i);
-        const parts = [];
-        if (extMatch) parts.push(extMatch[1].toUpperCase());
-        if (sizeLabel) parts.push(sizeLabel);
+
+        const techParts = [];
+        if (stored.label && timeLabel) techParts.push(timeLabel);
+        if (extLabel) techParts.push(extLabel);
+        if (sizeLabel) techParts.push(sizeLabel);
+
+        const title = stored.label || (match ? `${match[1]}/${match[2]}/${match[3]} ${match[4]}:${match[5]}:${match[6]}` : item.name);
+        const subtitle = techParts.join(' · ') || item.name;
         return {
-          title: item.name,
-          subtitle: parts.join(' · ') || '背板圖檔'
+          title,
+          subtitle,
+          tags: stored.tags,
+          hasCustomLabel: Boolean(stored.label)
         };
       }
 
@@ -3976,12 +4337,534 @@
         state.confirmDeleteName = '';
       }
 
+      function buildHistoryGroups() {
+        const activeProj = getActiveProject();
+        const activeProjId = activeProj ? activeProj.id : '';
+        const assignedSet = new Set();
+        const projectGroups = [];
+
+        state.projects.items.forEach((proj) => {
+          const usedNames = new Set();
+          (proj.cues || []).forEach((cue) => {
+            if (cue && cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME) {
+              usedNames.add(cue.bgFilename);
+            }
+          });
+          const items = state.historyItems.filter((img) => usedNames.has(img.name));
+          items.forEach((img) => assignedSet.add(img.name));
+          if (items.length > 0) {
+            projectGroups.push({
+              key: `proj:${proj.id}`,
+              id: proj.id,
+              name: proj.name,
+              isActiveProject: proj.id === activeProjId,
+              items
+            });
+          }
+        });
+
+        const unassigned = state.historyItems.filter((img) => !assignedSet.has(img.name));
+        const allTags = getAllBackdropTags();
+
+        return { unassigned, projectGroups, allTags };
+      }
+
+      function isHistoryGroupExpanded(groupKey, defaultExpanded) {
+        if (Object.prototype.hasOwnProperty.call(state.historyExpandedGroups, groupKey)) {
+          return Boolean(state.historyExpandedGroups[groupKey]);
+        }
+        return Boolean(defaultExpanded);
+      }
+
+      function toggleAllHistoryGroups() {
+        const groupsData = buildHistoryGroups();
+        const keys = [];
+        if (groupsData.unassigned.length > 0) keys.push({ key: '__unassigned__', def: true });
+        groupsData.projectGroups.forEach((g) => keys.push({ key: g.key, def: g.isActiveProject }));
+        if (keys.length === 0) return;
+
+        const anyExpanded = keys.some((entry) => isHistoryGroupExpanded(entry.key, entry.def));
+        keys.forEach((entry) => {
+          state.historyExpandedGroups[entry.key] = !anyExpanded;
+        });
+        renderHistoryList();
+      }
+
+      function renderHistoryFilterBar(groupsData) {
+        const bar = els.historyFilterBar;
+        bar.innerHTML = '';
+
+        // Validate active filter still exists
+        const validFilters = new Set(['all']);
+        if (groupsData.unassigned.length > 0) validFilters.add('unassigned');
+        groupsData.projectGroups.forEach((g) => validFilters.add(g.key));
+        groupsData.allTags.forEach((t) => validFilters.add(`tag:${t.tag}`));
+        if (!validFilters.has(state.historyFilter)) {
+          state.historyFilter = 'all';
+        }
+
+        if (state.historyItems.length === 0) {
+          bar.style.display = 'none';
+          els.historyToggleAllBtn.style.display = 'none';
+          return;
+        }
+        bar.style.display = 'flex';
+
+        const addChip = (value, label, count, extraClass = '') => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `history-chip${extraClass ? ` ${extraClass}` : ''}${state.historyFilter === value ? ' is-active' : ''}`;
+          btn.innerHTML = '';
+          const textSpan = document.createElement('span');
+          textSpan.textContent = label;
+          const countSpan = document.createElement('span');
+          countSpan.className = 'history-chip-count';
+          countSpan.textContent = String(count);
+          btn.appendChild(textSpan);
+          btn.appendChild(countSpan);
+          btn.addEventListener('click', () => {
+            state.historyFilter = value;
+            renderHistoryList();
+          });
+          bar.appendChild(btn);
+        };
+
+        addChip('all', '全部', state.historyItems.length);
+        if (groupsData.unassigned.length > 0) {
+          addChip('unassigned', '未歸屬', groupsData.unassigned.length);
+        }
+        groupsData.projectGroups.forEach((g) => {
+          addChip(g.key, g.name, g.items.length);
+        });
+        groupsData.allTags.forEach((t) => {
+          addChip(`tag:${t.tag}`, `#${t.tag}`, t.count, 'history-chip--tag');
+        });
+
+        // Update Expand/Collapse All button
+        const groupEntries = [];
+        if (groupsData.unassigned.length > 0) groupEntries.push({ key: '__unassigned__', def: true });
+        groupsData.projectGroups.forEach((g) => groupEntries.push({ key: g.key, def: g.isActiveProject }));
+
+        if (state.historyFilter === 'all' && groupEntries.length > 0) {
+          const anyExpanded = groupEntries.some((entry) => isHistoryGroupExpanded(entry.key, entry.def));
+          els.historyToggleAllBtn.style.display = 'inline-flex';
+          els.historyToggleAllBtn.textContent = anyExpanded ? '全部收合' : '全部展開';
+        } else {
+          els.historyToggleAllBtn.style.display = 'none';
+        }
+      }
+
+      function createBackdropMetaEditorElement(item) {
+        const stored = getBackdropMeta(item.name);
+        const usedProjects = getProjectsUsingBackdrop(item.name);
+        const allTags = getAllBackdropTags();
+
+        const box = document.createElement('form');
+        box.className = 'history-meta-editor';
+
+        const top = document.createElement('div');
+        top.className = 'history-meta-editor-top';
+
+        const thumb = document.createElement('img');
+        thumb.className = 'history-meta-editor-thumb';
+        thumb.src = item.download_url;
+        thumb.alt = item.name;
+        top.appendChild(thumb);
+
+        const head = document.createElement('div');
+        head.className = 'history-meta-editor-head';
+        const titleEl = document.createElement('div');
+        titleEl.className = 'history-meta-editor-title';
+        titleEl.textContent = '編輯背板名稱與標籤';
+        const fileEl = document.createElement('div');
+        fileEl.className = 'history-meta-editor-file';
+        fileEl.textContent = usedProjects.length > 0
+          ? `${item.name} · 使用中：${usedProjects.map((p) => p.name).join('、')}`
+          : `${item.name} · 尚未加入專案`;
+        fileEl.title = fileEl.textContent;
+        head.appendChild(titleEl);
+        head.appendChild(fileEl);
+        top.appendChild(head);
+        box.appendChild(top);
+
+        // Label field
+        const labelWrap = document.createElement('div');
+        const labelLbl = document.createElement('div');
+        labelLbl.className = 'cue-field-label';
+        labelLbl.textContent = '顯示名稱（留空則顯示上傳時間）';
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.className = 'music-input';
+        labelInput.style.width = '100%';
+        labelInput.maxLength = 60;
+        labelInput.placeholder = '例如：開幕主視覺、校長致詞背板';
+        labelInput.value = stored.label;
+        labelWrap.appendChild(labelLbl);
+        labelWrap.appendChild(labelInput);
+        box.appendChild(labelWrap);
+
+        // Tags field
+        const tagsWrap = document.createElement('div');
+        const tagsLbl = document.createElement('div');
+        tagsLbl.className = 'cue-field-label';
+        tagsLbl.textContent = '自訂標籤（多個請以逗號或空白分隔）';
+        const tagsInput = document.createElement('input');
+        tagsInput.type = 'text';
+        tagsInput.className = 'music-input';
+        tagsInput.style.width = '100%';
+        tagsInput.placeholder = '例如：通用, 頒獎, 校慶';
+        tagsInput.value = stored.tags.join(', ');
+        tagsWrap.appendChild(tagsLbl);
+        tagsWrap.appendChild(tagsInput);
+
+        if (allTags.length > 0) {
+          const picks = document.createElement('div');
+          picks.className = 'history-meta-tag-picks';
+          const renderTagPicks = () => {
+            picks.innerHTML = '';
+            const currentTags = new Set(normalizeTagsArray(tagsInput.value));
+            allTags.forEach(({ tag }) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = `history-chip history-chip--tag${currentTags.has(tag) ? ' is-active' : ''}`;
+              chip.textContent = `#${tag}`;
+              chip.addEventListener('click', () => {
+                const next = normalizeTagsArray(tagsInput.value);
+                const idx = next.indexOf(tag);
+                if (idx >= 0) next.splice(idx, 1);
+                else next.push(tag);
+                tagsInput.value = next.join(', ');
+                renderTagPicks();
+              });
+              picks.appendChild(chip);
+            });
+          };
+          tagsInput.addEventListener('input', renderTagPicks);
+          renderTagPicks();
+          tagsWrap.appendChild(picks);
+        }
+        box.appendChild(tagsWrap);
+
+        // Footer buttons
+        const footer = document.createElement('div');
+        footer.className = 'cue-editor-footer';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'music-mini-btn';
+        cancelBtn.textContent = '取消';
+        cancelBtn.disabled = state.savingBackdropMeta;
+        cancelBtn.addEventListener('click', () => {
+          state.editingBackdropName = '';
+          renderHistoryList();
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.className = 'btn btn-primary';
+        saveBtn.style.flex = '0 0 auto';
+        saveBtn.style.padding = '6px 14px';
+        saveBtn.style.fontSize = '12px';
+        saveBtn.disabled = state.savingBackdropMeta;
+        saveBtn.textContent = state.savingBackdropMeta ? '儲存中...' : '儲存至雲端';
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(saveBtn);
+        box.appendChild(footer);
+
+        box.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (state.savingBackdropMeta) return;
+          const nextLabel = labelInput.value.trim().slice(0, 60);
+          const nextTags = normalizeTagsArray(tagsInput.value);
+          const prevEntry = state.backdropMeta[item.name] ? { ...state.backdropMeta[item.name] } : null;
+
+          if (nextLabel || nextTags.length > 0) {
+            state.backdropMeta[item.name] = { label: nextLabel, tags: nextTags };
+          } else {
+            delete state.backdropMeta[item.name];
+          }
+
+          const ok = await saveBackdropMetaToGitHub({
+            silent: false,
+            commitMessage: `Update backdrop metadata: ${item.name}`
+          });
+          if (ok) {
+            state.editingBackdropName = '';
+            renderHistoryList();
+          } else {
+            // Revert local state if save failed or cancelled (missing PAT)
+            if (prevEntry) state.backdropMeta[item.name] = prevEntry;
+            else delete state.backdropMeta[item.name];
+            renderHistoryList();
+          }
+        });
+
+        return box;
+      }
+
+      function createHistoryCardElement(item, { isLatest = false } = {}) {
+        const isActive = item.name === state.currentBackdropName;
+        const isConfirming = state.confirmDeleteName === item.name;
+        const isDeleting = state.deletingName === item.name;
+        const meta = formatBackdropMeta(item);
+
+        const card = document.createElement('div');
+        card.className = `history-card${isActive ? ' is-active' : ''}`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `切換至背板 ${meta.title}`);
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'history-thumb-wrap';
+
+        const thumb = document.createElement('img');
+        thumb.className = 'history-thumb';
+        thumb.src = item.download_url;
+        thumb.alt = meta.title;
+        thumb.loading = 'lazy';
+        thumb.decoding = 'async';
+        thumbWrap.appendChild(thumb);
+
+        if (isActive || isLatest) {
+          const badges = document.createElement('div');
+          badges.className = 'history-badges';
+          if (isActive) {
+            const activeBadge = document.createElement('span');
+            activeBadge.className = 'history-badge history-badge--active';
+            activeBadge.textContent = '目前顯示';
+            badges.appendChild(activeBadge);
+          }
+          if (isLatest) {
+            const latestBadge = document.createElement('span');
+            latestBadge.className = 'history-badge history-badge--latest';
+            latestBadge.textContent = '最新';
+            badges.appendChild(latestBadge);
+          }
+          thumbWrap.appendChild(badges);
+        }
+
+        // Top-right persistent action buttons (Edit label/tags + Delete)
+        const actions = document.createElement('div');
+        actions.className = 'history-card-actions';
+
+        if (!isConfirming) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'history-card-icon-btn';
+          editBtn.title = '編輯名稱與標籤';
+          editBtn.setAttribute('aria-label', `編輯 ${meta.title} 的名稱與標籤`);
+          editBtn.innerHTML = ICONS.edit;
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            clearDeleteConfirmation();
+            state.editingBackdropName = state.editingBackdropName === item.name ? '' : item.name;
+            renderHistoryList();
+            if (state.editingBackdropName) {
+              els.historyList.scrollTop = 0;
+            }
+          });
+          actions.appendChild(editBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = `history-delete-btn${isConfirming ? ' is-confirming' : ''}`;
+        delBtn.disabled = isDeleting;
+        delBtn.title = isConfirming ? '再次點擊以確認從雲端刪除' : '刪除此背板';
+        delBtn.setAttribute('aria-label', isConfirming ? `確認刪除 ${item.name}` : `刪除 ${item.name}`);
+
+        if (isDeleting) {
+          delBtn.innerHTML = ICONS.spinner;
+        } else if (isConfirming) {
+          delBtn.textContent = '確認刪除';
+        } else {
+          delBtn.innerHTML = ICONS.trash;
+        }
+
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleDeleteHistoryClick(item);
+        });
+        actions.appendChild(delBtn);
+        thumbWrap.appendChild(actions);
+
+        const info = document.createElement('div');
+        info.className = 'history-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'history-name';
+        titleEl.textContent = meta.title;
+        titleEl.title = `${meta.title} (${item.name})`;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'history-sub';
+        subEl.textContent = meta.subtitle;
+        subEl.title = `${item.name} · ${meta.subtitle}`;
+
+        info.appendChild(titleEl);
+        info.appendChild(subEl);
+
+        if (meta.tags.length > 0) {
+          const tagsRow = document.createElement('div');
+          tagsRow.className = 'history-tags-row';
+          meta.tags.forEach((tag) => {
+            const pill = document.createElement('span');
+            pill.className = 'history-tag-pill';
+            pill.textContent = `#${tag}`;
+            tagsRow.appendChild(pill);
+          });
+          info.appendChild(tagsRow);
+        }
+
+        card.appendChild(thumbWrap);
+        card.appendChild(info);
+
+        const selectCard = () => handleSelectHistoryBackdrop(item, meta.title);
+        card.addEventListener('click', selectCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectCard();
+          }
+        });
+
+        return card;
+      }
+
+      function createDefaultBackdropCardElement() {
+        const isDefaultActive = state.currentBackdropName === DEFAULT_BACKDROP_NAME;
+        const defaultCard = document.createElement('div');
+        defaultCard.className = `history-default-card${isDefaultActive ? ' is-active' : ''}`;
+        defaultCard.setAttribute('role', 'button');
+        defaultCard.setAttribute('tabindex', '0');
+        defaultCard.setAttribute('aria-label', '切換至內建預設背板');
+
+        const defThumb = document.createElement('img');
+        defThumb.className = 'history-default-thumb';
+        defThumb.src = DEFAULT_BACKDROP_URL;
+        defThumb.alt = '內建預設背板';
+        defThumb.loading = 'lazy';
+
+        const defBody = document.createElement('div');
+        defBody.className = 'history-default-body';
+
+        const defBadges = document.createElement('div');
+        defBadges.className = 'history-default-badges';
+        if (isDefaultActive) {
+          const activeBadge = document.createElement('span');
+          activeBadge.className = 'history-badge history-badge--active';
+          activeBadge.textContent = '目前顯示';
+          defBadges.appendChild(activeBadge);
+        }
+        const builtInBadge = document.createElement('span');
+        builtInBadge.className = 'history-badge history-badge--latest';
+        builtInBadge.textContent = '內建預設';
+        defBadges.appendChild(builtInBadge);
+
+        const defName = document.createElement('div');
+        defName.className = 'history-name';
+        defName.textContent = '幕光控台｜StageCue 預設背板';
+
+        const defSub = document.createElement('div');
+        defSub.className = 'history-sub';
+        defSub.textContent = 'default-bg.jpg · 1920×1080 · 內建待機背板';
+
+        defBody.appendChild(defBadges);
+        defBody.appendChild(defName);
+        defBody.appendChild(defSub);
+
+        defaultCard.appendChild(defThumb);
+        defaultCard.appendChild(defBody);
+
+        const selectDefault = () => handleSelectHistoryBackdrop(
+          { name: DEFAULT_BACKDROP_NAME, download_url: DEFAULT_BACKDROP_URL },
+          '內建預設背板'
+        );
+        defaultCard.addEventListener('click', selectDefault);
+        defaultCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectDefault();
+          }
+        });
+
+        return defaultCard;
+      }
+
+      function createHistoryAccordionGroup({ groupKey, title, count, badgeText = '', defaultExpanded = true, items, latestName }) {
+        const expanded = isHistoryGroupExpanded(groupKey, defaultExpanded);
+        const section = document.createElement('section');
+        section.className = `history-group${expanded ? '' : ' is-collapsed'}`;
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'history-group-header';
+        header.setAttribute('aria-expanded', String(expanded));
+
+        const titleWrap = document.createElement('span');
+        titleWrap.className = 'history-group-title';
+
+        const chev = document.createElement('span');
+        chev.className = 'history-group-chevron';
+        chev.innerHTML = ICONS.chevronDown;
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'history-group-name';
+        nameEl.textContent = title;
+
+        titleWrap.appendChild(chev);
+        titleWrap.appendChild(nameEl);
+
+        const rightWrap = document.createElement('span');
+        rightWrap.style.display = 'inline-flex';
+        rightWrap.style.alignItems = 'center';
+        rightWrap.style.gap = '6px';
+        rightWrap.style.flexShrink = '0';
+
+        if (badgeText) {
+          const badge = document.createElement('span');
+          badge.className = 'history-group-pill history-group-pill--accent';
+          badge.textContent = badgeText;
+          rightWrap.appendChild(badge);
+        }
+
+        const countPill = document.createElement('span');
+        countPill.className = 'history-group-pill';
+        countPill.textContent = `${count} 張`;
+        rightWrap.appendChild(countPill);
+
+        header.appendChild(titleWrap);
+        header.appendChild(rightWrap);
+
+        header.addEventListener('click', () => {
+          state.historyExpandedGroups[groupKey] = !expanded;
+          renderHistoryList();
+        });
+
+        const body = document.createElement('div');
+        body.className = 'history-group-body';
+
+        const grid = document.createElement('div');
+        grid.className = 'history-grid';
+        items.forEach((item) => {
+          grid.appendChild(createHistoryCardElement(item, { isLatest: item.name === latestName }));
+        });
+        body.appendChild(grid);
+
+        section.appendChild(header);
+        section.appendChild(body);
+        return section;
+      }
+
       function renderHistoryList() {
         const container = els.historyList;
         container.innerHTML = '';
 
         const config = getConfig();
         if (!config.owner || !config.repo) {
+          els.historyFilterBar.style.display = 'none';
+          els.historyToggleAllBtn.style.display = 'none';
           const box = document.createElement('div');
           box.className = 'history-state-box';
           box.innerHTML = `${ICONS.galleryEmpty}<div>尚未設定 GitHub 儲存庫，無法讀取歷史背板。</div>`;
@@ -3997,6 +4880,8 @@
         }
 
         if (state.isLoadingHistory && state.historyItems.length === 0) {
+          els.historyFilterBar.style.display = 'none';
+          els.historyToggleAllBtn.style.display = 'none';
           const box = document.createElement('div');
           box.className = 'history-state-box';
           box.innerHTML = `${ICONS.spinner}<div>正在讀取雲端歷史背板...</div>`;
@@ -4004,164 +4889,86 @@
           return;
         }
 
+        const groupsData = buildHistoryGroups();
+        renderHistoryFilterBar(groupsData);
+
+        const fragment = document.createDocumentFragment();
+        const latestName = state.historyItems.length > 0 ? state.historyItems[0].name : '';
+
+        // Inline Label & Tags Editor (when active)
+        if (state.editingBackdropName) {
+          const editItem = state.historyItems.find((i) => i.name === state.editingBackdropName);
+          if (editItem) {
+            fragment.appendChild(createBackdropMetaEditorElement(editItem));
+          } else {
+            state.editingBackdropName = '';
+          }
+        }
+
         if (state.historyItems.length === 0) {
           const emptyNote = document.createElement('div');
           emptyNote.className = 'history-subbar';
           emptyNote.style.borderRadius = '10px';
           emptyNote.style.border = '1px solid rgba(255,255,255,0.08)';
-          emptyNote.textContent = '目前雲端 bg/ 尚無上傳背板，點擊右下角「上傳」即可新增；下方提供內建預設背板。';
-          container.appendChild(emptyNote);
-        }
-
-        const fragment = document.createDocumentFragment();
-
-        state.historyItems.forEach((item, index) => {
-          const isActive = item.name === state.currentBackdropName;
-          const isLatest = index === 0;
-          const isConfirming = state.confirmDeleteName === item.name;
-          const isDeleting = state.deletingName === item.name;
-          const meta = formatBackdropMeta(item);
-
-          const card = document.createElement('div');
-          card.className = `history-card${isActive ? ' is-active' : ''}`;
-          card.setAttribute('role', 'button');
-          card.setAttribute('tabindex', '0');
-          card.setAttribute('aria-label', `切換至背板 ${meta.title}`);
-
-          const thumbWrap = document.createElement('div');
-          thumbWrap.className = 'history-thumb-wrap';
-
-          const thumb = document.createElement('img');
-          thumb.className = 'history-thumb';
-          thumb.src = item.download_url;
-          thumb.alt = meta.title;
-          thumb.loading = 'lazy';
-          thumb.decoding = 'async';
-          thumbWrap.appendChild(thumb);
-
-          if (isActive || isLatest) {
-            const badges = document.createElement('div');
-            badges.className = 'history-badges';
-            if (isActive) {
-              const activeBadge = document.createElement('span');
-              activeBadge.className = 'history-badge history-badge--active';
-              activeBadge.textContent = '目前顯示';
-              badges.appendChild(activeBadge);
-            }
-            if (isLatest) {
-              const latestBadge = document.createElement('span');
-              latestBadge.className = 'history-badge history-badge--latest';
-              latestBadge.textContent = '最新';
-              badges.appendChild(latestBadge);
-            }
-            thumbWrap.appendChild(badges);
+          emptyNote.textContent = '目前雲端 bg/ 尚無上傳背板，點擊上方「＋ 上傳」即可批次新增；下方提供內建預設背板。';
+          fragment.appendChild(emptyNote);
+        } else if (state.historyFilter === 'all') {
+          // Grouped Accordion View (Unassigned first, then each Project)
+          if (groupsData.unassigned.length > 0) {
+            fragment.appendChild(createHistoryAccordionGroup({
+              groupKey: '__unassigned__',
+              title: '未歸屬專案',
+              count: groupsData.unassigned.length,
+              badgeText: '待組裝',
+              defaultExpanded: true,
+              items: groupsData.unassigned,
+              latestName
+            }));
           }
 
-          const info = document.createElement('div');
-          info.className = 'history-info';
+          groupsData.projectGroups.forEach((group) => {
+            fragment.appendChild(createHistoryAccordionGroup({
+              groupKey: group.key,
+              title: group.name,
+              count: group.items.length,
+              badgeText: group.isActiveProject ? '目前專案' : '',
+              defaultExpanded: group.isActiveProject,
+              items: group.items,
+              latestName
+            }));
+          });
+        } else {
+          // Filtered 2-Column Grid View (Unassigned / Specific Project / Specific Tag)
+          let filteredItems = [];
+          if (state.historyFilter === 'unassigned') {
+            filteredItems = groupsData.unassigned;
+          } else if (state.historyFilter.startsWith('proj:')) {
+            const grp = groupsData.projectGroups.find((g) => g.key === state.historyFilter);
+            filteredItems = grp ? grp.items : [];
+          } else if (state.historyFilter.startsWith('tag:')) {
+            const targetTag = state.historyFilter.slice(4);
+            filteredItems = state.historyItems.filter((img) => getBackdropMeta(img.name).tags.includes(targetTag));
+          }
 
-          const metaDiv = document.createElement('div');
-          metaDiv.className = 'history-meta';
-
-          const titleEl = document.createElement('div');
-          titleEl.className = 'history-name';
-          titleEl.textContent = meta.title;
-
-          const subEl = document.createElement('div');
-          subEl.className = 'history-sub';
-          subEl.textContent = meta.subtitle;
-
-          metaDiv.appendChild(titleEl);
-          metaDiv.appendChild(subEl);
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.className = `history-delete-btn${isConfirming ? ' is-confirming' : ''}`;
-          delBtn.disabled = isDeleting;
-          delBtn.title = isConfirming ? '再次點擊以確認從雲端刪除' : '刪除此背板';
-          delBtn.setAttribute('aria-label', isConfirming ? `確認刪除 ${item.name}` : `刪除 ${item.name}`);
-
-          if (isDeleting) {
-            delBtn.innerHTML = ICONS.spinner;
-          } else if (isConfirming) {
-            delBtn.textContent = '確認刪除';
+          if (filteredItems.length === 0) {
+            const emptyNote = document.createElement('div');
+            emptyNote.className = 'history-subbar';
+            emptyNote.style.borderRadius = '10px';
+            emptyNote.style.border = '1px solid rgba(255,255,255,0.08)';
+            emptyNote.textContent = '此分類目前沒有符合的背板圖檔。';
+            fragment.appendChild(emptyNote);
           } else {
-            delBtn.innerHTML = ICONS.trash;
+            const grid = document.createElement('div');
+            grid.className = 'history-grid';
+            filteredItems.forEach((item) => {
+              grid.appendChild(createHistoryCardElement(item, { isLatest: item.name === latestName }));
+            });
+            fragment.appendChild(grid);
           }
-
-          delBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            handleDeleteHistoryClick(item);
-          });
-
-          info.appendChild(metaDiv);
-          info.appendChild(delBtn);
-
-          card.appendChild(thumbWrap);
-          card.appendChild(info);
-
-          const selectCard = () => handleSelectHistoryBackdrop(item, meta.title);
-          card.addEventListener('click', selectCard);
-          card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              selectCard();
-            }
-          });
-
-          fragment.appendChild(card);
-        });
-
-        // Built-in 1920x1080 Default Backdrop Card (always available, non-deletable)
-        const isDefaultActive = state.currentBackdropName === DEFAULT_BACKDROP_NAME;
-        const defaultCard = document.createElement('div');
-        defaultCard.className = `history-card${isDefaultActive ? ' is-active' : ''}`;
-        defaultCard.setAttribute('role', 'button');
-        defaultCard.setAttribute('tabindex', '0');
-        defaultCard.setAttribute('aria-label', '切換至內建預設背板');
-
-        const defThumbWrap = document.createElement('div');
-        defThumbWrap.className = 'history-thumb-wrap';
-        const defThumb = document.createElement('img');
-        defThumb.className = 'history-thumb';
-        defThumb.src = DEFAULT_BACKDROP_URL;
-        defThumb.alt = '內建預設背板';
-        defThumb.loading = 'lazy';
-        defThumbWrap.appendChild(defThumb);
-
-        const defBadges = document.createElement('div');
-        defBadges.className = 'history-badges';
-        if (isDefaultActive) {
-          const activeBadge = document.createElement('span');
-          activeBadge.className = 'history-badge history-badge--active';
-          activeBadge.textContent = '目前顯示';
-          defBadges.appendChild(activeBadge);
         }
-        const builtInBadge = document.createElement('span');
-        builtInBadge.className = 'history-badge history-badge--latest';
-        builtInBadge.textContent = '內建預設';
-        defBadges.appendChild(builtInBadge);
-        defThumbWrap.appendChild(defBadges);
 
-        const defInfo = document.createElement('div');
-        defInfo.className = 'history-info';
-        defInfo.innerHTML = `<div class="history-meta"><div class="history-name">幕光控台｜StageCue 預設背板</div><div class="history-sub">default-bg.jpg · 1920×1080 · 內建待機背板</div></div>`;
-
-        defaultCard.appendChild(defThumbWrap);
-        defaultCard.appendChild(defInfo);
-
-        const selectDefault = () => handleSelectHistoryBackdrop(
-          { name: DEFAULT_BACKDROP_NAME, download_url: DEFAULT_BACKDROP_URL },
-          '內建預設背板'
-        );
-        defaultCard.addEventListener('click', selectDefault);
-        defaultCard.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            selectDefault();
-          }
-        });
-        fragment.appendChild(defaultCard);
+        // Built-in 1920x1080 Default Backdrop Card (always pinned at the very bottom)
+        fragment.appendChild(createDefaultBackdropCardElement());
 
         container.appendChild(fragment);
       }
@@ -4205,13 +5012,19 @@
           clearDeleteConfirmation();
           state.confirmDeleteName = item.name;
           renderHistoryList();
+          const usedProjects = getProjectsUsingBackdrop(item.name);
+          const timeoutMs = usedProjects.length > 0 ? 6000 : 4000;
+          if (usedProjects.length > 0) {
+            const projNames = usedProjects.map((p) => `《${p.name}》`).join('、');
+            showToast(`注意：此背板正被專案 ${projNames} 使用中！若確定刪除，請再次點擊「確認刪除」`, 'warning', { duration: 5500 });
+          }
           state.confirmDeleteTimerId = window.setTimeout(() => {
             if (state.confirmDeleteName === item.name) {
               state.confirmDeleteName = '';
               state.confirmDeleteTimerId = null;
               if (state.isHistoryOpen) renderHistoryList();
             }
-          }, 4000);
+          }, timeoutMs);
           return;
         }
 
@@ -4256,6 +5069,13 @@
 
           const wasActive = state.currentBackdropName === item.name;
           state.historyItems = state.historyItems.filter((entry) => entry.name !== item.name);
+          if (state.editingBackdropName === item.name) {
+            state.editingBackdropName = '';
+          }
+          if (state.backdropMeta && state.backdropMeta[item.name]) {
+            delete state.backdropMeta[item.name];
+            saveBackdropMetaToGitHub({ silent: true, commitMessage: `Clean metadata for deleted backdrop: ${item.name}` });
+          }
           updateHistoryCountBadge();
           showToast(`已刪除背板：${item.name}`, 'success', { duration: 3200 });
 
@@ -4297,10 +5117,14 @@
         els.historyDrawerModal.classList.add('is-open');
         renderHistoryList();
         fetchBgImagesList({ silent: false });
+        if (state.projects.items.length === 0) {
+          fetchProjectsFromGitHub({ silent: true });
+        }
       }
 
       function closeHistoryDrawer() {
         clearDeleteConfirmation();
+        state.editingBackdropName = '';
         state.isHistoryOpen = false;
         els.historyDrawerModal.classList.remove('is-open');
         resetCursorIdleTimer();
@@ -6437,6 +7261,95 @@
         };
       }
 
+      function normalizeTagsArray(input) {
+        const rawList = Array.isArray(input)
+          ? input
+          : (typeof input === 'string' ? input.split(/[,，、\s]+/) : []);
+        const seen = new Set();
+        const result = [];
+        rawList.forEach((raw) => {
+          const cleaned = String(raw || '').trim().replace(/^#+/, '').trim();
+          if (!cleaned || seen.has(cleaned)) return;
+          seen.add(cleaned);
+          result.push(cleaned.slice(0, 24));
+        });
+        return result;
+      }
+
+      function normalizeBackdropMetaMap(rawMap) {
+        const out = {};
+        if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return out;
+        Object.keys(rawMap).forEach((filename) => {
+          if (typeof filename !== 'string' || !filename.trim()) return;
+          const entry = rawMap[filename];
+          if (!entry || typeof entry !== 'object') return;
+          const label = typeof entry.label === 'string' ? entry.label.trim().slice(0, 60) : '';
+          const tags = normalizeTagsArray(entry.tags);
+          if (label || tags.length > 0) {
+            out[filename.trim()] = { label, tags };
+          }
+        });
+        return out;
+      }
+
+      function getBackdropMeta(filename) {
+        const entry = filename && state.backdropMeta ? state.backdropMeta[filename] : null;
+        if (!entry) return { label: '', tags: [] };
+        return {
+          label: typeof entry.label === 'string' ? entry.label : '',
+          tags: Array.isArray(entry.tags) ? entry.tags : []
+        };
+      }
+
+      function serializeBackdropMeta() {
+        const out = {};
+        const map = state.backdropMeta || {};
+        Object.keys(map).forEach((filename) => {
+          const entry = map[filename];
+          if (!entry || typeof entry !== 'object') return;
+          const label = typeof entry.label === 'string' ? entry.label.trim().slice(0, 60) : '';
+          const tags = normalizeTagsArray(entry.tags);
+          if (label || tags.length > 0) {
+            out[filename] = { label, tags };
+          }
+        });
+        return out;
+      }
+
+      function getAllBackdropTags() {
+        const tagCounts = new Map();
+        const existingSet = new Set(state.historyItems.map((i) => i.name));
+        Object.keys(state.backdropMeta || {}).forEach((filename) => {
+          if (existingSet.size > 0 && !existingSet.has(filename)) return;
+          const meta = getBackdropMeta(filename);
+          meta.tags.forEach((tag) => {
+            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+          });
+        });
+        return Array.from(tagCounts.entries())
+          .sort((a, b) => a[0].localeCompare(b[0], 'zh-Hant'))
+          .map(([tag, count]) => ({ tag, count }));
+      }
+
+      function getProjectsUsingBackdrop(filename) {
+        if (!filename) return [];
+        const matched = [];
+        state.projects.items.forEach((proj) => {
+          if (proj.cues && proj.cues.some((c) => c.bgFilename === filename)) {
+            matched.push({ id: proj.id, name: proj.name });
+          }
+        });
+        return matched;
+      }
+
+      function extractDefaultLabelFromFilename(originalName) {
+        if (typeof originalName !== 'string') return '';
+        const base = originalName.replace(/\.[^.]+$/, '').trim();
+        if (!base) return '';
+        if (/^bg_\d{8}_\d{6}(?:_\d+)?$/i.test(base)) return '';
+        return base.slice(0, 60);
+      }
+
       function normalizeProjectsPayload(raw) {
         const rawProjects = raw && Array.isArray(raw.projects) ? raw.projects : [];
         const projects = rawProjects
@@ -6449,7 +7362,8 @@
           }));
 
         const remoteActiveId = raw && typeof raw.activeProjectId === 'string' ? raw.activeProjectId.trim() : '';
-        return { projects, remoteActiveId };
+        const backdropMeta = normalizeBackdropMetaMap(raw && raw.backdropMeta);
+        return { projects, remoteActiveId, backdropMeta };
       }
 
       function getActiveProject() {
@@ -6588,6 +7502,7 @@
             state.projects.items = [];
             state.projects.activeProjectId = '';
             state.projects.isDirty = false;
+            state.backdropMeta = {};
             return { status: 'empty' };
           }
 
@@ -6605,6 +7520,7 @@
           const normalized = normalizeProjectsPayload(parsed);
 
           state.projects.items = normalized.projects;
+          state.backdropMeta = normalized.backdropMeta;
           state.projects.isDirty = false;
           state.projects.editingCueId = null;
           state.projects.cueDraft = null;
@@ -6629,6 +7545,9 @@
             renderProjectsDrawer();
           } else {
             updateProjectsChromeUI();
+          }
+          if (state.isHistoryOpen) {
+            renderHistoryList();
           }
         }
       }
@@ -6674,6 +7593,7 @@
           const payload = {
             version: 1,
             activeProjectId: activeProj ? activeProj.id : '',
+            backdropMeta: serializeBackdropMeta(),
             projects: state.projects.items.map((proj) => ({
               id: proj.id,
               name: proj.name,
@@ -6721,12 +7641,139 @@
 
           state.projects.isDirty = false;
           updateProjectsChromeUI();
+          if (state.isHistoryOpen) {
+            renderHistoryList();
+          }
           showToast('專案情境包已同步儲存至雲端 projects.json', 'success', { duration: 3400 });
         } catch (err) {
           loadingToast.dismiss();
           showToast(`儲存專案失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5500 });
         } finally {
           setProjectsSaving(false);
+        }
+      }
+
+      async function saveBackdropMetaToGitHub({ silent = false, commitMessage = 'Update backdrop metadata' } = {}) {
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          if (!silent) {
+            openSettingsModal('儲存背板名稱或標籤至雲端前，請先填寫 GitHub 設定與 Token。');
+          }
+          return false;
+        }
+
+        state.savingBackdropMeta = true;
+        if (state.isHistoryOpen && state.editingBackdropName) {
+          renderHistoryList();
+        }
+
+        let loadingToast = null;
+        if (!silent) {
+          loadingToast = showToast('正在儲存背板名稱與標籤至雲端...', 'loading', { sticky: true });
+        }
+
+        try {
+          let existingSha = '';
+          let remotePayload = null;
+          const checkRes = await fetchProjectsFile(config.owner, config.repo, config.branch, config.token);
+          if (checkRes.ok) {
+            const existing = await checkRes.json();
+            if (existing && typeof existing.sha === 'string') {
+              existingSha = existing.sha;
+            }
+            if (existing && typeof existing.content === 'string') {
+              try {
+                remotePayload = JSON.parse(decodeUtf8Base64(existing.content));
+              } catch (_) {
+                remotePayload = null;
+              }
+            }
+          } else if (checkRes.status !== 404) {
+            if (loadingToast) loadingToast.dismiss();
+            if (!silent) {
+              const errMsg = await extractGitHubErrorMessage(checkRes);
+              showToast(`無法檢查雲端 projects.json (${checkRes.status})：${errMsg}`, 'error', { duration: 5500 });
+            }
+            return false;
+          }
+
+          // Preserve remote projects if user currently has unsaved project edits
+          let projectsList;
+          let activeProjectId;
+          if (state.projects.isDirty && remotePayload && Array.isArray(remotePayload.projects)) {
+            projectsList = remotePayload.projects;
+            activeProjectId = typeof remotePayload.activeProjectId === 'string' ? remotePayload.activeProjectId : '';
+          } else {
+            const activeProj = getActiveProject();
+            activeProjectId = activeProj ? activeProj.id : '';
+            projectsList = state.projects.items.map((proj) => ({
+              id: proj.id,
+              name: proj.name,
+              updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
+              cues: proj.cues.map((c) => ({
+                id: c.id,
+                title: c.title,
+                bgFilename: c.bgFilename || '',
+                audio: {
+                  source: c.audio.source,
+                  value: c.audio.value || '',
+                  label: c.audio.label || '',
+                  autoPlay: Boolean(c.audio.autoPlay),
+                  loop: c.audio.loop || 'off'
+                }
+              }))
+            }));
+          }
+
+          const payload = {
+            version: 1,
+            activeProjectId,
+            backdropMeta: serializeBackdropMeta(),
+            projects: projectsList
+          };
+
+          const jsonText = JSON.stringify(payload, null, 2) + '\n';
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/projects.json`;
+          const body = {
+            message: commitMessage,
+            content: encodeUtf8Base64(jsonText),
+            branch: config.branch
+          };
+          if (existingSha) body.sha = existingSha;
+
+          const putRes = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(body)
+          });
+
+          if (loadingToast) loadingToast.dismiss();
+          if (!putRes.ok) {
+            if (!silent) {
+              const errMsg = await extractGitHubErrorMessage(putRes);
+              showToast(`儲存背板資訊失敗 (${putRes.status})：${errMsg}`, 'error', { duration: 6000 });
+            }
+            return false;
+          }
+
+          if (!silent) {
+            showToast('背板名稱與標籤已同步至雲端', 'success', { duration: 2800 });
+          }
+          return true;
+        } catch (err) {
+          if (loadingToast) loadingToast.dismiss();
+          if (!silent) {
+            showToast(`儲存背板資訊失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5500 });
+          }
+          return false;
+        } finally {
+          state.savingBackdropMeta = false;
+          if (state.isHistoryOpen) renderHistoryList();
+          if (state.isProjectsOpen) renderProjectsDrawer();
         }
       }
 
@@ -7122,43 +8169,112 @@
         bgLbl.appendChild(bgRefreshBtn);
         bgWrap.appendChild(bgLbl);
 
+        // Quick filter bar for Cue Editor backdrop picker (FR-05 / FR-08)
+        const activeProjForPicker = getActiveProject();
+        const activeProjBgSet = new Set(
+          activeProjForPicker
+            ? activeProjForPicker.cues.map((c) => c.bgFilename).filter((n) => n && n !== DEFAULT_BACKDROP_NAME)
+            : []
+        );
+        const allAssignedBgSet = new Set();
+        state.projects.items.forEach((p) => {
+          (p.cues || []).forEach((c) => {
+            if (c.bgFilename && c.bgFilename !== DEFAULT_BACKDROP_NAME) {
+              allAssignedBgSet.add(c.bgFilename);
+            }
+          });
+        });
+        const unassignedItems = state.historyItems.filter((img) => !allAssignedBgSet.has(img.name));
+        const activeProjItems = state.historyItems.filter((img) => activeProjBgSet.has(img.name));
+        const pickerTags = getAllBackdropTags();
+
+        const validPickerFilters = new Set(['all']);
+        if (unassignedItems.length > 0) validPickerFilters.add('unassigned');
+        if (activeProjItems.length > 0) validPickerFilters.add('project');
+        pickerTags.forEach((t) => validPickerFilters.add(`tag:${t.tag}`));
+        if (!validPickerFilters.has(state.projects.bgPickerFilter)) {
+          state.projects.bgPickerFilter = 'all';
+        }
+
+        if (state.historyItems.length > 0) {
+          const pickerFilterBar = document.createElement('div');
+          pickerFilterBar.className = 'bg-picker-filters';
+
+          const addPickerChip = (val, text, count, extraCls = '') => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `history-chip${extraCls ? ` ${extraCls}` : ''}${state.projects.bgPickerFilter === val ? ' is-active' : ''}`;
+            chip.textContent = `${text} (${count})`;
+            chip.addEventListener('click', () => {
+              state.projects.bgPickerFilter = val;
+              renderProjectsDrawer();
+            });
+            pickerFilterBar.appendChild(chip);
+          };
+
+          addPickerChip('all', '全部', state.historyItems.length);
+          if (unassignedItems.length > 0) {
+            addPickerChip('unassigned', '未歸屬', unassignedItems.length);
+          }
+          if (activeProjItems.length > 0) {
+            addPickerChip('project', '本專案', activeProjItems.length);
+          }
+          pickerTags.forEach((t) => {
+            addPickerChip(`tag:${t.tag}`, `#${t.tag}`, t.count, 'history-chip--tag');
+          });
+
+          bgWrap.appendChild(pickerFilterBar);
+        }
+
         const bgGrid = document.createElement('div');
         bgGrid.className = 'bg-picker-grid';
 
-        // Keep previous backdrop option
-        const keepBtn = document.createElement('button');
-        keepBtn.type = 'button';
-        keepBtn.className = `bg-picker-item${!draft.bgFilename ? ' is-selected' : ''}`;
-        keepBtn.innerHTML = `<div class="bg-picker-thumb">沿用前一張<br>（不切換）</div><div class="bg-picker-caption">沿用目前背板</div>`;
-        keepBtn.addEventListener('click', () => {
-          draft.bgFilename = '';
-          renderProjectsDrawer();
-        });
-        bgGrid.appendChild(keepBtn);
+        if (state.projects.bgPickerFilter === 'all') {
+          // Keep previous backdrop option
+          const keepBtn = document.createElement('button');
+          keepBtn.type = 'button';
+          keepBtn.className = `bg-picker-item${!draft.bgFilename ? ' is-selected' : ''}`;
+          keepBtn.innerHTML = `<div class="bg-picker-thumb">沿用前一張<br>（不切換）</div><div class="bg-picker-caption">沿用目前背板</div>`;
+          keepBtn.addEventListener('click', () => {
+            draft.bgFilename = '';
+            renderProjectsDrawer();
+          });
+          bgGrid.appendChild(keepBtn);
 
-        // Built-in 1920x1080 default backdrop option
-        const defaultBgBtn = document.createElement('button');
-        defaultBgBtn.type = 'button';
-        defaultBgBtn.className = `bg-picker-item${draft.bgFilename === DEFAULT_BACKDROP_NAME ? ' is-selected' : ''}`;
-        const defPickThumb = document.createElement('div');
-        defPickThumb.className = 'bg-picker-thumb';
-        const defPickImg = document.createElement('img');
-        defPickImg.src = DEFAULT_BACKDROP_URL;
-        defPickImg.alt = '內建預設背板';
-        defPickImg.loading = 'lazy';
-        defPickThumb.appendChild(defPickImg);
-        const defPickCap = document.createElement('div');
-        defPickCap.className = 'bg-picker-caption';
-        defPickCap.textContent = '內建預設背板';
-        defaultBgBtn.appendChild(defPickThumb);
-        defaultBgBtn.appendChild(defPickCap);
-        defaultBgBtn.addEventListener('click', () => {
-          draft.bgFilename = DEFAULT_BACKDROP_NAME;
-          renderProjectsDrawer();
-        });
-        bgGrid.appendChild(defaultBgBtn);
+          // Built-in 1920x1080 default backdrop option
+          const defaultBgBtn = document.createElement('button');
+          defaultBgBtn.type = 'button';
+          defaultBgBtn.className = `bg-picker-item${draft.bgFilename === DEFAULT_BACKDROP_NAME ? ' is-selected' : ''}`;
+          const defPickThumb = document.createElement('div');
+          defPickThumb.className = 'bg-picker-thumb';
+          const defPickImg = document.createElement('img');
+          defPickImg.src = DEFAULT_BACKDROP_URL;
+          defPickImg.alt = '內建預設背板';
+          defPickImg.loading = 'lazy';
+          defPickThumb.appendChild(defPickImg);
+          const defPickCap = document.createElement('div');
+          defPickCap.className = 'bg-picker-caption';
+          defPickCap.textContent = '內建預設背板';
+          defaultBgBtn.appendChild(defPickThumb);
+          defaultBgBtn.appendChild(defPickCap);
+          defaultBgBtn.addEventListener('click', () => {
+            draft.bgFilename = DEFAULT_BACKDROP_NAME;
+            renderProjectsDrawer();
+          });
+          bgGrid.appendChild(defaultBgBtn);
+        }
 
-        state.historyItems.forEach((imgItem) => {
+        let pickerList = state.historyItems;
+        if (state.projects.bgPickerFilter === 'unassigned') {
+          pickerList = unassignedItems;
+        } else if (state.projects.bgPickerFilter === 'project') {
+          pickerList = activeProjItems;
+        } else if (state.projects.bgPickerFilter.startsWith('tag:')) {
+          const targetTag = state.projects.bgPickerFilter.slice(4);
+          pickerList = state.historyItems.filter((img) => getBackdropMeta(img.name).tags.includes(targetTag));
+        }
+
+        pickerList.forEach((imgItem) => {
           const meta = formatBackdropMeta(imgItem);
           const itemBtn = document.createElement('button');
           itemBtn.type = 'button';
@@ -7175,7 +8291,9 @@
           const capDiv = document.createElement('div');
           capDiv.className = 'bg-picker-caption';
           capDiv.textContent = meta.title;
-          capDiv.title = imgItem.name;
+          capDiv.title = meta.tags.length > 0
+            ? `${meta.title} (${imgItem.name}) · #${meta.tags.join(' #')}`
+            : `${meta.title} (${imgItem.name})`;
 
           itemBtn.appendChild(thumbDiv);
           itemBtn.appendChild(capDiv);
@@ -7734,9 +8852,8 @@
         }
       }
 
-      // Timestamp Filename Helper (Local Time: bg_YYYYMMDD_HHMMSS.ext)
-      function generateTimestampFilename(extension) {
-        const now = new Date();
+      // Timestamp Filename Helper (Local Time: bg_YYYYMMDD_HHMMSS[_NN].ext)
+      function generateTimestampFilename(extension, { now = new Date(), batchIndex = null } = {}) {
         const pad = (n) => String(n).padStart(2, '0');
         const y = now.getFullYear();
         const m = pad(now.getMonth() + 1);
@@ -7744,8 +8861,9 @@
         const hh = pad(now.getHours());
         const mm = pad(now.getMinutes());
         const ss = pad(now.getSeconds());
+        const suffix = typeof batchIndex === 'number' ? `_${pad(batchIndex)}` : '';
         const cleanExt = (extension || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-        return `bg_${y}${m}${d}_${hh}${mm}${ss}.${cleanExt}`;
+        return `bg_${y}${m}${d}_${hh}${mm}${ss}${suffix}.${cleanExt}`;
       }
 
       function inferImageExtension(file) {
@@ -7851,13 +8969,59 @@
         });
       }
 
-      // Upload Flow
+      // Upload Flow (Single instant preview + Multi-file background batch upload)
       function setUploadingState(isUploading) {
         state.isUploading = isUploading;
         els.uploadBtn.disabled = isUploading;
+        els.historyUploadBtn.disabled = isUploading;
+        els.historyUploadBtn.textContent = isUploading ? '上傳中...' : '＋ 上傳';
         els.dockHotzone.classList.toggle('is-busy', isUploading);
         els.uploadBtnIcon.innerHTML = isUploading ? ICONS.spinner : ICONS.upload;
-        els.uploadBtn.dataset.tooltip = isUploading ? '背板上傳中...' : '上傳背板圖片';
+        els.uploadBtn.dataset.tooltip = isUploading ? '背板上傳中...' : '上傳背板圖片（支援多選批次上傳）';
+      }
+
+      async function prepareAndUploadSingleBackdropFile(file, config, { now = new Date(), batchIndex = null, onProgress = null } = {}) {
+        let payloadBlob = file;
+        let ext = inferImageExtension(file);
+
+        if (file.size > MAX_UPLOAD_BYTES) {
+          if (file.type === 'image/gif') {
+            throw new Error(`GIF 檔案超過 5 MB（${formatMB(file.size)}），請壓縮後再試`);
+          }
+          if (onProgress) onProgress(`圖片超過 5 MB（${formatMB(file.size)}），最佳化壓縮中...`);
+          const compressed = await compressImageFile(file);
+          payloadBlob = compressed;
+          ext = 'jpg';
+          if (onProgress) onProgress(`已最佳化（${formatMB(file.size)} → ${formatMB(compressed.size)}），上傳中...`);
+        } else if (onProgress) {
+          onProgress('正在上傳至 GitHub...');
+        }
+
+        const base64Content = await blobToBase64(payloadBlob);
+        const filename = generateTimestampFilename(ext, { now, batchIndex });
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/bg/${encodeURIComponent(filename)}`;
+
+        const response = await fetch(endpoint, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${config.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Upload backdrop: ${filename}`,
+            content: base64Content,
+            branch: config.branch
+          })
+        });
+
+        if (!response.ok) {
+          const errMsg = await extractGitHubErrorMessage(response);
+          throw new Error(`(${response.status}) ${errMsg}`);
+        }
+
+        const defaultLabel = extractDefaultLabelFromFilename(file.name);
+        return { filename, defaultLabel };
       }
 
       function handleUploadButtonClick() {
@@ -7879,92 +9043,116 @@
       }
 
       async function handleFileSelected(event) {
-        const file = event.target.files && event.target.files[0];
+        const pickedFiles = event.target.files ? Array.from(event.target.files) : [];
         event.target.value = '';
-        if (!file) return;
+        if (pickedFiles.length === 0) return;
 
-        const isImage = (file.type && file.type.startsWith('image/')) || IMAGE_EXT_REGEX.test(file.name || '');
-        if (!isImage) {
+        const validFiles = pickedFiles.filter((f) => (f.type && f.type.startsWith('image/')) || IMAGE_EXT_REGEX.test(f.name || ''));
+        const skippedCount = pickedFiles.length - validFiles.length;
+
+        if (validFiles.length === 0) {
           showToast('請選擇有效的圖片檔案（JPG、PNG、WebP、GIF）', 'warning', { duration: 4000 });
           return;
         }
+        if (skippedCount > 0) {
+          showToast(`已略過 ${skippedCount} 個非圖片檔案`, 'warning', { duration: 3200 });
+        }
 
-        // 1. Instant zero-latency local preview
-        const previewUrl = URL.createObjectURL(file);
-        try {
-          await displayBackdrop(previewUrl, { isObjectUrl: true });
-        } catch (_) {
-          showToast('無法預覽所選圖片，請確認檔案是否損毀', 'error', { duration: 4500 });
+        const isBatch = validFiles.length > 1;
+        const config = getConfig();
+
+        // Single-file mode: preserve instant zero-latency local preview
+        if (!isBatch) {
+          const file = validFiles[0];
+          const previewUrl = URL.createObjectURL(file);
+          try {
+            await displayBackdrop(previewUrl, { isObjectUrl: true });
+          } catch (_) {
+            showToast('無法預覽所選圖片，請確認檔案是否損毀', 'error', { duration: 4500 });
+            return;
+          }
+
+          if (!config.owner || !config.repo || !config.token) {
+            openSettingsModal('已先顯示本機預覽，但缺少 GitHub 設定或 Token，請補齊後重新上傳以同步至雲端。');
+            return;
+          }
+
+          setUploadingState(true);
+          const loadingToast = showToast('正在準備並上傳背板至 GitHub...', 'loading', { sticky: true });
+          try {
+            const { filename, defaultLabel } = await prepareAndUploadSingleBackdropFile(file, config, {
+              onProgress: (msg) => loadingToast.update(msg)
+            });
+            loadingToast.dismiss();
+            state.currentBackdropName = filename;
+            if (defaultLabel) {
+              state.backdropMeta[filename] = { label: defaultLabel, tags: [] };
+              saveBackdropMetaToGitHub({ silent: true, commitMessage: `Record backdrop label: ${filename}` });
+            }
+            showToast(`背板已成功上傳：${defaultLabel || filename}`, 'success', { duration: 3800 });
+            fetchBgImagesList({ silent: true });
+          } catch (err) {
+            loadingToast.dismiss();
+            showToast(`上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6500 });
+          } finally {
+            setUploadingState(false);
+          }
           return;
         }
 
-        // 2. Verify credentials again before GitHub upload
-        const config = getConfig();
+        // Batch mode (2+ files): background silent upload without changing current stage backdrop
         if (!config.owner || !config.repo || !config.token) {
-          openSettingsModal('已先顯示本機預覽，但缺少 GitHub 設定或 Token，請補齊後重新上傳以同步至雲端。');
+          openSettingsModal('批次上傳背板前，請先填寫 GitHub 設定與 Token。');
           return;
         }
 
         setUploadingState(true);
-        const loadingToast = showToast('正在準備並上傳背板至 GitHub...', 'loading', { sticky: true });
+        const total = validFiles.length;
+        const batchNow = new Date();
+        let successCount = 0;
+        let failCount = 0;
+        let addedAnyLabel = false;
+        const loadingToast = showToast(`背景批次上傳背板 (0 / ${total})...`, 'loading', { sticky: true });
 
         try {
-          let payloadBlob = file;
-          let ext = inferImageExtension(file);
-
-          // 3. Handle oversized files (> 5 MB)
-          if (file.size > MAX_UPLOAD_BYTES) {
-            if (file.type === 'image/gif') {
-              loadingToast.dismiss();
-              showToast(
-                `GIF 檔案超過 5 MB（目前 ${formatMB(file.size)}），已維持本機預覽但略過上傳，請壓縮後再試。`,
-                'warning',
-                { duration: 6000 }
-              );
-              return;
+          for (let i = 0; i < total; i++) {
+            const file = validFiles[i];
+            const displayName = file.name || `圖片 ${i + 1}`;
+            loadingToast.update(`背景批次上傳 (${i + 1} / ${total})：${displayName}`);
+            try {
+              const { filename, defaultLabel } = await prepareAndUploadSingleBackdropFile(file, config, {
+                now: batchNow,
+                batchIndex: i + 1,
+                onProgress: (msg) => loadingToast.update(`(${i + 1} / ${total}) ${displayName} — ${msg}`)
+              });
+              successCount++;
+              if (defaultLabel) {
+                state.backdropMeta[filename] = { label: defaultLabel, tags: [] };
+                addedAnyLabel = true;
+              }
+            } catch (_) {
+              failCount++;
             }
+          }
 
-            loadingToast.update(`圖片超過 5 MB（${formatMB(file.size)}），正在等比例最佳化壓縮...`);
-            const compressed = await compressImageFile(file);
-            payloadBlob = compressed;
-            ext = 'jpg';
-            loadingToast.update(`已最佳化（${formatMB(file.size)} → ${formatMB(compressed.size)}），上傳至 GitHub 中...`);
+          if (addedAnyLabel) {
+            loadingToast.update('正在同步背板名稱至雲端...');
+            await saveBackdropMetaToGitHub({
+              silent: true,
+              commitMessage: `Batch upload ${successCount} backdrop labels`
+            });
+          }
+
+          loadingToast.dismiss();
+          await fetchBgImagesList({ silent: true });
+
+          if (failCount === 0) {
+            showToast(`批次上傳完成：成功新增 ${successCount} 張背板（已歸入「未歸屬專案」）`, 'success', { duration: 4500 });
+          } else if (successCount > 0) {
+            showToast(`批次上傳完成：成功 ${successCount} 張、失敗 ${failCount} 張`, 'warning', { duration: 5500 });
           } else {
-            loadingToast.update('正在上傳背板至 GitHub...');
+            showToast(`批次上傳失敗：共 ${failCount} 張皆無法上傳，請檢查網路或 Token 權限`, 'error', { duration: 6000 });
           }
-
-          const base64Content = await blobToBase64(payloadBlob);
-          const filename = generateTimestampFilename(ext);
-          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/bg/${encodeURIComponent(filename)}`;
-
-          const response = await fetch(endpoint, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${config.token}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `Upload backdrop: ${filename}`,
-              content: base64Content,
-              branch: config.branch
-            })
-          });
-
-          loadingToast.dismiss();
-
-          if (!response.ok) {
-            const errMsg = await extractGitHubErrorMessage(response);
-            showToast(`上傳失敗 (${response.status})：${errMsg}`, 'error', { duration: 6500 });
-            return;
-          }
-
-          state.currentBackdropName = filename;
-          showToast(`背板已成功上傳：${filename}`, 'success', { duration: 3800 });
-          fetchBgImagesList({ silent: true });
-        } catch (err) {
-          loadingToast.dismiss();
-          showToast(`上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6000 });
         } finally {
           setUploadingState(false);
         }
@@ -8071,6 +9259,10 @@
         els.modalAlert.classList.remove('is-visible');
 
         state.historyItems = [];
+        state.backdropMeta = {};
+        state.historyFilter = 'all';
+        state.historyExpandedGroups = {};
+        state.editingBackdropName = '';
         state.music.cloudTracks = [];
         state.music.cloudLoaded = false;
         state.projects.items = [];
@@ -8130,6 +9322,8 @@
         els.stageWindowBtn.addEventListener('click', openStageWindow);
         els.settingsBtn.addEventListener('click', () => openSettingsModal());
 
+        els.historyUploadBtn.addEventListener('click', handleUploadButtonClick);
+        els.historyToggleAllBtn.addEventListener('click', toggleAllHistoryGroups);
         els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
         els.refreshHistoryBtn.addEventListener('click', () => fetchBgImagesList({ silent: false }));
         els.historyDrawerModal.addEventListener('click', (e) => {
