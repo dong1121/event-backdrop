@@ -3777,7 +3777,7 @@
         // Standalone fallback if opened directly without an active controller
         window.setTimeout(() => {
           if (!state.stageSync.receivedInitialSync && !state.hasBackdrop) {
-            loadLatestBackdrop();
+            loadDefaultBackdrop();
           }
         }, 650);
       }
@@ -3828,7 +3828,7 @@
         }
       }
 
-      // GitHub API: Load Latest Backdrop
+      // GitHub API: Fetch Backdrop List & Default Backdrop
       async function fetchBgDirectory(owner, repo, branch, token) {
         const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/bg?ref=${encodeURIComponent(branch)}`;
         const headers = {
@@ -3929,41 +3929,12 @@
         }
       }
 
-      async function loadLatestBackdrop() {
-        const result = await fetchBgImagesList({ silent: false });
-
-        if (result.status === 'unconfigured') {
-          clearBackdropDisplay('請移至右下角設定並上傳活動背板');
-          return;
-        }
-
-        if (result.status === 'empty') {
-          clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
-          return;
-        }
-
-        if (result.status === 'error') {
-          if (!state.hasBackdrop) {
-            clearBackdropDisplay('無法載入活動背板，請檢查右下角系統設定');
-          }
-          return;
-        }
-
-        if (result.status === 'network_error') {
-          if (!state.hasBackdrop) {
-            clearBackdropDisplay('載入背板時發生網路錯誤，請稍後重試');
-          }
-          return;
-        }
-
-        const latest = result.items[0];
+      async function loadDefaultBackdrop({ emptyHint = '請移至右下角設定並上傳活動背板' } = {}) {
+        setEmptyState(false);
         try {
-          await displayBackdrop(latest.download_url, { backdropName: latest.name });
+          await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME });
         } catch (_) {
-          if (!state.hasBackdrop) {
-            clearBackdropDisplay('圖片載入失敗，請稍後重試');
-          }
-          showToast(`無法載入背板圖片：${latest.name}`, 'error', { duration: 4500 });
+          clearBackdropDisplay(emptyHint, { useDefaultFallback: false });
         }
       }
 
@@ -8075,7 +8046,10 @@
 
         closeSettingsModal();
         showToast('設定已儲存，正在重新載入雲端資料...', 'success', { duration: 2400 });
-        loadLatestBackdrop();
+        if (!state.hasBackdrop) {
+          loadDefaultBackdrop();
+        }
+        fetchBgImagesList({ silent: false });
         fetchCloudAudioList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
@@ -8503,7 +8477,8 @@
         initStageSyncTransport();
         bindEvents();
         resetCursorIdleTimer();
-        loadLatestBackdrop();
+        loadDefaultBackdrop();
+        fetchBgImagesList({ silent: true });
         fetchCloudAudioList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
