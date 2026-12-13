@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxkked5a_m42d",
+  "activeProjectId": "proj_mxkk65ls_bgmy",
   "projects": [
     {
       "id": "proj_mxkk65ls_bgmy",
       "name": "會長就職餐會",
-      "updatedAt": "2026-12-12T23:18:42+08:00",
+      "updatedAt": "2026-12-13T16:40:13+08:00",
       "cues": [
         {
           "id": "cue_mxkk671i_ym2k",
@@ -17,6 +17,18 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxllf4md_c7gl",
+          "title": "進場/用餐",
+          "bgFilename": "bg_20261212_231620.png",
+          "audio": {
+            "source": "youtube",
+            "value": "https://www.youtube.com/watch?v=oCWN-stWDyE",
+            "label": "暖場輕音樂(1)",
+            "autoPlay": true,
+            "loop": "one"
           }
         }
       ]
