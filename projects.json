@@ -1,6 +1,14 @@
 {
   "version": 1,
   "activeProjectId": "proj_mxkk65ls_bgmy",
+  "backdropMeta": {
+    "bg_20261211_222835.jpg": {
+      "label": "",
+      "tags": [
+        "親職講座"
+      ]
+    }
+  },
   "projects": [
     {
       "id": "proj_mxkk65ls_bgmy",
