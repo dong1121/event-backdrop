@@ -2713,6 +2713,261 @@
       display: flex;
     }
 
+    /* Offline Preload & Cache Control (FR-12) */
+    .projects-offline-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .projects-offline-top,
+    .projects-offline-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .projects-offline-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .projects-offline-status span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .projects-offline-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .projects-offline-status.is-ready {
+      color: #86efac;
+    }
+
+    .projects-offline-status.is-ready .projects-offline-dot {
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+    }
+
+    .projects-offline-status.is-partial {
+      color: #fde68a;
+    }
+
+    .projects-offline-status.is-partial .projects-offline-dot {
+      background: var(--warning);
+      box-shadow: 0 0 7px rgba(245, 158, 11, 0.75);
+    }
+
+    .projects-offline-status.is-loading {
+      color: #93c5fd;
+    }
+
+    .projects-offline-status.is-loading .projects-offline-dot {
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(59, 130, 246, 0.85);
+    }
+
+    .projects-offline-status.is-unavailable {
+      color: #fca5a5;
+    }
+
+    .projects-offline-status.is-unavailable .projects-offline-dot {
+      background: var(--danger);
+    }
+
+    .projects-offline-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .music-mini-btn--primary {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: rgba(59, 130, 246, 0.48);
+      color: #bfdbfe;
+    }
+
+    .music-mini-btn--primary:hover {
+      background: rgba(59, 130, 246, 0.32);
+      border-color: rgba(59, 130, 246, 0.72);
+      color: #ffffff;
+    }
+
+    .music-mini-btn.is-confirming {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(239, 68, 68, 0.72);
+      color: #fee2e2;
+      font-weight: 600;
+    }
+
+    .projects-offline-progress {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .projects-offline-progress.is-visible {
+      display: flex;
+    }
+
+    .projects-offline-progress-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .projects-offline-progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 0.2s ease;
+    }
+
+    .projects-offline-progress-text {
+      font-size: 11px;
+      color: #bfdbfe;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-offline-size {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .projects-offline-yt-note {
+      display: none;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.24);
+      border-radius: 7px;
+      padding: 4px 7px;
+    }
+
+    .projects-offline-yt-note.is-visible {
+      display: block;
+    }
+
+    .offline-ready-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.34);
+      color: #86efac;
+      font-size: 10px;
+      font-weight: 500;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .offline-ready-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .offline-online-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      color: #fde68a;
+      font-size: 10px;
+      font-weight: 500;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .music-track-sub-row {
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .music-track-sub-row .music-track-sub {
+      margin-top: 0;
+    }
+
+    /* Settings Modal Offline Cache Section (FR-12) */
+    .settings-cache-section {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .settings-cache-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .settings-cache-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .settings-cache-badge {
+      font-size: 11.5px;
+      color: #86efac;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .settings-cache-hint {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .settings-cache-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     @media (max-width: 480px) {
       .dock-hotzone {
         padding: 28px 16px 16px 28px;
@@ -3074,6 +3329,32 @@
               <button type="button" class="music-mini-btn" id="openStageFromProjectsBtn" title="開啟純淨投影視窗拖曳至延伸螢幕">開投影視窗</button>
             </div>
           </div>
+          <!-- Offline Preload & Cache Control (FR-12) -->
+          <div class="projects-offline-box" id="projectsOfflineBox">
+            <div class="projects-offline-top">
+              <span class="projects-offline-status" id="offlineCacheStatus">
+                <span class="projects-offline-dot" aria-hidden="true"></span>
+                <span id="offlineCacheStatusText">離線包：檢查中...</span>
+              </span>
+              <div class="projects-offline-actions">
+                <button type="button" class="music-mini-btn music-mini-btn--primary" id="preloadProjectBtn" title="將目前專案引用的背板與雲端音檔預載至本機 IndexedDB">預載本專案離線包</button>
+              </div>
+            </div>
+            <div class="projects-offline-progress" id="offlineProgressWrap">
+              <div class="projects-offline-progress-track">
+                <div class="projects-offline-progress-fill" id="offlineProgressFill"></div>
+              </div>
+              <div class="projects-offline-progress-text" id="offlineProgressText"></div>
+            </div>
+            <div class="projects-offline-footer">
+              <span class="projects-offline-size" id="offlineCacheSizeText">本機快取：0 B</span>
+              <div class="projects-offline-actions">
+                <button type="button" class="music-mini-btn music-mini-btn--danger" id="clearProjectCacheBtn" title="僅清除目前專案的本機離線快取" disabled>清本專案</button>
+                <button type="button" class="music-mini-btn music-mini-btn--danger" id="clearAllCacheBtn" title="清除本機全部離線媒體與清單快取" disabled>清全部</button>
+              </div>
+            </div>
+            <div class="projects-offline-yt-note" id="offlineYtNote"></div>
+          </div>
           <div class="projects-toggles-line">
             <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PgDn、← / PgUp）或數字鍵 1-9 切換步驟">
               <input type="checkbox" id="presenterRemoteCheckbox">
@@ -3201,6 +3482,19 @@
           <p class="form-hint">僅上傳背板時需要；請使用具備目標 Repo <strong>Contents: Read and write</strong> 權限的 Fine-grained PAT。</p>
         </div>
 
+        <!-- Offline Cache Management (FR-12) -->
+        <div class="settings-cache-section" id="settingsCacheSection">
+          <div class="settings-cache-header">
+            <span class="settings-cache-title">離線媒體快取（IndexedDB）</span>
+            <span class="settings-cache-badge" id="settingsCacheSummary">計算中...</span>
+          </div>
+          <p class="settings-cache-hint" id="settingsCacheHint">存放預載的專案背板與雲端音檔，不佔用 RAM，斷網現場亦可零延遲播放。</p>
+          <div class="settings-cache-actions">
+            <button type="button" class="music-mini-btn music-mini-btn--danger" id="settingsClearProjectCacheBtn" disabled>清除本專案快取</button>
+            <button type="button" class="music-mini-btn music-mini-btn--danger" id="settingsClearAllCacheBtn" disabled>清除全部本機快取</button>
+          </div>
+        </div>
+
         <div class="modal-actions">
           <button type="button" class="btn btn-danger" id="clearSettingsBtn">清除設定</button>
           <button type="submit" class="btn btn-primary">儲存並重新載入</button>
@@ -3236,6 +3530,13 @@
       const STAGE_SYNC_CHANNEL = 'stagecue_sync_v1';
       const IS_STAGE_MODE = new URLSearchParams(window.location.search).get('mode') === 'stage';
       const STAGE_CURSOR_IDLE_MS = 1500;
+
+      // Offline Media Cache Constants (FR-12)
+      const OFFLINE_DB_NAME = 'stagecue_offline_cache_v1';
+      const OFFLINE_DB_VERSION = 1;
+      const OFFLINE_MEDIA_STORE = 'media';
+      const OFFLINE_META_STORE = 'meta';
+      const OFFLINE_PRELOAD_CONCURRENCY = 3;
 
       const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac|aac|webm|opus)$/i;
       const CLOUD_AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac)$/i;
@@ -3499,6 +3800,17 @@
         stageSyncStatusText: document.getElementById('stageSyncStatusText'),
         projectsBlackoutBtn: document.getElementById('projectsBlackoutBtn'),
         openStageFromProjectsBtn: document.getElementById('openStageFromProjectsBtn'),
+        projectsOfflineBox: document.getElementById('projectsOfflineBox'),
+        offlineCacheStatus: document.getElementById('offlineCacheStatus'),
+        offlineCacheStatusText: document.getElementById('offlineCacheStatusText'),
+        preloadProjectBtn: document.getElementById('preloadProjectBtn'),
+        offlineProgressWrap: document.getElementById('offlineProgressWrap'),
+        offlineProgressFill: document.getElementById('offlineProgressFill'),
+        offlineProgressText: document.getElementById('offlineProgressText'),
+        offlineCacheSizeText: document.getElementById('offlineCacheSizeText'),
+        clearProjectCacheBtn: document.getElementById('clearProjectCacheBtn'),
+        clearAllCacheBtn: document.getElementById('clearAllCacheBtn'),
+        offlineYtNote: document.getElementById('offlineYtNote'),
         presenterRemoteCheckbox: document.getElementById('presenterRemoteCheckbox'),
         gestureControlCheckbox: document.getElementById('gestureControlCheckbox'),
         silentModeCheckbox: document.getElementById('silentModeCheckbox'),
@@ -3535,7 +3847,12 @@
         repoBadge: document.getElementById('repoBadge'),
         toggleTokenBtn: document.getElementById('toggleTokenBtn'),
         toggleTokenIcon: document.getElementById('toggleTokenIcon'),
-        clearSettingsBtn: document.getElementById('clearSettingsBtn')
+        clearSettingsBtn: document.getElementById('clearSettingsBtn'),
+        settingsCacheSection: document.getElementById('settingsCacheSection'),
+        settingsCacheSummary: document.getElementById('settingsCacheSummary'),
+        settingsCacheHint: document.getElementById('settingsCacheHint'),
+        settingsClearProjectCacheBtn: document.getElementById('settingsClearProjectCacheBtn'),
+        settingsClearAllCacheBtn: document.getElementById('settingsClearAllCacheBtn')
       };
 
       // Application State
@@ -3543,7 +3860,9 @@
         activeLayerIndex: -1,
         currentObjectUrl: null,
         currentBackdropUrl: '',
+        currentBackdropRemoteUrl: '',
         currentBackdropName: '',
+        currentBackdropSha: '',
         hasBackdrop: false,
         isBlackout: false,
         silentMode: false,
@@ -3597,6 +3916,11 @@
           cloudLoading: false,
           cloudUploading: false,
           cloudCurrentIndex: -1,
+          currentCloudObjectUrl: null,
+          currentCloudTrackName: '',
+          currentCloudTrackSha: '',
+          currentCloudFromCache: false,
+          cloudPlaySeq: 0,
           cloudConfirmDeleteName: '',
           cloudConfirmDeleteTimerId: null,
           cloudDeletingName: '',
@@ -3629,6 +3953,28 @@
           cueDraft: null,
           bgPickerFilter: 'all', // 'all' | 'unassigned' | 'project' | 'tag:<tag>'
           cueExecSeq: 0
+        },
+        offlineCache: {
+          supported: typeof window.indexedDB !== 'undefined',
+          available: false,
+          initialized: false,
+          unavailableReason: '',
+          dbPromise: null,
+          index: new Map(), // key -> { key, kind, filename, sha, size, mimeType, cachedAt }
+          totalBytes: 0,
+          totalCount: 0,
+          isPreloading: false,
+          preloadAbortController: null,
+          preloadCancelled: false,
+          preloadProgress: {
+            done: 0,
+            total: 0,
+            bytes: 0,
+            currentLabel: ''
+          },
+          confirmClearScope: '', // '' | 'project' | 'all' | 'settings_project' | 'settings_all'
+          confirmClearTimerId: null,
+          offlineFallbackNotified: false
         }
       };
 
@@ -3724,6 +4070,918 @@
         return state.isModalOpen || state.isHistoryOpen || state.isMusicOpen || state.isProjectsOpen;
       }
 
+      // =====================================================================
+      // Offline Preload & IndexedDB Cache Engine (FR-12)
+      // =====================================================================
+
+      function formatCacheBytes(bytes) {
+        if (!bytes || bytes <= 0) return '0 B';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+      }
+
+      function getOfflineScopePrefix(overrideScope = null) {
+        const cfg = overrideScope || getConfig();
+        if (!cfg || !cfg.owner || !cfg.repo) return '';
+        return `${cfg.owner}/${cfg.repo}/${cfg.branch || 'main'}`;
+      }
+
+      function buildOfflineMediaKey(kind, filename, overrideScope = null) {
+        const prefix = getOfflineScopePrefix(overrideScope);
+        if (!prefix || !kind || !filename) return '';
+        return `${prefix}/${kind}/${filename}`;
+      }
+
+      function buildOfflineMetaKey(metaKind, overrideScope = null) {
+        const prefix = getOfflineScopePrefix(overrideScope);
+        if (!prefix || !metaKind) return '';
+        return `${prefix}/${metaKind}`;
+      }
+
+      function isQuotaExceededError(err) {
+        if (!err) return false;
+        const name = String(err.name || '');
+        const msg = String(err.message || '');
+        return name === 'QuotaExceededError'
+          || name === 'NS_ERROR_DOM_QUOTA_REACHED'
+          || err.code === 22
+          || err.code === 1014
+          || /quota/i.test(msg);
+      }
+
+      function markOfflineCacheUnavailable(reason) {
+        state.offlineCache.available = false;
+        state.offlineCache.initialized = true;
+        state.offlineCache.unavailableReason = reason || '瀏覽器不支援或已停用 IndexedDB';
+        state.offlineCache.dbPromise = null;
+        updateOfflineCacheUI();
+      }
+
+      function openOfflineDb() {
+        const oc = state.offlineCache;
+        if (oc.dbPromise) return oc.dbPromise;
+
+        if (typeof window.indexedDB === 'undefined' || !window.indexedDB) {
+          markOfflineCacheUnavailable('此瀏覽器不支援 IndexedDB，已降級為線上串流模式');
+          return Promise.resolve(null);
+        }
+
+        oc.dbPromise = new Promise((resolve) => {
+          let req;
+          try {
+            req = window.indexedDB.open(OFFLINE_DB_NAME, OFFLINE_DB_VERSION);
+          } catch (err) {
+            markOfflineCacheUnavailable(`無法開啟本機離線快取（${err.message || '受限於隱私模式'}）`);
+            resolve(null);
+            return;
+          }
+
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(OFFLINE_MEDIA_STORE)) {
+              db.createObjectStore(OFFLINE_MEDIA_STORE, { keyPath: 'key' });
+            }
+            if (!db.objectStoreNames.contains(OFFLINE_META_STORE)) {
+              db.createObjectStore(OFFLINE_META_STORE, { keyPath: 'key' });
+            }
+          };
+
+          req.onsuccess = () => {
+            const db = req.result;
+            oc.available = true;
+            oc.unavailableReason = '';
+            db.onversionchange = () => {
+              try { db.close(); } catch (_) {}
+              oc.dbPromise = null;
+            };
+            resolve(db);
+          };
+
+          req.onerror = () => {
+            const errMsg = (req.error && req.error.message) ? req.error.message : '無痕模式或瀏覽器儲存權限受限';
+            markOfflineCacheUnavailable(`本機離線快取無法使用（${errMsg}）`);
+            resolve(null);
+          };
+
+          req.onblocked = () => {
+            markOfflineCacheUnavailable('離線快取資料庫遭其他分頁鎖定，暫時降級為線上模式');
+            resolve(null);
+          };
+        });
+
+        return oc.dbPromise;
+      }
+
+      // Build lightweight in-memory metadata index via cursor (NEVER holds Blobs in RAM)
+      async function refreshOfflineCacheIndex() {
+        const db = await openOfflineDb();
+        const oc = state.offlineCache;
+        if (!db) {
+          oc.index.clear();
+          oc.totalBytes = 0;
+          oc.totalCount = 0;
+          oc.initialized = true;
+          updateOfflineCacheUI();
+          return false;
+        }
+
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_MEDIA_STORE, 'readonly');
+            const store = tx.objectStore(OFFLINE_MEDIA_STORE);
+            const nextIndex = new Map();
+            let totalBytes = 0;
+            let totalCount = 0;
+
+            const cursorReq = store.openCursor();
+            cursorReq.onsuccess = (ev) => {
+              const cursor = ev.target.result;
+              if (!cursor) return;
+              const val = cursor.value;
+              if (val && typeof val.key === 'string') {
+                const size = typeof val.size === 'number' && val.size >= 0
+                  ? val.size
+                  : (val.blob && typeof val.blob.size === 'number' ? val.blob.size : 0);
+                nextIndex.set(val.key, {
+                  key: val.key,
+                  kind: val.kind || '',
+                  filename: val.filename || '',
+                  sha: val.sha || '',
+                  size,
+                  mimeType: val.mimeType || '',
+                  cachedAt: val.cachedAt || 0
+                });
+                totalBytes += size;
+                totalCount += 1;
+              }
+              cursor.continue();
+            };
+
+            tx.oncomplete = () => {
+              oc.index = nextIndex;
+              oc.totalBytes = totalBytes;
+              oc.totalCount = totalCount;
+              oc.initialized = true;
+              updateOfflineCacheUI();
+              if (!IS_STAGE_MODE) {
+                if (state.isProjectsOpen) renderProjectsDrawer();
+                if (state.isMusicOpen) renderCloudAudioTrackList();
+                if (state.isHistoryOpen) renderHistoryList();
+              }
+              resolve(true);
+            };
+
+            tx.onerror = () => {
+              oc.initialized = true;
+              updateOfflineCacheUI();
+              resolve(false);
+            };
+          } catch (_) {
+            oc.initialized = true;
+            updateOfflineCacheUI();
+            resolve(false);
+          }
+        });
+      }
+
+      function getIndexedCacheEntry(kind, filename, overrideScope = null) {
+        const key = buildOfflineMediaKey(kind, filename, overrideScope);
+        if (!key) return null;
+        return state.offlineCache.index.get(key) || null;
+      }
+
+      function isMediaCached(kind, filename, expectedSha = '', overrideScope = null) {
+        const entry = getIndexedCacheEntry(kind, filename, overrideScope);
+        if (!entry) return false;
+        // When online and both SHAs are known, require SHA match; when offline, accept cached copy
+        if (navigator.onLine !== false && expectedSha && entry.sha && entry.sha !== expectedSha) {
+          return false;
+        }
+        return true;
+      }
+
+      async function getCachedMediaRecord(kind, filename, { expectedSha = '', scope = null } = {}) {
+        const key = buildOfflineMediaKey(kind, filename, scope);
+        if (!key) return null;
+        const db = await openOfflineDb();
+        if (!db) return null;
+
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_MEDIA_STORE, 'readonly');
+            const store = tx.objectStore(OFFLINE_MEDIA_STORE);
+            const req = store.get(key);
+            req.onsuccess = () => {
+              const rec = req.result;
+              if (!rec || !(rec.blob instanceof Blob)) {
+                resolve(null);
+                return;
+              }
+              if (navigator.onLine !== false && expectedSha && rec.sha && rec.sha !== expectedSha) {
+                resolve(null);
+                return;
+              }
+              resolve(rec);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function putCachedMediaRecord({ kind, filename, sha = '', blob, mimeType = '', size = 0, scope = null }) {
+        const key = buildOfflineMediaKey(kind, filename, scope);
+        if (!key || !(blob instanceof Blob)) {
+          throw new Error('無效的離線快取媒體資料');
+        }
+        const db = await openOfflineDb();
+        if (!db) {
+          throw new Error(state.offlineCache.unavailableReason || 'IndexedDB 無法使用');
+        }
+
+        const recordSize = size > 0 ? size : (blob.size || 0);
+        const record = {
+          key,
+          kind,
+          filename,
+          sha: sha || '',
+          size: recordSize,
+          mimeType: mimeType || blob.type || '',
+          blob,
+          cachedAt: Date.now()
+        };
+
+        await new Promise((resolve, reject) => {
+          try {
+            const tx = db.transaction(OFFLINE_MEDIA_STORE, 'readwrite');
+            const store = tx.objectStore(OFFLINE_MEDIA_STORE);
+            const req = store.put(record);
+            let txErr = null;
+
+            req.onerror = () => {
+              txErr = req.error || new Error('寫入快取失敗');
+            };
+            tx.onabort = () => {
+              const err = tx.error || txErr || new Error('快取寫入中止');
+              reject(err);
+            };
+            tx.onerror = () => {
+              const err = tx.error || txErr || new Error('快取寫入失敗');
+              reject(err);
+            };
+            tx.oncomplete = () => resolve();
+          } catch (err) {
+            reject(err);
+          }
+        });
+
+        // Incrementally update lightweight in-memory index (without storing Blob)
+        const oc = state.offlineCache;
+        const prev = oc.index.get(key);
+        if (prev) {
+          oc.totalBytes = Math.max(0, oc.totalBytes - (prev.size || 0));
+        } else {
+          oc.totalCount += 1;
+        }
+        oc.index.set(key, {
+          key,
+          kind,
+          filename,
+          sha: record.sha,
+          size: recordSize,
+          mimeType: record.mimeType,
+          cachedAt: record.cachedAt
+        });
+        oc.totalBytes += recordSize;
+        return recordSize;
+      }
+
+      async function deleteCachedMediaByKeys(keys) {
+        const uniqueKeys = Array.from(new Set((keys || []).filter(Boolean)));
+        if (uniqueKeys.length === 0) return 0;
+
+        const db = await openOfflineDb();
+        if (!db) return 0;
+
+        let freedBytes = 0;
+        const oc = state.offlineCache;
+        uniqueKeys.forEach((key) => {
+          const entry = oc.index.get(key);
+          if (entry) freedBytes += entry.size || 0;
+        });
+
+        await new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_MEDIA_STORE, 'readwrite');
+            const store = tx.objectStore(OFFLINE_MEDIA_STORE);
+            uniqueKeys.forEach((key) => store.delete(key));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+            tx.onabort = () => resolve();
+          } catch (_) {
+            resolve();
+          }
+        });
+
+        uniqueKeys.forEach((key) => {
+          const entry = oc.index.get(key);
+          if (entry) {
+            oc.totalBytes = Math.max(0, oc.totalBytes - (entry.size || 0));
+            oc.totalCount = Math.max(0, oc.totalCount - 1);
+            oc.index.delete(key);
+          }
+        });
+
+        updateOfflineCacheUI();
+        return freedBytes;
+      }
+
+      async function deleteCachedMedia(kind, filename, overrideScope = null) {
+        const key = buildOfflineMediaKey(kind, filename, overrideScope);
+        if (!key) return 0;
+        return deleteCachedMediaByKeys([key]);
+      }
+
+      async function saveOfflineMetaSnapshot(metaKind, data, overrideScope = null) {
+        const key = buildOfflineMetaKey(metaKind, overrideScope);
+        if (!key) return false;
+        const db = await openOfflineDb();
+        if (!db) return false;
+
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_META_STORE, 'readwrite');
+            const store = tx.objectStore(OFFLINE_META_STORE);
+            store.put({
+              key,
+              metaKind,
+              data,
+              updatedAt: Date.now()
+            });
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+            tx.onabort = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function loadOfflineMetaSnapshot(metaKind, overrideScope = null) {
+        const key = buildOfflineMetaKey(metaKind, overrideScope);
+        if (!key) return null;
+        const db = await openOfflineDb();
+        if (!db) return null;
+
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(OFFLINE_META_STORE, 'readonly');
+            const store = tx.objectStore(OFFLINE_META_STORE);
+            const req = store.get(key);
+            req.onsuccess = () => {
+              const rec = req.result;
+              resolve(rec && Object.prototype.hasOwnProperty.call(rec, 'data') ? rec.data : null);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      function notifyOfflineSnapshotFallback() {
+        if (state.offlineCache.offlineFallbackNotified) return;
+        state.offlineCache.offlineFallbackNotified = true;
+        showToast('目前無法連線 GitHub，已自動降級載入本機離線快取清單', 'warning', { duration: 4200 });
+      }
+
+      function collectProjectOfflineStats(project) {
+        const result = {
+          assets: [],
+          youtubeCueCount: 0,
+          cachedCount: 0,
+          outdatedCount: 0,
+          missingRemoteCount: 0,
+          projectCachedKeys: [],
+          projectCachedBytes: 0
+        };
+        if (!project || !Array.isArray(project.cues)) return result;
+
+        const bgMap = new Map(state.historyItems.map((item) => [item.name, item]));
+        const audioMap = new Map(state.music.cloudTracks.map((track) => [track.name, track]));
+        const seen = new Set();
+
+        project.cues.forEach((cue) => {
+          if (!cue) return;
+          if (cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME) {
+            const token = `bg:${cue.bgFilename}`;
+            if (!seen.has(token)) {
+              seen.add(token);
+              const remote = bgMap.get(cue.bgFilename);
+              const key = buildOfflineMediaKey('bg', cue.bgFilename);
+              const meta = getBackdropMeta(cue.bgFilename);
+              result.assets.push({
+                kind: 'bg',
+                filename: cue.bgFilename,
+                key,
+                sha: remote ? (remote.sha || '') : '',
+                size: remote ? (remote.size || 0) : 0,
+                download_url: remote ? remote.download_url : '',
+                label: (meta && meta.label) || cue.bgFilename,
+                missingRemote: !remote
+              });
+            }
+          }
+
+          const audioCfg = cue.audio;
+          if (audioCfg && audioCfg.source === 'youtube') {
+            result.youtubeCueCount += 1;
+          } else if (audioCfg && audioCfg.source === 'repo_audio' && audioCfg.value) {
+            const token = `audio:${audioCfg.value}`;
+            if (!seen.has(token)) {
+              seen.add(token);
+              const remote = audioMap.get(audioCfg.value);
+              const key = buildOfflineMediaKey('audio', audioCfg.value);
+              result.assets.push({
+                kind: 'audio',
+                filename: audioCfg.value,
+                key,
+                sha: remote ? (remote.sha || '') : '',
+                size: remote ? (remote.size || 0) : 0,
+                download_url: remote ? remote.download_url : '',
+                label: audioCfg.label || (remote ? remote.title : audioCfg.value),
+                missingRemote: !remote
+              });
+            }
+          }
+        });
+
+        result.assets.forEach((asset) => {
+          if (asset.missingRemote) result.missingRemoteCount += 1;
+          const entry = asset.key ? state.offlineCache.index.get(asset.key) : null;
+          if (entry) {
+            result.projectCachedKeys.push(asset.key);
+            result.projectCachedBytes += entry.size || 0;
+            const shaMismatch = navigator.onLine !== false && asset.sha && entry.sha && entry.sha !== asset.sha;
+            if (shaMismatch) {
+              result.outdatedCount += 1;
+            } else {
+              result.cachedCount += 1;
+            }
+          }
+        });
+
+        return result;
+      }
+
+      function clearOfflineCacheConfirmState() {
+        if (state.offlineCache.confirmClearTimerId !== null) {
+          window.clearTimeout(state.offlineCache.confirmClearTimerId);
+          state.offlineCache.confirmClearTimerId = null;
+        }
+        state.offlineCache.confirmClearScope = '';
+      }
+
+      function updateOfflineCacheUI() {
+        if (IS_STAGE_MODE) return;
+        const oc = state.offlineCache;
+        const config = getConfig();
+        const hasRepo = Boolean(config.owner && config.repo);
+        const activeProj = getActiveProject();
+        const stats = collectProjectOfflineStats(activeProj);
+        const totalAssets = stats.assets.length;
+        const isConfirming = (scope) => oc.confirmClearScope === scope;
+
+        // Projects Drawer Offline Box
+        if (els.projectsOfflineBox) {
+          const statusEl = els.offlineCacheStatus;
+          statusEl.classList.remove('is-ready', 'is-partial', 'is-loading', 'is-unavailable');
+
+          if (!oc.supported || (oc.initialized && !oc.available)) {
+            statusEl.classList.add('is-unavailable');
+            els.offlineCacheStatusText.textContent = '離線快取不可用（降級為線上串流）';
+            els.preloadProjectBtn.disabled = true;
+            els.preloadProjectBtn.textContent = '無法預載';
+          } else if (oc.isPreloading) {
+            statusEl.classList.add('is-loading');
+            els.offlineCacheStatusText.textContent = `正在預載《${activeProj ? activeProj.name : '專案'}》...`;
+            els.preloadProjectBtn.disabled = false;
+            els.preloadProjectBtn.textContent = '取消預載';
+            els.preloadProjectBtn.classList.remove('music-mini-btn--primary');
+            els.preloadProjectBtn.classList.add('music-mini-btn--danger');
+          } else {
+            els.preloadProjectBtn.classList.add('music-mini-btn--primary');
+            els.preloadProjectBtn.classList.remove('music-mini-btn--danger');
+
+            if (!hasRepo || !activeProj) {
+              els.offlineCacheStatusText.textContent = '離線包：請先選擇活動專案';
+              els.preloadProjectBtn.disabled = true;
+              els.preloadProjectBtn.textContent = '預載本專案離線包';
+            } else if (totalAssets === 0) {
+              if (stats.youtubeCueCount > 0) {
+                statusEl.classList.add('is-partial');
+                els.offlineCacheStatusText.textContent = '離線包：本專案僅含 YouTube（需連網）';
+              } else {
+                statusEl.classList.add('is-ready');
+                els.offlineCacheStatusText.textContent = '離線包：無需額外下載（離線就緒）';
+              }
+              els.preloadProjectBtn.disabled = false;
+              els.preloadProjectBtn.textContent = '同步清單快照';
+            } else if (stats.cachedCount === totalAssets) {
+              statusEl.classList.add('is-ready');
+              els.offlineCacheStatusText.textContent = `離線就緒：${stats.cachedCount} / ${totalAssets} 項（${formatCacheBytes(stats.projectCachedBytes)}）`;
+              els.preloadProjectBtn.disabled = false;
+              els.preloadProjectBtn.textContent = '檢查更新';
+            } else if (stats.cachedCount > 0 || stats.outdatedCount > 0) {
+              statusEl.classList.add('is-partial');
+              const updateNote = stats.outdatedCount > 0 ? ` · ${stats.outdatedCount} 項有更新` : '';
+              els.offlineCacheStatusText.textContent = `已快取 ${stats.cachedCount} / ${totalAssets} 項${updateNote}`;
+              els.preloadProjectBtn.disabled = false;
+              els.preloadProjectBtn.textContent = stats.outdatedCount > 0 ? '更新離線包' : '預載本專案離線包';
+            } else {
+              els.offlineCacheStatusText.textContent = `尚未預載：0 / ${totalAssets} 項可離線素材`;
+              els.preloadProjectBtn.disabled = false;
+              els.preloadProjectBtn.textContent = '預載本專案離線包';
+            }
+          }
+
+          // Progress bar visibility
+          els.offlineProgressWrap.classList.toggle('is-visible', oc.isPreloading);
+          if (oc.isPreloading) {
+            const p = oc.preloadProgress;
+            const pct = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+            els.offlineProgressFill.style.width = `${pct}%`;
+            const curSuffix = p.currentLabel ? ` · ${p.currentLabel}` : '';
+            els.offlineProgressText.textContent = `預載中 ${p.done} / ${p.total}（${formatCacheBytes(p.bytes)}）${curSuffix}`;
+          }
+
+          // Total local cache size & clear buttons
+          els.offlineCacheSizeText.textContent = oc.available
+            ? `本機共 ${oc.totalCount} 檔 · ${formatCacheBytes(oc.totalBytes)}`
+            : (oc.unavailableReason || '本機快取未啟用');
+
+          const canClearProject = oc.available && !oc.isPreloading && stats.projectCachedKeys.length > 0;
+          const canClearAll = oc.available && !oc.isPreloading && (oc.totalCount > 0 || oc.totalBytes > 0);
+
+          els.clearProjectCacheBtn.disabled = !canClearProject;
+          els.clearProjectCacheBtn.classList.toggle('is-confirming', isConfirming('project'));
+          els.clearProjectCacheBtn.textContent = isConfirming('project') ? '確認清除' : '清本專案';
+
+          els.clearAllCacheBtn.disabled = !canClearAll;
+          els.clearAllCacheBtn.classList.toggle('is-confirming', isConfirming('all'));
+          els.clearAllCacheBtn.textContent = isConfirming('all') ? '確認清全部' : '清全部';
+
+          // YouTube boundary warning note
+          if (activeProj && stats.youtubeCueCount > 0) {
+            els.offlineYtNote.textContent = `提醒：本專案含 ${stats.youtubeCueCount} 個 YouTube 步驟，受平台限制無法離線快取，現場播放仍需保持網路連線。`;
+            els.offlineYtNote.classList.add('is-visible');
+          } else {
+            els.offlineYtNote.textContent = '';
+            els.offlineYtNote.classList.remove('is-visible');
+          }
+        }
+
+        // Settings Modal Offline Cache Section
+        if (els.settingsCacheSection) {
+          if (!oc.supported || (oc.initialized && !oc.available)) {
+            els.settingsCacheSummary.textContent = '不可用';
+            els.settingsCacheSummary.style.color = '#fca5a5';
+            els.settingsCacheHint.textContent = oc.unavailableReason || '此瀏覽器環境無法使用 IndexedDB，系統已自動降級為線上串流模式。';
+            els.settingsClearProjectCacheBtn.disabled = true;
+            els.settingsClearAllCacheBtn.disabled = true;
+          } else {
+            els.settingsCacheSummary.style.color = oc.totalCount > 0 ? '#86efac' : 'var(--text-secondary)';
+            els.settingsCacheSummary.textContent = `共 ${oc.totalCount} 個檔案（${formatCacheBytes(oc.totalBytes)}）`;
+            const projInfo = activeProj && stats.projectCachedKeys.length > 0
+              ? `目前專案《${activeProj.name}》已快取 ${stats.projectCachedKeys.length} 檔（${formatCacheBytes(stats.projectCachedBytes)}）。活動結束後可於公用電腦一鍵清除還原空間。`
+              : '存放預載的專案背板與雲端音檔，不佔用 RAM，斷網現場亦可零延遲播放。';
+            els.settingsCacheHint.textContent = projInfo;
+
+            const canClearProj = !oc.isPreloading && stats.projectCachedKeys.length > 0;
+            const canClearAll = !oc.isPreloading && (oc.totalCount > 0 || oc.totalBytes > 0);
+
+            els.settingsClearProjectCacheBtn.disabled = !canClearProj;
+            els.settingsClearProjectCacheBtn.classList.toggle('is-confirming', isConfirming('settings_project'));
+            els.settingsClearProjectCacheBtn.textContent = isConfirming('settings_project') ? '再次點擊確認清除本專案' : '清除本專案快取';
+
+            els.settingsClearAllCacheBtn.disabled = !canClearAll;
+            els.settingsClearAllCacheBtn.classList.toggle('is-confirming', isConfirming('settings_all'));
+            els.settingsClearAllCacheBtn.textContent = isConfirming('settings_all') ? '再次點擊確認清除全部' : '清除全部本機快取';
+          }
+        }
+      }
+
+      function cancelProjectPreload() {
+        const oc = state.offlineCache;
+        if (!oc.isPreloading) return;
+        oc.preloadCancelled = true;
+        if (oc.preloadAbortController) {
+          try {
+            oc.preloadAbortController.abort();
+          } catch (_) {}
+        }
+        updateOfflineCacheUI();
+      }
+
+      async function preloadActiveProjectOfflinePack() {
+        const oc = state.offlineCache;
+        if (oc.isPreloading) {
+          cancelProjectPreload();
+          return;
+        }
+
+        const config = getConfig();
+        const activeProj = getActiveProject();
+        if (!config.owner || !config.repo) {
+          openSettingsModal('預載離線包前，請先設定 GitHub Owner 與 Repository Name。');
+          return;
+        }
+        if (!activeProj) {
+          showToast('請先選擇要預載的活動專案', 'warning', { duration: 3000 });
+          return;
+        }
+
+        const db = await openOfflineDb();
+        if (!db) {
+          showToast(oc.unavailableReason || '瀏覽器不支援 IndexedDB，無法建立離線快取，將維持線上串流模式', 'warning', { duration: 5000 });
+          return;
+        }
+
+        clearOfflineCacheConfirmState();
+        const controller = new AbortController();
+        oc.isPreloading = true;
+        oc.preloadCancelled = false;
+        oc.preloadAbortController = controller;
+        oc.preloadProgress = { done: 0, total: 0, bytes: 0, currentLabel: '比對雲端清單與 SHA...' };
+        updateOfflineCacheUI();
+
+        try {
+          // Refresh bg/ and audio/ directory metadata silently if online so SHA diff is always up-to-date
+          if (navigator.onLine !== false) {
+            await Promise.all([
+              fetchBgImagesList({ silent: true }),
+              fetchCloudAudioList({ silent: true })
+            ]);
+          }
+          if (oc.preloadCancelled) {
+            showToast('已取消預載作業', 'warning', { duration: 2400 });
+            return;
+          }
+
+          // Always backup latest metadata snapshots for offline startup fallback
+          await Promise.all([
+            saveOfflineMetaSnapshot('projects', {
+              projects: state.projects.items,
+              remoteActiveId: activeProj.id,
+              backdropMeta: serializeBackdropMeta()
+            }),
+            saveOfflineMetaSnapshot('bg', state.historyItems),
+            saveOfflineMetaSnapshot('audio', state.music.cloudTracks)
+          ]);
+
+          const stats = collectProjectOfflineStats(activeProj);
+          const assets = stats.assets;
+          oc.preloadProgress.total = assets.length;
+          updateOfflineCacheUI();
+
+          if (assets.length === 0) {
+            const ytMsg = stats.youtubeCueCount > 0
+              ? `（含 ${stats.youtubeCueCount} 個 YouTube 步驟，受平台限制無法離線快取，現場仍需連網）`
+              : '';
+            showToast(`已備份專案清單快照；本專案無須額外下載媒體檔${ytMsg}`, 'success', { duration: 4200 });
+            return;
+          }
+
+          let cursorIndex = 0;
+          let downloadedCount = 0;
+          let skippedCount = 0;
+          let failedCount = 0;
+          let missingCount = 0;
+          let quotaExceeded = false;
+
+          const worker = async () => {
+            while (!oc.preloadCancelled && !quotaExceeded) {
+              const idx = cursorIndex++;
+              if (idx >= assets.length) break;
+              const asset = assets[idx];
+
+              oc.preloadProgress.currentLabel = asset.label || asset.filename;
+              updateOfflineCacheUI();
+
+              // SHA diff check: skip if already cached with matching SHA
+              const existingEntry = asset.key ? oc.index.get(asset.key) : null;
+              if (existingEntry && asset.sha && existingEntry.sha && existingEntry.sha === asset.sha) {
+                skippedCount += 1;
+                oc.preloadProgress.done += 1;
+                oc.preloadProgress.bytes += existingEntry.size || 0;
+                updateOfflineCacheUI();
+                continue;
+              }
+
+              // If offline and already cached without SHA match requirement, count as skipped
+              if (existingEntry && navigator.onLine === false) {
+                skippedCount += 1;
+                oc.preloadProgress.done += 1;
+                oc.preloadProgress.bytes += existingEntry.size || 0;
+                updateOfflineCacheUI();
+                continue;
+              }
+
+              if (!asset.download_url) {
+                missingCount += 1;
+                oc.preloadProgress.done += 1;
+                updateOfflineCacheUI();
+                continue;
+              }
+
+              try {
+                const res = await fetch(asset.download_url, {
+                  method: 'GET',
+                  signal: controller.signal,
+                  cache: 'no-store'
+                });
+                if (!res.ok) {
+                  throw new Error(`HTTP ${res.status}`);
+                }
+                const blob = await res.blob();
+                if (oc.preloadCancelled) break;
+
+                const savedBytes = await putCachedMediaRecord({
+                  kind: asset.kind,
+                  filename: asset.filename,
+                  sha: asset.sha,
+                  blob,
+                  mimeType: blob.type || '',
+                  size: blob.size || asset.size || 0
+                });
+
+                downloadedCount += 1;
+                oc.preloadProgress.done += 1;
+                oc.preloadProgress.bytes += savedBytes;
+                updateOfflineCacheUI();
+              } catch (err) {
+                if (oc.preloadCancelled || (err && err.name === 'AbortError')) {
+                  break;
+                }
+                if (isQuotaExceededError(err)) {
+                  quotaExceeded = true;
+                  try { controller.abort(); } catch (_) {}
+                  showToast(
+                    '本機儲存空間不足（QuotaExceededError），已保留先前快取並降級為線上串流；建議清除舊快取後重試',
+                    'error',
+                    { duration: 6500 }
+                  );
+                  break;
+                }
+                failedCount += 1;
+                oc.preloadProgress.done += 1;
+                updateOfflineCacheUI();
+              }
+            }
+          };
+
+          const workerCount = Math.min(OFFLINE_PRELOAD_CONCURRENCY, assets.length);
+          const workers = [];
+          for (let i = 0; i < workerCount; i++) {
+            workers.push(worker());
+          }
+          await Promise.all(workers);
+
+          if (quotaExceeded) {
+            return;
+          }
+
+          const ytNotice = stats.youtubeCueCount > 0
+            ? `；另有 ${stats.youtubeCueCount} 個 YouTube 步驟受平台限制無法離線快取，現場仍需連網`
+            : '';
+
+          if (oc.preloadCancelled) {
+            showToast(
+              `已取消預載（完成 ${oc.preloadProgress.done} / ${assets.length} 項，已寫入之快取將保留）`,
+              'warning',
+              { duration: 4000 }
+            );
+          } else if (failedCount > 0 || missingCount > 0) {
+            const issueParts = [];
+            if (failedCount > 0) issueParts.push(`失敗 ${failedCount} 項`);
+            if (missingCount > 0) issueParts.push(`雲端缺少 ${missingCount} 項`);
+            showToast(
+              `預載完成（下載 ${downloadedCount}、略過 ${skippedCount}、${issueParts.join('、')}）${ytNotice}`,
+              'warning',
+              { duration: 6000 }
+            );
+          } else {
+            const summaryPart = downloadedCount > 0
+              ? `新下載 ${downloadedCount} 項${skippedCount > 0 ? `、略過未異動 ${skippedCount} 項` : ''}`
+              : `全部 ${skippedCount} 項皆為最新版本（無須重抓）`;
+            showToast(
+              `《${activeProj.name}》離線包已就緒：${summaryPart}（${formatCacheBytes(oc.preloadProgress.bytes)}）${ytNotice}`,
+              'success',
+              { duration: stats.youtubeCueCount > 0 ? 6000 : 4200 }
+            );
+          }
+        } catch (err) {
+          if (!oc.preloadCancelled) {
+            showToast(`離線包預載失敗：${err.message || '網路或儲存異常'}`, 'error', { duration: 5500 });
+          }
+        } finally {
+          oc.isPreloading = false;
+          oc.preloadAbortController = null;
+          oc.preloadCancelled = false;
+          updateOfflineCacheUI();
+          if (state.isProjectsOpen) renderProjectsDrawer();
+          if (state.isMusicOpen) renderCloudAudioTrackList();
+          if (state.isHistoryOpen) renderHistoryList();
+        }
+      }
+
+      async function clearProjectOfflineCache() {
+        const activeProj = getActiveProject();
+        if (!activeProj) return;
+        const stats = collectProjectOfflineStats(activeProj);
+        if (stats.projectCachedKeys.length === 0) {
+          showToast('目前專案尚無本機離線快取', 'warning', { duration: 2400 });
+          return;
+        }
+        const freedBytes = await deleteCachedMediaByKeys(stats.projectCachedKeys);
+        if (state.isProjectsOpen) renderProjectsDrawer();
+        if (state.isMusicOpen) renderCloudAudioTrackList();
+        if (state.isHistoryOpen) renderHistoryList();
+        showToast(
+          `已清除《${activeProj.name}》離線快取（釋放 ${formatCacheBytes(freedBytes)}）`,
+          'success',
+          { duration: 3600 }
+        );
+      }
+
+      async function clearAllOfflineCache() {
+        const oc = state.offlineCache;
+        const db = await openOfflineDb();
+        if (!db) {
+          showToast('目前無可用的本機離線快取可清除', 'warning', { duration: 2800 });
+          return;
+        }
+
+        const freedBytes = oc.totalBytes;
+        const freedCount = oc.totalCount;
+
+        await new Promise((resolve) => {
+          try {
+            const tx = db.transaction([OFFLINE_MEDIA_STORE, OFFLINE_META_STORE], 'readwrite');
+            tx.objectStore(OFFLINE_MEDIA_STORE).clear();
+            tx.objectStore(OFFLINE_META_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+            tx.onabort = () => resolve();
+          } catch (_) {
+            resolve();
+          }
+        });
+
+        oc.index.clear();
+        oc.totalBytes = 0;
+        oc.totalCount = 0;
+        updateOfflineCacheUI();
+        if (state.isProjectsOpen) renderProjectsDrawer();
+        if (state.isMusicOpen) renderCloudAudioTrackList();
+        if (state.isHistoryOpen) renderHistoryList();
+
+        showToast(
+          `已清除全部本機離線快取（共 ${freedCount} 個檔案，釋放 ${formatCacheBytes(freedBytes)}）`,
+          'success',
+          { duration: 4000 }
+        );
+      }
+
+      function handleClearOfflineCacheClick(scope) {
+        const oc = state.offlineCache;
+        if (oc.isPreloading) return;
+
+        if (oc.confirmClearScope !== scope) {
+          clearOfflineCacheConfirmState();
+          oc.confirmClearScope = scope;
+          updateOfflineCacheUI();
+          oc.confirmClearTimerId = window.setTimeout(() => {
+            if (oc.confirmClearScope === scope) {
+              clearOfflineCacheConfirmState();
+              updateOfflineCacheUI();
+            }
+          }, 4000);
+          return;
+        }
+
+        clearOfflineCacheConfirmState();
+        updateOfflineCacheUI();
+        if (scope === 'project' || scope === 'settings_project') {
+          clearProjectOfflineCache();
+        } else {
+          clearAllOfflineCache();
+        }
+      }
+
       // Toast Notification System (respects Stage Mode & Silent Projection Mode)
       function showToast(message, type = 'info', options = {}) {
         const { duration = 3500, sticky = false, forceShow = false } = options;
@@ -3788,70 +5046,115 @@
         els.emptyState.classList.toggle('is-hidden', !visible);
       }
 
-      // Backdrop Display with Dual-Layer Crossfade
-      function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '' } = {}) {
+      // Backdrop Display with Dual-Layer Crossfade (Offline-First via IndexedDB, FR-12)
+      async function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '', backdropSha = '', remoteUrl = '', cacheScope = null } = {}) {
         const seq = ++state.loadSequence;
-        const nextIndex = state.activeLayerIndex === 0 ? 1 : 0;
-        const nextImg = els.backdropLayers[nextIndex];
-        const prevImg = state.activeLayerIndex >= 0 ? els.backdropLayers[state.activeLayerIndex] : null;
-        const prevObjectUrl = state.currentObjectUrl;
+        let resolvedUrl = imageUrl;
+        let resolvedIsObjectUrl = Boolean(isObjectUrl);
+        let resolvedRemoteUrl = remoteUrl || (!isObjectUrl && imageUrl && !imageUrl.startsWith('blob:') ? imageUrl : '');
+        let expectedSha = backdropSha || '';
 
-        return new Promise((resolve, reject) => {
-          const loader = new Image();
-          loader.decoding = 'async';
+        if (!expectedSha && backdropName && backdropName !== DEFAULT_BACKDROP_NAME) {
+          const found = state.historyItems.find((item) => item.name === backdropName);
+          if (found && found.sha) expectedSha = found.sha;
+        }
 
-          loader.onload = () => {
-            if (seq !== state.loadSequence) {
-              if (isObjectUrl) URL.revokeObjectURL(imageUrl);
-              resolve(false);
-              return;
-            }
+        let usedOfflineCache = false;
+        if (backdropName && backdropName !== DEFAULT_BACKDROP_NAME && !isObjectUrl) {
+          const cached = await getCachedMediaRecord('bg', backdropName, {
+            expectedSha,
+            scope: cacheScope
+          });
+          if (seq !== state.loadSequence) {
+            return false;
+          }
+          if (cached && cached.blob) {
+            resolvedUrl = URL.createObjectURL(cached.blob);
+            resolvedIsObjectUrl = true;
+            usedOfflineCache = true;
+            if (!expectedSha && cached.sha) expectedSha = cached.sha;
+          }
+        }
 
-            nextImg.classList.remove('is-visible');
-            nextImg.src = imageUrl;
-            nextImg.style.zIndex = '2';
-            if (prevImg) prevImg.style.zIndex = '1';
+        if (!resolvedUrl) {
+          throw new Error('找不到可用的背板圖片來源');
+        }
 
-            // Force style calculation before transitioning opacity
-            void nextImg.offsetWidth;
-            nextImg.classList.add('is-visible');
+        const loadImageUrl = (srcUrl, srcIsObjectUrl) => {
+          const nextIndex = state.activeLayerIndex === 0 ? 1 : 0;
+          const nextImg = els.backdropLayers[nextIndex];
+          const prevImg = state.activeLayerIndex >= 0 ? els.backdropLayers[state.activeLayerIndex] : null;
+          const prevObjectUrl = state.currentObjectUrl;
 
-            if (prevImg && prevImg !== nextImg) {
-              window.setTimeout(() => {
-                if (state.activeLayerIndex === nextIndex) {
-                  prevImg.classList.remove('is-visible');
-                  prevImg.removeAttribute('src');
-                }
-                if (prevObjectUrl && prevObjectUrl !== imageUrl) {
-                  URL.revokeObjectURL(prevObjectUrl);
-                }
-              }, 320);
-            } else if (prevObjectUrl && prevObjectUrl !== imageUrl) {
-              URL.revokeObjectURL(prevObjectUrl);
-            }
+          return new Promise((resolve, reject) => {
+            const loader = new Image();
+            loader.decoding = 'async';
 
-            state.activeLayerIndex = nextIndex;
-            state.currentObjectUrl = isObjectUrl ? imageUrl : null;
-            state.currentBackdropUrl = imageUrl;
-            state.currentBackdropName = backdropName;
-            state.hasBackdrop = true;
-            setEmptyState(false);
-            if (!IS_STAGE_MODE) {
-              broadcastStageSync();
-            }
-            if (state.isHistoryOpen) {
-              renderHistoryList();
-            }
-            resolve(true);
-          };
+            loader.onload = () => {
+              if (seq !== state.loadSequence) {
+                if (srcIsObjectUrl) URL.revokeObjectURL(srcUrl);
+                resolve(false);
+                return;
+              }
 
-          loader.onerror = () => {
-            if (isObjectUrl) URL.revokeObjectURL(imageUrl);
-            reject(new Error('圖片載入失敗'));
-          };
+              nextImg.classList.remove('is-visible');
+              nextImg.src = srcUrl;
+              nextImg.style.zIndex = '2';
+              if (prevImg) prevImg.style.zIndex = '1';
 
-          loader.src = imageUrl;
-        });
+              // Force style calculation before transitioning opacity
+              void nextImg.offsetWidth;
+              nextImg.classList.add('is-visible');
+
+              if (prevImg && prevImg !== nextImg) {
+                window.setTimeout(() => {
+                  if (state.activeLayerIndex === nextIndex) {
+                    prevImg.classList.remove('is-visible');
+                    prevImg.removeAttribute('src');
+                  }
+                  if (prevObjectUrl && prevObjectUrl !== srcUrl) {
+                    URL.revokeObjectURL(prevObjectUrl);
+                  }
+                }, 320);
+              } else if (prevObjectUrl && prevObjectUrl !== srcUrl) {
+                URL.revokeObjectURL(prevObjectUrl);
+              }
+
+              state.activeLayerIndex = nextIndex;
+              state.currentObjectUrl = srcIsObjectUrl ? srcUrl : null;
+              state.currentBackdropUrl = srcUrl;
+              state.currentBackdropRemoteUrl = resolvedRemoteUrl;
+              state.currentBackdropName = backdropName;
+              state.currentBackdropSha = expectedSha;
+              state.hasBackdrop = true;
+              setEmptyState(false);
+              if (!IS_STAGE_MODE) {
+                broadcastStageSync();
+              }
+              if (state.isHistoryOpen) {
+                renderHistoryList();
+              }
+              resolve(true);
+            };
+
+            loader.onerror = () => {
+              if (srcIsObjectUrl) URL.revokeObjectURL(srcUrl);
+              reject(new Error('圖片載入失敗'));
+            };
+
+            loader.src = srcUrl;
+          });
+        };
+
+        try {
+          return await loadImageUrl(resolvedUrl, resolvedIsObjectUrl);
+        } catch (err) {
+          // If cached blob failed to decode and we have a remote fallback URL, try remote URL
+          if (usedOfflineCache && resolvedRemoteUrl && seq === state.loadSequence) {
+            return loadImageUrl(resolvedRemoteUrl, false);
+          }
+          throw err;
+        }
       }
 
       function clearBackdropDisplay(emptyHint = '請移至右下角設定並上傳活動背板', { useDefaultFallback = true } = {}) {
@@ -3872,7 +5175,9 @@
         }
         state.activeLayerIndex = -1;
         state.currentBackdropUrl = '';
+        state.currentBackdropRemoteUrl = '';
         state.currentBackdropName = '';
+        state.currentBackdropSha = '';
         state.hasBackdrop = false;
         setEmptyState(true, emptyHint);
         if (state.isHistoryOpen) {
@@ -3939,12 +5244,26 @@
       }
 
       function buildStageSyncPayload() {
+        const cfg = getConfig();
+        const isNamedCloudBg = Boolean(state.currentBackdropName && state.currentBackdropName !== DEFAULT_BACKDROP_NAME);
+        // Never leak controller-private blob: URL for cloud backdrops; stage window resolves its own ObjectURL via IndexedDB
+        let safeImageUrl = state.currentBackdropRemoteUrl || '';
+        if (!safeImageUrl) {
+          if (isNamedCloudBg) {
+            const bgItem = state.historyItems.find((item) => item.name === state.currentBackdropName);
+            safeImageUrl = (bgItem && bgItem.download_url) ? bgItem.download_url : '';
+          } else {
+            safeImageUrl = state.currentBackdropUrl || DEFAULT_BACKDROP_URL;
+          }
+        }
         return {
           channel: STAGE_SYNC_CHANNEL,
           type: 'SYNC_STATE',
           msgId: createSyncMessageId(),
-          imageUrl: state.currentBackdropUrl || DEFAULT_BACKDROP_URL,
+          imageUrl: safeImageUrl,
           backdropName: state.currentBackdropName || DEFAULT_BACKDROP_NAME,
+          backdropSha: state.currentBackdropSha || '',
+          repoScope: (cfg.owner && cfg.repo) ? { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch || 'main' } : null,
           fitMode: els.stage.classList.contains('fit-contain') ? 'contain' : 'cover',
           blackout: state.isBlackout
         };
@@ -4036,9 +5355,21 @@
               applyFitMode(msg.fitMode, false);
             }
             applyBlackout(Boolean(msg.blackout), { broadcast: false });
-            if (msg.imageUrl && (msg.imageUrl !== state.currentBackdropUrl || !state.hasBackdrop)) {
-              displayBackdrop(msg.imageUrl, { backdropName: msg.backdropName || '' }).catch(() => {
-                if (msg.backdropName === DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
+            const incomingName = msg.backdropName || '';
+            const incomingUrl = msg.imageUrl || '';
+            const incomingSha = msg.backdropSha || '';
+            const isSameBackdrop = state.hasBackdrop && (
+              incomingName
+                ? (incomingName === state.currentBackdropName && incomingSha === (state.currentBackdropSha || ''))
+                : (incomingUrl === state.currentBackdropRemoteUrl || incomingUrl === state.currentBackdropUrl)
+            );
+            if ((incomingName || incomingUrl) && !isSameBackdrop) {
+              displayBackdrop(incomingUrl, {
+                backdropName: incomingName,
+                backdropSha: incomingSha,
+                cacheScope: msg.repoScope || null
+              }).catch(() => {
+                if (incomingName === DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
                   displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {});
                 }
               });
@@ -4141,6 +5472,7 @@
         bootstrapDetectedConfig();
         const config = getConfig();
         applyFitMode(config.fitMode, false);
+        openOfflineDb();
         initStageSyncTransport();
 
         // Brief setup hint at top (auto-fades in 5.5s or immediately on dblclick/fullscreen)
@@ -4292,11 +5624,19 @@
           if (response.status === 404) {
             state.historyItems = [];
             updateHistoryCountBadge();
+            saveOfflineMetaSnapshot('bg', []);
             return { status: 'empty', items: [] };
           }
 
           if (!response.ok) {
             const errMsg = await extractGitHubErrorMessage(response);
+            const fallbackItems = state.historyItems.length === 0 ? await loadOfflineMetaSnapshot('bg') : null;
+            if (Array.isArray(fallbackItems) && fallbackItems.length > 0) {
+              state.historyItems = fallbackItems;
+              updateHistoryCountBadge();
+              notifyOfflineSnapshotFallback();
+              return { status: 'offline_cache', items: fallbackItems };
+            }
             if (!silent) {
               showToast(`載入背板清單失敗 (${response.status})：${errMsg}`, 'error', { duration: 5500 });
             }
@@ -4307,6 +5647,7 @@
           if (!Array.isArray(items)) {
             state.historyItems = [];
             updateHistoryCountBadge();
+            saveOfflineMetaSnapshot('bg', []);
             return { status: 'empty', items: [] };
           }
 
@@ -4321,15 +5662,25 @@
             }));
 
           state.historyItems = imageFiles;
+          state.offlineCache.offlineFallbackNotified = false;
           updateHistoryCountBadge();
+          saveOfflineMetaSnapshot('bg', imageFiles);
           return { status: imageFiles.length > 0 ? 'ok' : 'empty', items: imageFiles };
         } catch (err) {
+          const fallbackItems = state.historyItems.length === 0 ? await loadOfflineMetaSnapshot('bg') : null;
+          if (Array.isArray(fallbackItems) && fallbackItems.length > 0) {
+            state.historyItems = fallbackItems;
+            updateHistoryCountBadge();
+            notifyOfflineSnapshotFallback();
+            return { status: 'offline_cache', items: fallbackItems };
+          }
           if (!silent) {
             showToast(`無法連線至 GitHub：${err.message || '請檢查網路狀態'}`, 'error', { duration: 5500 });
           }
           return { status: 'network_error', items: state.historyItems, error: err.message };
         } finally {
           setHistoryLoading(false);
+          updateOfflineCacheUI();
           if (state.isHistoryOpen) {
             renderHistoryList();
           }
@@ -5041,7 +6392,7 @@
 
         const loadingToast = showToast(`正在切換背板：${label}...`, 'loading', { sticky: true });
         try {
-          await displayBackdrop(item.download_url, { backdropName: item.name });
+          await displayBackdrop(item.download_url, { backdropName: item.name, backdropSha: item.sha || '' });
           loadingToast.dismiss();
           showToast(`已切換背板：${label}`, 'success', { duration: 2200 });
         } catch (_) {
@@ -5126,6 +6477,8 @@
 
           const wasActive = state.currentBackdropName === item.name;
           state.historyItems = state.historyItems.filter((entry) => entry.name !== item.name);
+          deleteCachedMedia('bg', item.name);
+          saveOfflineMetaSnapshot('bg', state.historyItems);
           if (state.editingBackdropName === item.name) {
             state.editingBackdropName = '';
           }
@@ -5140,7 +6493,7 @@
             if (state.historyItems.length > 0) {
               const fallback = state.historyItems[0];
               try {
-                await displayBackdrop(fallback.download_url, { backdropName: fallback.name });
+                await displayBackdrop(fallback.download_url, { backdropName: fallback.name, backdropSha: fallback.sha || '' });
               } catch (_) {
                 clearBackdropDisplay('尚無活動背板，請移至右下角上傳圖片');
               }
@@ -5895,11 +7248,29 @@
         }
       }
 
+      function releaseCloudAudioObjectUrl({ clearSrc = false } = {}) {
+        const prevUrl = state.music.currentCloudObjectUrl;
+        if (clearSrc && prevUrl && els.localAudioPlayer.src === prevUrl) {
+          els.localAudioPlayer.pause();
+          els.localAudioPlayer.removeAttribute('src');
+          els.localAudioPlayer.load();
+        }
+        if (prevUrl) {
+          URL.revokeObjectURL(prevUrl);
+          state.music.currentCloudObjectUrl = null;
+        }
+        state.music.currentCloudTrackName = '';
+        state.music.currentCloudTrackSha = '';
+        state.music.currentCloudFromCache = false;
+      }
+
       async function playYouTubeTrackObject(track, { index = -1, fadeIn = false, fromCue = false } = {}) {
         if (!track) return;
 
+        state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopLocalAudio({ resetTime: false });
+        releaseCloudAudioObjectUrl({ clearSrc: true });
 
         state.music.activeSource = 'youtube';
         state.music.ytCurrentIndex = fromCue ? -1 : index;
@@ -5947,32 +7318,90 @@
         return playYouTubeTrackObject(track, { index, fadeIn, fromCue: false });
       }
 
-      function playCloudTrack(index, { fadeIn = false, autoPlay = true } = {}) {
+      async function playCloudTrack(index, { fadeIn = false, autoPlay = true } = {}) {
         const track = state.music.cloudTracks[index];
         if (!track) return;
 
+        const playSeq = ++state.music.cloudPlaySeq;
         cancelAudioFade();
         stopYouTubeAudio();
 
         state.music.activeSource = 'cloud';
         state.music.cloudCurrentIndex = index;
         state.music.cueYoutubeTrack = null;
-        state.music.isBuffering = autoPlay;
 
         const audio = els.localAudioPlayer;
-        if (audio.src !== track.download_url) {
-          audio.src = track.download_url;
-        } else {
+        const expectedSha = track.sha || '';
+        const shouldPreferCache = state.offlineCache.initialized
+          ? isMediaCached('audio', track.name, expectedSha)
+          : state.offlineCache.supported;
+        const isSameTrackLoaded = state.music.currentCloudTrackName === track.name
+          && (state.music.currentCloudTrackSha || '') === expectedSha
+          && state.music.currentCloudFromCache === shouldPreferCache
+          && Boolean(audio.src);
+
+        if (isSameTrackLoaded) {
+          state.music.isBuffering = false;
           try {
             audio.currentTime = 0;
           } catch (_) {}
+        } else {
+          state.music.isBuffering = autoPlay && !shouldPreferCache;
+          renderCloudAudioTrackList();
+          renderYouTubeTrackList();
+          renderLocalTrackList();
+          updateMusicUI();
+
+          let nextSrc = track.download_url || '';
+          let nextObjectUrl = null;
+          let fromCache = false;
+
+          if (shouldPreferCache) {
+            const cached = await getCachedMediaRecord('audio', track.name, { expectedSha });
+            if (playSeq !== state.music.cloudPlaySeq || state.music.activeSource !== 'cloud') {
+              return;
+            }
+            if (cached && cached.blob) {
+              nextObjectUrl = URL.createObjectURL(cached.blob);
+              nextSrc = nextObjectUrl;
+              fromCache = true;
+            }
+          }
+
+          if (playSeq !== state.music.cloudPlaySeq || state.music.activeSource !== 'cloud') {
+            if (nextObjectUrl) URL.revokeObjectURL(nextObjectUrl);
+            return;
+          }
+
+          if (!nextSrc) {
+            state.music.isPlaying = false;
+            state.music.isBuffering = false;
+            updateMusicUI();
+            showToast(`無法播放雲端音檔「${track.title}」：缺少離線快取或雲端連結`, 'error', { duration: 4500 });
+            return;
+          }
+
+          const prevObjectUrl = state.music.currentCloudObjectUrl;
+          audio.src = nextSrc;
+          state.music.currentCloudObjectUrl = nextObjectUrl;
+          state.music.currentCloudTrackName = track.name;
+          state.music.currentCloudTrackSha = expectedSha;
+          state.music.currentCloudFromCache = fromCache;
+          state.music.isBuffering = autoPlay && !fromCache;
+
+          // Immediately release previous cloud audio ObjectURL to keep RAM low
+          if (prevObjectUrl && prevObjectUrl !== nextObjectUrl) {
+            URL.revokeObjectURL(prevObjectUrl);
+          }
         }
+
         applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
 
         if (autoPlay) {
           const playPromise = audio.play();
           if (playPromise && typeof playPromise.catch === 'function') {
             playPromise.catch((err) => {
+              if (playSeq !== state.music.cloudPlaySeq) return;
               state.music.isPlaying = false;
               state.music.isBuffering = false;
               updateMusicUI();
@@ -5999,6 +7428,7 @@
         const track = state.music.localTracks[index];
         if (!track) return;
 
+        state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopYouTubeAudio();
 
@@ -6011,6 +7441,7 @@
         if (audio.src !== track.objectUrl) {
           audio.src = track.objectUrl;
         }
+        releaseCloudAudioObjectUrl({ clearSrc: false });
         applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
 
         const playPromise = audio.play();
@@ -6375,10 +7806,18 @@
           if (response.status === 404) {
             state.music.cloudTracks = [];
             state.music.cloudLoaded = true;
+            saveOfflineMetaSnapshot('audio', []);
             return { status: 'empty', items: [] };
           }
 
           if (!response.ok) {
+            const fallbackAudio = state.music.cloudTracks.length === 0 ? await loadOfflineMetaSnapshot('audio') : null;
+            if (Array.isArray(fallbackAudio)) {
+              state.music.cloudTracks = fallbackAudio;
+              state.music.cloudLoaded = true;
+              notifyOfflineSnapshotFallback();
+              return { status: 'offline_cache', items: fallbackAudio };
+            }
             if (!silent) {
               const errMsg = await extractGitHubErrorMessage(response);
               showToast(`讀取雲端音檔失敗 (${response.status})：${errMsg}`, 'error', { duration: 5000 });
@@ -6411,18 +7850,28 @@
 
           state.music.cloudTracks = audioFiles;
           state.music.cloudLoaded = true;
+          state.offlineCache.offlineFallbackNotified = false;
           if (activeCloudName) {
             state.music.cloudCurrentIndex = audioFiles.findIndex((t) => t.name === activeCloudName);
           }
 
+          saveOfflineMetaSnapshot('audio', audioFiles);
           return { status: audioFiles.length > 0 ? 'ok' : 'empty', items: audioFiles };
         } catch (err) {
+          const fallbackAudio = state.music.cloudTracks.length === 0 ? await loadOfflineMetaSnapshot('audio') : null;
+          if (Array.isArray(fallbackAudio)) {
+            state.music.cloudTracks = fallbackAudio;
+            state.music.cloudLoaded = true;
+            notifyOfflineSnapshotFallback();
+            return { status: 'offline_cache', items: fallbackAudio };
+          }
           if (!silent) {
             showToast(`讀取雲端音檔失敗：${err.message || '網路連線異常'}`, 'error', { duration: 5000 });
           }
           return { status: 'network_error', items: state.music.cloudTracks };
         } finally {
           setCloudAudioLoading(false);
+          updateOfflineCacheUI();
           renderCloudAudioTrackList();
           updateMusicUI();
           if (state.isProjectsOpen) {
@@ -6487,12 +7936,23 @@
 
           const subParts = [track.ext || 'AUDIO'];
           if (track.size) subParts.push(formatFileSize(track.size));
+          const subRow = document.createElement('div');
+          subRow.className = 'music-track-sub-row';
           const subEl = document.createElement('div');
           subEl.className = 'music-track-sub';
           subEl.textContent = subParts.join(' · ');
+          subRow.appendChild(subEl);
+
+          if (isMediaCached('audio', track.name, track.sha || '')) {
+            const cachedBadge = document.createElement('span');
+            cachedBadge.className = 'offline-ready-badge';
+            cachedBadge.title = '此音檔已存於本機 IndexedDB，斷網可零延遲播放';
+            cachedBadge.innerHTML = '<span class="offline-ready-dot" aria-hidden="true"></span>離線就緒';
+            subRow.appendChild(cachedBadge);
+          }
 
           meta.appendChild(titleEl);
-          meta.appendChild(subEl);
+          meta.appendChild(subRow);
 
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
@@ -6707,10 +8167,14 @@
           const wasPlayingThis = currentTrack && currentTrack.name === track.name;
 
           state.music.cloudTracks = state.music.cloudTracks.filter((item) => item.name !== track.name);
+          deleteCachedMedia('audio', track.name);
+          saveOfflineMetaSnapshot('audio', state.music.cloudTracks);
 
           if (wasPlayingThis) {
+            state.music.cloudPlaySeq += 1;
             cancelAudioFade();
             stopLocalAudio({ resetTime: true });
+            releaseCloudAudioObjectUrl({ clearSrc: false });
             els.localAudioPlayer.removeAttribute('src');
             els.localAudioPlayer.load();
             state.music.isPlaying = false;
@@ -7534,6 +8998,8 @@
 
         // Inline name form visibility
         els.projectNameForm.classList.toggle('is-visible', Boolean(isEdit && p.nameFormMode));
+
+        updateOfflineCacheUI();
       }
 
       async function fetchProjectsFile(owner, repo, branch, token) {
@@ -7565,10 +9031,31 @@
             state.projects.activeProjectId = '';
             state.projects.isDirty = false;
             state.backdropMeta = {};
+            saveOfflineMetaSnapshot('projects', { projects: [], remoteActiveId: '', backdropMeta: {} });
             return { status: 'empty' };
           }
 
           if (!response.ok) {
+            const fallbackProj = state.projects.items.length === 0 ? await loadOfflineMetaSnapshot('projects') : null;
+            if (fallbackProj && Array.isArray(fallbackProj.projects)) {
+              const normalized = normalizeProjectsPayload({
+                projects: fallbackProj.projects,
+                activeProjectId: fallbackProj.remoteActiveId || '',
+                backdropMeta: fallbackProj.backdropMeta || {}
+              });
+              state.projects.items = normalized.projects;
+              state.backdropMeta = normalized.backdropMeta;
+              state.projects.isDirty = false;
+              const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
+              const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
+                ? savedLocalActiveId
+                : (state.projects.items.some((p) => p.id === normalized.remoteActiveId)
+                    ? normalized.remoteActiveId
+                    : (state.projects.items[0] ? state.projects.items[0].id : ''));
+              setActiveProjectId(preferredId, { persist: Boolean(preferredId) });
+              notifyOfflineSnapshotFallback();
+              return { status: 'offline_cache' };
+            }
             if (!silent) {
               const errMsg = await extractGitHubErrorMessage(response);
               showToast(`讀取專案設定失敗 (${response.status})：${errMsg}`, 'error', { duration: 5000 });
@@ -7586,6 +9073,7 @@
           state.projects.isDirty = false;
           state.projects.editingCueId = null;
           state.projects.cueDraft = null;
+          state.offlineCache.offlineFallbackNotified = false;
 
           const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
           const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
@@ -7595,8 +9083,33 @@
                 : (state.projects.items[0] ? state.projects.items[0].id : ''));
 
           setActiveProjectId(preferredId, { persist: Boolean(preferredId) });
+          saveOfflineMetaSnapshot('projects', {
+            projects: normalized.projects,
+            remoteActiveId: normalized.remoteActiveId,
+            backdropMeta: normalized.backdropMeta
+          });
           return { status: 'ok' };
         } catch (err) {
+          const fallbackProj = state.projects.items.length === 0 ? await loadOfflineMetaSnapshot('projects') : null;
+          if (fallbackProj && Array.isArray(fallbackProj.projects)) {
+            const normalized = normalizeProjectsPayload({
+              projects: fallbackProj.projects,
+              activeProjectId: fallbackProj.remoteActiveId || '',
+              backdropMeta: fallbackProj.backdropMeta || {}
+            });
+            state.projects.items = normalized.projects;
+            state.backdropMeta = normalized.backdropMeta;
+            state.projects.isDirty = false;
+            const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
+            const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
+              ? savedLocalActiveId
+              : (state.projects.items.some((p) => p.id === normalized.remoteActiveId)
+                  ? normalized.remoteActiveId
+                  : (state.projects.items[0] ? state.projects.items[0].id : ''));
+            setActiveProjectId(preferredId, { persist: Boolean(preferredId) });
+            notifyOfflineSnapshotFallback();
+            return { status: 'offline_cache' };
+          }
           if (!silent) {
             showToast(`讀取 projects.json 失敗：${err.message || '格式或網路異常'}`, 'error', { duration: 5000 });
           }
@@ -7702,6 +9215,11 @@
           }
 
           state.projects.isDirty = false;
+          saveOfflineMetaSnapshot('projects', {
+            projects: state.projects.items,
+            remoteActiveId: activeProj ? activeProj.id : '',
+            backdropMeta: serializeBackdropMeta()
+          });
           updateProjectsChromeUI();
           if (state.isHistoryOpen) {
             renderHistoryList();
@@ -7822,6 +9340,12 @@
             return false;
           }
 
+          saveOfflineMetaSnapshot('projects', {
+            projects: state.projects.items,
+            remoteActiveId: activeProjectId,
+            backdropMeta: serializeBackdropMeta()
+          });
+
           if (!silent) {
             showToast('背板名稱與標籤已同步至雲端', 'success', { duration: 2800 });
           }
@@ -7879,9 +9403,13 @@
             if (seq !== state.projects.cueExecSeq) return;
           }
           const bgItem = state.historyItems.find((item) => item.name === cue.bgFilename);
-          if (bgItem) {
-            if (state.currentBackdropName !== bgItem.name || !state.hasBackdrop) {
-              displayBackdrop(bgItem.download_url, { backdropName: bgItem.name }).catch(() => {
+          const cachedBg = getIndexedCacheEntry('bg', cue.bgFilename);
+          if (bgItem || cachedBg) {
+            if (state.currentBackdropName !== cue.bgFilename || !state.hasBackdrop) {
+              displayBackdrop(bgItem ? bgItem.download_url : '', {
+                backdropName: cue.bgFilename,
+                backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : '')
+              }).catch(() => {
                 showToast(`無法載入背板圖檔「${cue.bgFilename}」`, 'error', { duration: 4000 });
               });
             }
@@ -7926,12 +9454,27 @@
             await fetchCloudAudioList({ silent: true });
             if (seq !== state.projects.cueExecSeq) return;
           }
-          const cloudIdx = state.music.cloudTracks.findIndex((t) => t.name === audioCfg.value);
+          let cloudIdx = state.music.cloudTracks.findIndex((t) => t.name === audioCfg.value);
+          if (cloudIdx === -1) {
+            const cachedAudio = getIndexedCacheEntry('audio', audioCfg.value);
+            if (cachedAudio) {
+              const extMatch = audioCfg.value.match(/\.([a-z0-9]+)$/i);
+              state.music.cloudTracks.push({
+                name: audioCfg.value,
+                title: audioCfg.label || audioCfg.value.replace(/\.[^.]+$/, ''),
+                ext: extMatch ? extMatch[1].toUpperCase() : 'AUDIO',
+                sha: cachedAudio.sha || '',
+                size: cachedAudio.size || 0,
+                download_url: ''
+              });
+              cloudIdx = state.music.cloudTracks.length - 1;
+            }
+          }
           if (cloudIdx === -1) {
             showToast(`找不到雲端音檔「${audioCfg.value}」，可能尚未上傳或已刪除`, 'warning', { duration: 4500 });
             return;
           }
-          playCloudTrack(cloudIdx, { fadeIn: false, autoPlay: true });
+          await playCloudTrack(cloudIdx, { fadeIn: false, autoPlay: true });
         } else if (audioCfg.source === 'youtube') {
           const parsed = parseYouTubeInput(audioCfg.value);
           if (!parsed) {
@@ -8662,6 +10205,7 @@
         }
 
         const bgMap = new Map(state.historyItems.map((item) => [item.name, item]));
+        const cloudAudioMap = new Map(state.music.cloudTracks.map((track) => [track.name, track]));
 
         if (activeProj.cues.length === 0 && !state.projects.editingCueId) {
           const box = document.createElement('div');
@@ -8739,6 +10283,28 @@
             tag.className = 'cue-active-tag';
             tag.textContent = '執行中';
             titleRow.appendChild(tag);
+          }
+
+          // FR-12 Lightweight Offline-Ready / Online-Required Indicator
+          const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
+          const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
+          const cueAudioSource = cue.audio ? cue.audio.source : 'none';
+          const hasCloudAudio = cueAudioSource === 'repo_audio' && Boolean(cue.audio.value);
+          const cueAudioTrack = hasCloudAudio ? cloudAudioMap.get(cue.audio.value) : null;
+          const audioCached = !hasCloudAudio || isMediaCached('audio', cue.audio.value, cueAudioTrack ? cueAudioTrack.sha : '');
+
+          if (cueAudioSource === 'youtube') {
+            const ytBadge = document.createElement('span');
+            ytBadge.className = 'offline-online-badge';
+            ytBadge.title = 'YouTube 曲目受平台限制無法離線快取，現場播放仍需保持網路連線';
+            ytBadge.textContent = '需連網';
+            titleRow.appendChild(ytBadge);
+          } else if ((hasCloudBg || hasCloudAudio) && bgCached && audioCached) {
+            const readyBadge = document.createElement('span');
+            readyBadge.className = 'offline-ready-badge';
+            readyBadge.title = '此步驟之背板與雲端音檔皆已寫入本機 IndexedDB，斷網可零延遲執行';
+            readyBadge.innerHTML = '<span class="offline-ready-dot" aria-hidden="true"></span>離線';
+            titleRow.appendChild(readyBadge);
           }
 
           const metaRow = document.createElement('div');
@@ -8877,6 +10443,7 @@
 
       function closeProjectsDrawer() {
         clearProjectDeleteConfirmation();
+        clearOfflineCacheConfirmState();
         closeProjectNameForm();
         state.isProjectsOpen = false;
         els.projectsDrawerModal.classList.remove('is-open');
@@ -9250,6 +10817,11 @@
           closeProjectsDrawer();
         }
         populateSettingsForm();
+        clearOfflineCacheConfirmState();
+        updateOfflineCacheUI();
+        if (!state.offlineCache.initialized) {
+          refreshOfflineCacheIndex();
+        }
 
         if (alertMessage) {
           els.modalAlert.textContent = alertMessage;
@@ -9274,6 +10846,7 @@
       }
 
       function closeSettingsModal() {
+        clearOfflineCacheConfirmState();
         state.isModalOpen = false;
         els.settingsModal.classList.remove('is-open');
         resetCursorIdleTimer();
@@ -9303,6 +10876,7 @@
         fetchCloudAudioList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
+        refreshOfflineCacheIndex();
       }
 
       function handleClearSettings() {
@@ -9327,6 +10901,7 @@
         state.editingBackdropName = '';
         state.music.cloudTracks = [];
         state.music.cloudLoaded = false;
+        releaseCloudAudioObjectUrl({ clearSrc: true });
         state.projects.items = [];
         state.projects.activeProjectId = '';
         state.projects.activeCueId = '';
@@ -9662,10 +11237,28 @@
         els.projectSelect.addEventListener('change', (e) => {
           const nextProjectId = e.target.value;
           clearProjectDeleteConfirmation();
+          clearOfflineCacheConfirmState();
           state.projects.nameFormMode = '';
           els.projectNameInput.value = '';
           setActiveProjectId(nextProjectId, { persist: true });
           renderProjectsDrawer();
+        });
+        els.preloadProjectBtn.addEventListener('click', preloadActiveProjectOfflinePack);
+        els.clearProjectCacheBtn.addEventListener('click', () => handleClearOfflineCacheClick('project'));
+        els.clearAllCacheBtn.addEventListener('click', () => handleClearOfflineCacheClick('all'));
+        els.settingsClearProjectCacheBtn.addEventListener('click', () => handleClearOfflineCacheClick('settings_project'));
+        els.settingsClearAllCacheBtn.addEventListener('click', () => handleClearOfflineCacheClick('settings_all'));
+
+        window.addEventListener('online', () => {
+          state.offlineCache.offlineFallbackNotified = false;
+          updateOfflineCacheUI();
+          if (state.isProjectsOpen) renderProjectsDrawer();
+          if (state.isMusicOpen) renderCloudAudioTrackList();
+        });
+        window.addEventListener('offline', () => {
+          updateOfflineCacheUI();
+          if (state.isProjectsOpen) renderProjectsDrawer();
+          if (state.isMusicOpen) renderCloudAudioTrackList();
         });
         els.presenterRemoteCheckbox.addEventListener('change', (e) => {
           state.projects.presenterRemoteEnabled = e.target.checked;
@@ -9999,6 +11592,7 @@
         initStageSyncTransport();
         bindEvents();
         resetCursorIdleTimer();
+        refreshOfflineCacheIndex();
         loadDefaultBackdrop();
         fetchBgImagesList({ silent: true });
         fetchCloudAudioList({ silent: true });
