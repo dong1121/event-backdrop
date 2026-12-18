@@ -28,6 +28,7 @@
       --radius-md: 11px;
       --radius-sm: 8px;
       --transition-fade: opacity 0.3s ease;
+      --drawer-scale: 1;
     }
 
     *,
@@ -698,8 +699,10 @@
     }
 
     .history-drawer {
-      width: min(440px, calc(100vw - 32px));
-      height: 100%;
+      width: min(440px, calc((100vw - 32px) / var(--drawer-scale, 1)));
+      height: calc(100% / var(--drawer-scale, 1));
+      max-height: calc(100% / var(--drawer-scale, 1));
+      zoom: var(--drawer-scale, 1);
       display: flex;
       flex-direction: column;
       border-radius: 18px;
@@ -798,6 +801,51 @@
       width: 17px;
       height: 17px;
       display: block;
+    }
+
+    /* Drawer Font Size Control [ A- | A+ ] */
+    .font-scale-group {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.045);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .font-scale-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 27px;
+      height: 100%;
+      padding: 0 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      user-select: none;
+    }
+
+    .font-scale-btn + .font-scale-btn {
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .font-scale-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    .font-scale-btn:disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
     }
 
     .history-subbar {
@@ -1338,8 +1386,10 @@
     }
 
     .music-drawer {
-      width: min(410px, calc(100vw - 32px));
-      height: 100%;
+      width: min(410px, calc((100vw - 32px) / var(--drawer-scale, 1)));
+      height: calc(100% / var(--drawer-scale, 1));
+      max-height: calc(100% / var(--drawer-scale, 1));
+      zoom: var(--drawer-scale, 1);
       display: flex;
       flex-direction: column;
       border-radius: 18px;
@@ -2062,8 +2112,10 @@
     }
 
     .projects-drawer {
-      width: min(440px, calc(100vw - 32px));
-      height: 100%;
+      width: min(440px, calc((100vw - 32px) / var(--drawer-scale, 1)));
+      height: calc(100% / var(--drawer-scale, 1));
+      max-height: calc(100% / var(--drawer-scale, 1));
+      zoom: var(--drawer-scale, 1);
       display: flex;
       flex-direction: column;
       border-radius: 18px;
@@ -2080,7 +2132,7 @@
 
     @media (min-width: 960px) {
       .projects-drawer.is-edit-wide {
-        width: min(880px, calc(100vw - 32px));
+        width: min(880px, calc((100vw - 32px) / var(--drawer-scale, 1)));
       }
     }
 
@@ -3387,7 +3439,7 @@
       .history-drawer,
       .music-drawer,
       .projects-drawer {
-        width: calc(100vw - 20px);
+        width: calc((100vw - 20px) / var(--drawer-scale, 1));
       }
 
       .music-backdrop,
@@ -3425,7 +3477,7 @@
       <path d="M21 15l-4.5-4.5L9 18"></path>
       <path d="M13 14l-2.5-2.5L4 18"></path>
     </svg>
-    <p class="empty-state-text" id="emptyStateText">請移至右下角設定並上傳活動背板</p>
+    <p class="empty-state-text" id="emptyStateText">請移至右下角「背板圖庫」設定並上傳活動背板</p>
   </div>
 
   <!-- Hidden File Inputs & Native Audio Element -->
@@ -3450,23 +3502,14 @@
         <span class="dock-btn-indicator" aria-hidden="true"></span>
       </button>
 
-      <button type="button" class="dock-btn" id="uploadBtn" data-tooltip="上傳背板圖片（支援多選批次上傳）" aria-label="上傳背板圖片">
-        <span id="uploadBtnIcon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="17 8 12 3 7 8"></polyline>
-            <line x1="12" y1="3" x2="12" y2="15"></line>
-          </svg>
-        </span>
-      </button>
-
-      <button type="button" class="dock-btn" id="historyBtn" data-tooltip="歷史背板選單" aria-label="開啟歷史背板選單">
+      <button type="button" class="dock-btn" id="historyBtn" data-tooltip="背板圖庫（切換／上傳／管理）" aria-label="開啟背板圖庫">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="14" rx="2"></rect>
           <circle cx="8.5" cy="9.5" r="1.4"></circle>
           <path d="M21 14l-4.5-4.5L9 17"></path>
           <path d="M7 21h10"></path>
         </svg>
+        <span class="dock-btn-indicator" aria-hidden="true"></span>
       </button>
 
       <button type="button" class="dock-btn" id="musicBtn" data-tooltip="背景音樂（雲端音檔 / YouTube / 本機音檔）" aria-label="開啟背景音樂面板">
@@ -3512,12 +3555,16 @@
     <aside class="history-drawer">
       <div class="history-header">
         <div class="history-title-group">
-          <h2 class="history-title" id="historyDrawerTitle">歷史背板</h2>
+          <h2 class="history-title" id="historyDrawerTitle">背板圖庫</h2>
           <span class="history-count" id="historyCount">0</span>
         </div>
         <div class="history-header-actions">
           <button type="button" class="music-mini-btn" id="historyUploadBtn" title="上傳背板（可多選批次上傳）">＋ 上傳</button>
-          <button type="button" class="icon-btn" id="refreshHistoryBtn" aria-label="重新整理歷史背板" title="重新整理清單">
+          <div class="font-scale-group" role="group" aria-label="調整面板字體大小">
+            <button type="button" class="font-scale-btn" data-font-scale-step="-1" title="縮小面板字體（目前：100% 標準）" aria-label="縮小面板字體">A-</button>
+            <button type="button" class="font-scale-btn" data-font-scale-step="1" title="放大面板字體（目前：100% 標準）" aria-label="放大面板字體">A+</button>
+          </div>
+          <button type="button" class="icon-btn" id="refreshHistoryBtn" aria-label="重新整理背板圖庫" title="重新整理清單">
             <span id="refreshHistoryIcon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -3526,7 +3573,7 @@
               </svg>
             </span>
           </button>
-          <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="關閉歷史背板選單" title="關閉 (Esc)">
+          <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="關閉背板圖庫" title="關閉 (Esc)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -3553,6 +3600,10 @@
         </div>
         <div class="history-header-actions">
           <button type="button" class="music-preview-toggle is-hidden" id="ytTogglePreviewBtn" title="展開或收合 YouTube 影片畫面（收合不影響背景播放）">顯示畫面</button>
+          <div class="font-scale-group" role="group" aria-label="調整面板字體大小">
+            <button type="button" class="font-scale-btn" data-font-scale-step="-1" title="縮小面板字體（目前：100% 標準）" aria-label="縮小面板字體">A-</button>
+            <button type="button" class="font-scale-btn" data-font-scale-step="1" title="放大面板字體（目前：100% 標準）" aria-label="放大面板字體">A+</button>
+          </div>
           <button type="button" class="icon-btn" id="closeMusicBtn" aria-label="關閉背景音樂面板" title="關閉 (Esc)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -3699,6 +3750,10 @@
           <span class="projects-dirty-badge" id="projectsDirtyBadge">未儲存</span>
         </div>
         <div class="history-header-actions">
+          <div class="font-scale-group" role="group" aria-label="調整面板字體大小">
+            <button type="button" class="font-scale-btn" data-font-scale-step="-1" title="縮小面板字體（目前：100% 標準）" aria-label="縮小面板字體">A-</button>
+            <button type="button" class="font-scale-btn" data-font-scale-step="1" title="放大面板字體（目前：100% 標準）" aria-label="放大面板字體">A+</button>
+          </div>
           <button type="button" class="icon-btn" id="refreshProjectsBtn" aria-label="重新整理專案設定" title="重新整理雲端專案">
             <span id="refreshProjectsIcon" aria-hidden="true"></span>
           </button>
@@ -3968,8 +4023,16 @@
         REPO: 'backdrop_gh_repo',
         BRANCH: 'backdrop_gh_branch',
         TOKEN: 'backdrop_gh_token',
-        FIT_MODE: 'backdrop_fit_mode'
+        FIT_MODE: 'backdrop_fit_mode',
+        UI_FONT_SCALE: 'backdrop_ui_font_scale'
       };
+
+      const UI_FONT_SCALES = [
+        { value: 0.9, label: '90% 緊湊' },
+        { value: 1.0, label: '100% 標準' },
+        { value: 1.15, label: '115% 大字' },
+        { value: 1.3, label: '130% 特大' }
+      ];
 
       const MUSIC_STORAGE_KEYS = {
         VOLUME: 'backdrop_music_volume',
@@ -4176,8 +4239,6 @@
         toastContainer: document.getElementById('toastContainer'),
         dockHotzone: document.getElementById('dockHotzone'),
         projectsBtn: document.getElementById('projectsBtn'),
-        uploadBtn: document.getElementById('uploadBtn'),
-        uploadBtnIcon: document.getElementById('uploadBtnIcon'),
         historyBtn: document.getElementById('historyBtn'),
         musicBtn: document.getElementById('musicBtn'),
         fitBtn: document.getElementById('fitBtn'),
@@ -4339,6 +4400,7 @@
         isBlackout: false,
         silentMode: false,
         gestureControlEnabled: false,
+        uiFontScale: 1.0,
         isUploading: false,
         isModalOpen: false,
         isHistoryOpen: false,
@@ -6792,7 +6854,7 @@
           els.historyToggleAllBtn.style.display = 'none';
           const box = document.createElement('div');
           box.className = 'history-state-box';
-          box.innerHTML = `${ICONS.galleryEmpty}<div>尚未設定 GitHub 儲存庫，無法讀取歷史背板。</div>`;
+          box.innerHTML = `${ICONS.galleryEmpty}<div>尚未設定 GitHub 儲存庫，無法讀取背板圖庫。</div>`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn btn-primary';
@@ -6809,7 +6871,7 @@
           els.historyToggleAllBtn.style.display = 'none';
           const box = document.createElement('div');
           box.className = 'history-state-box';
-          box.innerHTML = `${ICONS.spinner}<div>正在讀取雲端歷史背板...</div>`;
+          box.innerHTML = `${ICONS.spinner}<div>正在讀取雲端背板圖庫...</div>`;
           container.appendChild(box);
           return;
         }
@@ -11688,12 +11750,48 @@
       // Upload Flow (Single instant preview + Multi-file background batch upload)
       function setUploadingState(isUploading) {
         state.isUploading = isUploading;
-        els.uploadBtn.disabled = isUploading;
         els.historyUploadBtn.disabled = isUploading;
         els.historyUploadBtn.textContent = isUploading ? '上傳中...' : '＋ 上傳';
         els.dockHotzone.classList.toggle('is-busy', isUploading);
-        els.uploadBtnIcon.innerHTML = isUploading ? ICONS.spinner : ICONS.upload;
-        els.uploadBtn.dataset.tooltip = isUploading ? '背板上傳中...' : '上傳背板圖片（支援多選批次上傳）';
+        els.historyBtn.classList.toggle('is-playing', isUploading);
+        els.historyBtn.dataset.tooltip = isUploading ? '背板上傳中...' : '背板圖庫（切換／上傳／管理）';
+      }
+
+      function applyUiFontScale(rawScale, { persist = true, notify = false } = {}) {
+        const parsed = parseFloat(rawScale);
+        let matchedIdx = UI_FONT_SCALES.findIndex((item) => Math.abs(item.value - parsed) < 0.01);
+        if (matchedIdx === -1) matchedIdx = 1; // Default 100% 標準
+        const preset = UI_FONT_SCALES[matchedIdx];
+        state.uiFontScale = preset.value;
+        document.documentElement.style.setProperty('--drawer-scale', String(preset.value));
+
+        if (persist) {
+          storage.set(STORAGE_KEYS.UI_FONT_SCALE, String(preset.value));
+        }
+
+        const scaleBtns = document.querySelectorAll('.font-scale-btn');
+        scaleBtns.forEach((btn) => {
+          const step = Number(btn.dataset.fontScaleStep || 0);
+          if (step < 0) {
+            btn.disabled = matchedIdx <= 0;
+            btn.title = `縮小面板字體（目前：${preset.label}）`;
+          } else if (step > 0) {
+            btn.disabled = matchedIdx >= UI_FONT_SCALES.length - 1;
+            btn.title = `放大面板字體（目前：${preset.label}）`;
+          }
+        });
+
+        if (notify) {
+          showToast(`面板字體：${preset.label}`, 'success', { duration: 1400 });
+        }
+      }
+
+      function stepUiFontScale(delta) {
+        const currentIdx = UI_FONT_SCALES.findIndex((item) => Math.abs(item.value - state.uiFontScale) < 0.01);
+        const safeIdx = currentIdx === -1 ? 1 : currentIdx;
+        const nextIdx = Math.max(0, Math.min(UI_FONT_SCALES.length - 1, safeIdx + delta));
+        if (nextIdx === safeIdx) return;
+        applyUiFontScale(UI_FONT_SCALES[nextIdx].value, { persist: true, notify: true });
       }
 
       async function prepareAndUploadSingleBackdropFile(file, config, { now = new Date(), batchIndex = null, onProgress = null } = {}) {
@@ -12286,7 +12384,6 @@
       // Bind Event Listeners
       function bindEvents() {
         els.projectsBtn.addEventListener('click', openProjectsDrawer);
-        els.uploadBtn.addEventListener('click', handleUploadButtonClick);
         els.fileInput.addEventListener('change', handleFileSelected);
         els.historyBtn.addEventListener('click', openHistoryDrawer);
         els.musicBtn.addEventListener('click', openMusicDrawer);
@@ -12294,6 +12391,13 @@
         els.fullscreenBtn.addEventListener('click', toggleFullscreen);
         els.stageWindowBtn.addEventListener('click', openStageWindow);
         els.settingsBtn.addEventListener('click', () => openSettingsModal());
+
+        document.querySelectorAll('.font-scale-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const step = Number(btn.dataset.fontScaleStep || 0);
+            if (step) stepUiFontScale(step);
+          });
+        });
 
         els.historyUploadBtn.addEventListener('click', handleUploadButtonClick);
         els.historyToggleAllBtn.addEventListener('click', toggleAllHistoryGroups);
@@ -12690,6 +12794,7 @@
           ? isLikelyTouchDevice()
           : savedGesturePref === '1';
         const config = getConfig();
+        applyUiFontScale(storage.get(STORAGE_KEYS.UI_FONT_SCALE) || '1', { persist: false, notify: false });
         applyFitMode(config.fitMode, false);
         applyBlackout(false, { broadcast: false });
         updateFullscreenUI();
