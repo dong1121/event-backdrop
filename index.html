@@ -2073,9 +2073,349 @@
       border: 1px solid var(--glass-border);
       box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
       transform: translateX(24px);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
       user-select: text;
+    }
+
+    @media (min-width: 960px) {
+      .projects-drawer.is-edit-wide {
+        width: min(880px, calc(100vw - 32px));
+      }
+    }
+
+    .projects-mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.025);
+      flex-shrink: 0;
+    }
+
+    .projects-mode-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .projects-mode-tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .projects-mode-tab.is-active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .projects-run-compact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .projects-status-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .projects-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .projects-status-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    .projects-status-chip.is-ready,
+    .projects-status-chip.is-connected {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .projects-status-chip.is-partial,
+    .projects-status-chip.is-talent {
+      border-color: rgba(245, 158, 11, 0.42);
+      background: rgba(245, 158, 11, 0.14);
+      color: #fde68a;
+    }
+
+    .projects-status-chip.is-loading {
+      border-color: rgba(59, 130, 246, 0.45);
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+    }
+
+    .projects-status-chip.is-unavailable {
+      border-color: rgba(239, 68, 68, 0.38);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .projects-chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.32);
+      flex-shrink: 0;
+    }
+
+    .projects-status-chip.is-ready .projects-chip-dot,
+    .projects-status-chip.is-connected .projects-chip-dot {
+      background: var(--success);
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.8);
+    }
+
+    .projects-status-chip.is-partial .projects-chip-dot,
+    .projects-status-chip.is-talent .projects-chip-dot {
+      background: var(--warning);
+    }
+
+    .projects-status-chip.is-loading .projects-chip-dot {
+      background: var(--accent);
+    }
+
+    .projects-status-chip.is-unavailable .projects-chip-dot {
+      background: var(--danger);
+    }
+
+    /* Control Tab Panel (FR-13) */
+    .projects-control-panel {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .projects-control-panel.is-active {
+      display: flex;
+    }
+
+    .projects-control-card {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .projects-control-card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .projects-control-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .projects-sub-check {
+      margin-left: 20px;
+      padding-left: 10px;
+      border-left: 2px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .projects-sub-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-left: 20px;
+    }
+
+    /* Edit Mode 2-Column Workbench (FR-13) */
+    .projects-edit-workspace {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      gap: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .projects-edit-workspace.is-active {
+      display: flex;
+    }
+
+    .projects-edit-list-col,
+    .projects-edit-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    @media (min-width: 960px) {
+      .projects-edit-workspace.is-active {
+        display: grid;
+        grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.15fr);
+        overflow: hidden;
+        padding: 0;
+        gap: 0;
+      }
+
+      .projects-edit-list-col {
+        overflow-y: auto;
+        padding: 12px 14px 16px;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        min-height: 0;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+
+      .projects-edit-side-col {
+        overflow-y: auto;
+        padding: 12px 14px 16px;
+        min-height: 0;
+        background: rgba(255, 255, 255, 0.015);
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      }
+    }
+
+    .projects-settings-card {
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .projects-settings-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .projects-setting-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .projects-setting-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .projects-seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
+    .projects-seg-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-seg-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+    }
+
+    .projects-seg-btn.is-active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: rgba(59, 130, 246, 0.65);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .projects-seg-btn.is-active.is-amber {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #fde68a;
+    }
+
+    .projects-edit-empty-hint {
+      padding: 20px 14px;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     .projects-backdrop.is-open .projects-drawer {
@@ -2332,8 +2672,19 @@
       box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.35);
     }
 
+    .cue-card.is-standby {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.88);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.4);
+    }
+
+    .cue-card.is-editing {
+      background: rgba(59, 130, 246, 0.14);
+      border-color: rgba(59, 130, 246, 0.75);
+    }
+
     .cue-card.is-edit {
-      cursor: default;
+      cursor: pointer;
       flex-direction: column;
       align-items: stretch;
       gap: 8px;
@@ -2372,6 +2723,11 @@
     .cue-card.is-active .cue-num {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    .cue-card.is-standby .cue-num {
+      background: #f59e0b;
+      color: #18181b;
     }
 
     .cue-thumb {
@@ -2428,6 +2784,41 @@
       color: #ffffff;
       font-size: 10px;
       font-weight: 600;
+    }
+
+    .cue-standby-tag {
+      flex-shrink: 0;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #f59e0b;
+      color: #18181b;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .cue-drop-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.9);
+      background: #f59e0b;
+      color: #18181b;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.35);
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .cue-drop-btn:hover {
+      background: #fbbf24;
+      transform: scale(1.03);
     }
 
     .cue-meta-row {
@@ -2657,6 +3048,11 @@
       text-overflow: ellipsis;
     }
 
+    .projects-quick-track.is-standby {
+      color: #fde68a;
+      font-weight: 600;
+    }
+
     .projects-quick-controls {
       display: flex;
       align-items: center;
@@ -2677,6 +3073,17 @@
       cursor: pointer;
       line-height: 0;
       flex-shrink: 0;
+      transition: background-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .projects-quick-play.is-standby {
+      background: #f59e0b;
+      color: #18181b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    .projects-quick-play.is-standby:hover {
+      background: #fbbf24;
     }
 
     .projects-quick-play:hover {
@@ -3283,16 +3690,15 @@
     </aside>
   </div>
 
-  <!-- Projects & Cue List Drawer (FR-08) -->
+  <!-- Projects & Cue List Drawer (FR-08 / FR-13) -->
   <div class="projects-backdrop" id="projectsDrawerModal" role="dialog" aria-modal="true" aria-labelledby="projectsDrawerTitle">
-    <aside class="projects-drawer">
+    <aside class="projects-drawer" id="projectsDrawer">
       <div class="history-header">
         <div class="history-title-group">
           <h2 class="history-title" id="projectsDrawerTitle">專案情境包</h2>
           <span class="projects-dirty-badge" id="projectsDirtyBadge">未儲存</span>
         </div>
         <div class="history-header-actions">
-          <button type="button" class="music-preview-toggle" id="projectsModeToggleBtn" title="切換執行模式與編輯模式">編輯模式</button>
           <button type="button" class="icon-btn" id="refreshProjectsBtn" aria-label="重新整理專案設定" title="重新整理雲端專案">
             <span id="refreshProjectsIcon" aria-hidden="true"></span>
           </button>
@@ -3305,32 +3711,80 @@
         </div>
       </div>
 
+      <!-- 3-Tab Mode Navigation (FR-13) -->
+      <div class="projects-mode-tabs" role="tablist" aria-label="專案情境包模式切換">
+        <button type="button" class="projects-mode-tab is-active" id="projectsTabRun" role="tab" aria-selected="true">▶ 演出</button>
+        <button type="button" class="projects-mode-tab" id="projectsTabControl" role="tab" aria-selected="false">⚙ 控場</button>
+        <button type="button" class="projects-mode-tab" id="projectsTabEdit" role="tab" aria-selected="false">✎ 編輯</button>
+      </div>
+
       <!-- Unsaved Changes Bar -->
       <div class="projects-unsaved-bar" id="projectsUnsavedBar">
         <span>有未儲存的專案變更（可先試播確認）</span>
         <button type="button" class="music-pill-btn is-active" id="saveProjectsTopBtn" style="height:26px;font-size:11.5px;">儲存至雲端</button>
       </div>
 
-      <!-- Project Selector & Controls Bar -->
+      <!-- Project Selector & Slim Context Bar -->
       <div class="projects-bar">
         <div class="projects-select-row">
           <select class="projects-select" id="projectSelect" aria-label="選擇活動專案"></select>
         </div>
 
-        <!-- Run-mode Stage Sync & Blind-Control Toggles -->
-        <div class="projects-remote-row" id="projectsRunSubbar">
+        <!-- Run-mode Ultra-Compact Status Strip (FR-13) -->
+        <div class="projects-run-compact" id="projectsRunSubbar">
+          <div class="projects-status-pills">
+            <button type="button" class="projects-status-chip" id="runStageStatusChip" title="前往「⚙ 控場」管理雙螢幕投影視窗">
+              <span class="projects-chip-dot" aria-hidden="true"></span>
+              <span id="runStageStatusText">單螢幕</span>
+            </button>
+            <button type="button" class="projects-status-chip" id="runOfflineStatusChip" title="前往「⚙ 控場」預載或管理本專案離線包">
+              <span class="projects-chip-dot" aria-hidden="true"></span>
+              <span id="runOfflineStatusText">離線檢查中</span>
+            </button>
+            <button type="button" class="projects-status-chip is-talent" id="runProjectModeChip" style="display:none;" title="目前專案採用才藝發表模式，可至「✎ 編輯」調整"></button>
+          </div>
+          <button type="button" class="music-mini-btn" id="projectsBlackoutBtn" title="一鍵平滑黑屏 / 恢復畫面 (B)">黑屏 (B)</button>
+        </div>
+
+        <!-- Edit-mode Project Actions -->
+        <div class="projects-edit-actions" id="projectsEditBar" style="display:none;">
+          <button type="button" class="music-mini-btn" id="newProjectBtn">＋ 新增專案</button>
+          <button type="button" class="music-mini-btn" id="renameProjectBtn">重新命名</button>
+          <button type="button" class="music-mini-btn music-mini-btn--danger" id="deleteProjectBtn">刪除專案</button>
+        </div>
+
+        <!-- Inline Project Name Input (Create / Rename without window.prompt) -->
+        <form class="projects-inline-form" id="projectNameForm" novalidate>
+          <input type="text" class="music-input" id="projectNameInput" placeholder="輸入專案名稱（如：兒童朝會）" autocomplete="off">
+          <button type="submit" class="music-pill-btn is-active" id="projectNameSubmitBtn" style="height:32px;">確定</button>
+          <button type="button" class="music-pill-btn" id="projectNameCancelBtn" style="height:32px;">取消</button>
+        </form>
+      </div>
+
+      <!-- Tab 1: Run-Mode Cue List (Clean & Spacious) -->
+      <div class="projects-scroll-body" id="projectsScrollBody"></div>
+
+      <!-- Tab 2: Pre-Show Control, Stage Sync, Offline Cache & Blind-Control Settings (FR-13) -->
+      <div class="projects-control-panel" id="projectsControlPanel">
+        <!-- Stage Window Sync Card -->
+        <div class="projects-control-card">
+          <div class="projects-control-card-title">雙螢幕純淨投影</div>
           <div class="projects-stage-strip">
             <span class="projects-stage-status" id="stageSyncStatus">
               <span class="projects-stage-dot" aria-hidden="true"></span>
               <span id="stageSyncStatusText">單螢幕模式</span>
             </span>
             <div class="music-toolbar-actions">
-              <button type="button" class="music-mini-btn" id="projectsBlackoutBtn" title="一鍵平滑黑屏 / 恢復畫面 (B)">黑屏 (B)</button>
+              <button type="button" class="music-mini-btn" id="controlBlackoutBtn" title="一鍵平滑黑屏 / 恢復畫面 (B)">黑屏 (B)</button>
               <button type="button" class="music-mini-btn" id="openStageFromProjectsBtn" title="開啟純淨投影視窗拖曳至延伸螢幕">開投影視窗</button>
             </div>
           </div>
-          <!-- Offline Preload & Cache Control (FR-12) -->
-          <div class="projects-offline-box" id="projectsOfflineBox">
+        </div>
+
+        <!-- Offline Preload & Cache Control Card (FR-12) -->
+        <div class="projects-control-card">
+          <div class="projects-control-card-title">離線預載與快取管理</div>
+          <div class="projects-offline-box" id="projectsOfflineBox" style="padding:0;border:none;background:transparent;">
             <div class="projects-offline-top">
               <span class="projects-offline-status" id="offlineCacheStatus">
                 <span class="projects-offline-dot" aria-hidden="true"></span>
@@ -3355,50 +3809,51 @@
             </div>
             <div class="projects-offline-yt-note" id="offlineYtNote"></div>
           </div>
-          <div class="projects-toggles-line">
+        </div>
+
+        <!-- Blind-Control & Presenter Settings Card -->
+        <div class="projects-control-card">
+          <div class="projects-control-card-title">現場盲操與快捷鍵設定</div>
+          <div class="projects-control-toggles">
             <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PgDn、← / PgUp）或數字鍵 1-9 切換步驟">
               <input type="checkbox" id="presenterRemoteCheckbox">
-              <span>簡報筆 / 1–9</span>
+              <span>簡報筆 / 數字鍵 1–9（背景持續生效）</span>
             </label>
+            <div class="projects-sub-check">
+              <label class="projects-check-label" title="才藝發表會模式 C：目前步驟音樂待命時，按 → / PgDn 或 iPad 左滑會先下音樂，開播後再按才切下一組">
+                <input type="checkbox" id="presenterTwoStepCheckbox">
+                <span>兩段式推進：待命時按 → / 左滑先下音樂</span>
+              </label>
+              <div class="projects-sub-hint" style="margin-left:0;">關閉時方向鍵僅切節目，統一以 Space／點卡片／雙指輕點下音樂</div>
+            </div>
             <label class="projects-check-label" title="iPad / 平板專用：關閉抽屜後，直接在主畫面透過手勢切步驟、淡出音樂、調音量與黑屏，投屏完全無操作痕跡">
               <input type="checkbox" id="gestureControlCheckbox">
-              <span>觸控手勢盲操</span>
+              <span>觸控手勢盲操（iPad 零痕跡投屏）</span>
             </label>
             <label class="projects-check-label" title="啟用後，當所有抽屜關閉時會隱藏畫面右上角所有提示訊息，避免單螢幕投影穿幫">
               <input type="checkbox" id="silentModeCheckbox">
-              <span>演出靜默 (藏提示)</span>
+              <span>演出靜默模式（隱藏右上角提示）</span>
             </label>
           </div>
-          <div class="projects-shortcut-hint">鍵盤：←/→ · PgUp/PgDn · 1–9 步驟 · B 黑屏 · V 淡出</div>
+          <div class="projects-shortcut-hint">鍵盤：←/→ · PgUp/PgDn · 1–9 步驟 · Space 播/停 · B 黑屏 · V 淡出</div>
           <details class="projects-gesture-guide">
             <summary>iPad 觸控盲操手勢一覽（搭配「演出靜默」零痕跡）</summary>
             <div class="projects-gesture-grid">
-              <span class="projects-gesture-key">單指左滑 / 右滑</span><span>下一步 / 上一步流程卡片</span>
-              <span class="projects-gesture-key">雙擊畫面</span><span>音樂 1.8 秒平滑淡出 / 淡入</span>
-              <span class="projects-gesture-key">雙指輕點</span><span>背景音樂 播放 / 暫停</span>
+              <span class="projects-gesture-key">單指左滑 / 右滑</span><span>下一步 / 上一步（啟用兩段式時待命左滑先下音樂）</span>
+              <span class="projects-gesture-key">雙指輕點</span><span>背景音樂 立即播放 / 暫停</span>
+              <span class="projects-gesture-key">雙擊畫面</span><span>音樂淡出 / 淡入（關閉淡入淡出時為直播/直停）</span>
               <span class="projects-gesture-key">單指上滑 / 下滑</span><span>音量調大 / 調小（±10%）</span>
               <span class="projects-gesture-key">單指長按 0.7 秒</span><span>平滑黑屏 / 恢復畫面</span>
             </div>
           </details>
         </div>
-
-        <!-- Edit-mode Project Actions -->
-        <div class="projects-edit-actions" id="projectsEditBar" style="display:none;">
-          <button type="button" class="music-mini-btn" id="newProjectBtn">＋ 新增專案</button>
-          <button type="button" class="music-mini-btn" id="renameProjectBtn">重新命名</button>
-          <button type="button" class="music-mini-btn music-mini-btn--danger" id="deleteProjectBtn">刪除專案</button>
-        </div>
-
-        <!-- Inline Project Name Input (Create / Rename without window.prompt) -->
-        <form class="projects-inline-form" id="projectNameForm" novalidate>
-          <input type="text" class="music-input" id="projectNameInput" placeholder="輸入專案名稱（如：兒童朝會）" autocomplete="off">
-          <button type="submit" class="music-pill-btn is-active" id="projectNameSubmitBtn" style="height:32px;">確定</button>
-          <button type="button" class="music-pill-btn" id="projectNameCancelBtn" style="height:32px;">取消</button>
-        </form>
       </div>
 
-      <!-- Unified Scrollable Body (Cue List + Inline Editor) -->
-      <div class="projects-scroll-body" id="projectsScrollBody"></div>
+      <!-- Tab 3: Edit-Mode 2-Column Workbench (Desktop 2-col / Mobile 1-col, FR-13) -->
+      <div class="projects-edit-workspace" id="projectsEditWorkspace">
+        <div class="projects-edit-list-col" id="projectsEditListCol"></div>
+        <div class="projects-edit-side-col" id="projectsEditSideCol"></div>
+      </div>
 
       <!-- Run-Mode Bottom Quick Audio Controls -->
       <div class="projects-quick-audio" id="projectsQuickAudio">
@@ -3408,6 +3863,7 @@
             <button type="button" class="projects-quick-play" id="projectsQuickPlayBtn" title="播放 / 暫停 (Space)" aria-label="播放或暫停">
               <span id="projectsQuickPlayIcon" aria-hidden="true"></span>
             </button>
+            <button type="button" class="music-mini-btn" id="projectsQuickRestartBtn" title="從 00:00 立即重頭播放（學生失誤喊卡救場）">↺ 重頭</button>
             <button type="button" class="music-mini-btn" id="projectsQuickFadeBtn" title="1.8 秒平滑淡出暫停或淡入播放 (V)">淡出暫停</button>
           </div>
         </div>
@@ -3524,7 +3980,8 @@
       const PROJECT_STORAGE_KEYS = {
         ACTIVE_PROJECT_ID: 'backdrop_active_project_id',
         SILENT_MODE: 'backdrop_silent_mode',
-        GESTURE_CONTROL: 'backdrop_gesture_control'
+        GESTURE_CONTROL: 'backdrop_gesture_control',
+        PRESENTER_TWO_STEP: 'backdrop_presenter_two_step'
       };
 
       const STAGE_SYNC_CHANNEL = 'stagecue_sync_v1';
@@ -3787,8 +4244,11 @@
         clearLocalAudioBtn: document.getElementById('clearLocalAudioBtn'),
         localTrackList: document.getElementById('localTrackList'),
         projectsDrawerModal: document.getElementById('projectsDrawerModal'),
+        projectsDrawer: document.getElementById('projectsDrawer'),
         projectsDirtyBadge: document.getElementById('projectsDirtyBadge'),
-        projectsModeToggleBtn: document.getElementById('projectsModeToggleBtn'),
+        projectsTabRun: document.getElementById('projectsTabRun'),
+        projectsTabControl: document.getElementById('projectsTabControl'),
+        projectsTabEdit: document.getElementById('projectsTabEdit'),
         refreshProjectsBtn: document.getElementById('refreshProjectsBtn'),
         refreshProjectsIcon: document.getElementById('refreshProjectsIcon'),
         closeProjectsBtn: document.getElementById('closeProjectsBtn'),
@@ -3796,9 +4256,15 @@
         saveProjectsTopBtn: document.getElementById('saveProjectsTopBtn'),
         projectSelect: document.getElementById('projectSelect'),
         projectsRunSubbar: document.getElementById('projectsRunSubbar'),
+        runStageStatusChip: document.getElementById('runStageStatusChip'),
+        runStageStatusText: document.getElementById('runStageStatusText'),
+        runOfflineStatusChip: document.getElementById('runOfflineStatusChip'),
+        runOfflineStatusText: document.getElementById('runOfflineStatusText'),
+        runProjectModeChip: document.getElementById('runProjectModeChip'),
         stageSyncStatus: document.getElementById('stageSyncStatus'),
         stageSyncStatusText: document.getElementById('stageSyncStatusText'),
         projectsBlackoutBtn: document.getElementById('projectsBlackoutBtn'),
+        controlBlackoutBtn: document.getElementById('controlBlackoutBtn'),
         openStageFromProjectsBtn: document.getElementById('openStageFromProjectsBtn'),
         projectsOfflineBox: document.getElementById('projectsOfflineBox'),
         offlineCacheStatus: document.getElementById('offlineCacheStatus'),
@@ -3812,6 +4278,7 @@
         clearAllCacheBtn: document.getElementById('clearAllCacheBtn'),
         offlineYtNote: document.getElementById('offlineYtNote'),
         presenterRemoteCheckbox: document.getElementById('presenterRemoteCheckbox'),
+        presenterTwoStepCheckbox: document.getElementById('presenterTwoStepCheckbox'),
         gestureControlCheckbox: document.getElementById('gestureControlCheckbox'),
         silentModeCheckbox: document.getElementById('silentModeCheckbox'),
         projectsEditBar: document.getElementById('projectsEditBar'),
@@ -3823,10 +4290,15 @@
         projectNameSubmitBtn: document.getElementById('projectNameSubmitBtn'),
         projectNameCancelBtn: document.getElementById('projectNameCancelBtn'),
         projectsScrollBody: document.getElementById('projectsScrollBody'),
+        projectsControlPanel: document.getElementById('projectsControlPanel'),
+        projectsEditWorkspace: document.getElementById('projectsEditWorkspace'),
+        projectsEditListCol: document.getElementById('projectsEditListCol'),
+        projectsEditSideCol: document.getElementById('projectsEditSideCol'),
         projectsQuickAudio: document.getElementById('projectsQuickAudio'),
         projectsQuickTrack: document.getElementById('projectsQuickTrack'),
         projectsQuickPlayBtn: document.getElementById('projectsQuickPlayBtn'),
         projectsQuickPlayIcon: document.getElementById('projectsQuickPlayIcon'),
+        projectsQuickRestartBtn: document.getElementById('projectsQuickRestartBtn'),
         projectsQuickFadeBtn: document.getElementById('projectsQuickFadeBtn'),
         projectsQuickMuteBtn: document.getElementById('projectsQuickMuteBtn'),
         projectsQuickMuteIcon: document.getElementById('projectsQuickMuteIcon'),
@@ -3941,11 +4413,13 @@
           items: [],
           activeProjectId: '',
           activeCueId: '',
-          mode: 'run', // 'run' | 'edit'
+          standbyCueId: '', // FR-13: active cue whose backdrop is live and audio is cued at 00:00 waiting to drop
+          mode: 'run', // 'run' | 'control' | 'edit'
           isDirty: false,
           isLoading: false,
           isSaving: false,
           presenterRemoteEnabled: false,
+          presenterTwoStepEnabled: false, // FR-13 Mode C: ArrowRight/Left-Swipe drops standby audio before advancing
           nameFormMode: '', // '' | 'new' | 'rename'
           confirmDeleteProjectId: '',
           confirmDeleteProjectTimerId: null,
@@ -4644,6 +5118,40 @@
           }
         }
 
+        // Compact Run-Mode Offline Status Chip (FR-13)
+        if (els.runOfflineStatusChip && els.runOfflineStatusText) {
+          els.runOfflineStatusChip.classList.remove('is-ready', 'is-partial', 'is-loading', 'is-unavailable');
+          if (!oc.supported || (oc.initialized && !oc.available)) {
+            els.runOfflineStatusChip.classList.add('is-unavailable');
+            els.runOfflineStatusText.textContent = '僅線上';
+          } else if (oc.isPreloading) {
+            const p = oc.preloadProgress;
+            els.runOfflineStatusChip.classList.add('is-loading');
+            els.runOfflineStatusText.textContent = `預載 ${p.done}/${p.total}`;
+          } else if (!hasRepo || !activeProj) {
+            els.runOfflineStatusText.textContent = '離線包';
+          } else if (totalAssets === 0) {
+            if (stats.youtubeCueCount > 0) {
+              els.runOfflineStatusChip.classList.add('is-partial');
+              els.runOfflineStatusText.textContent = 'YT 需連網';
+            } else {
+              els.runOfflineStatusChip.classList.add('is-ready');
+              els.runOfflineStatusText.textContent = '離線就緒';
+            }
+          } else if (stats.cachedCount === totalAssets) {
+            els.runOfflineStatusChip.classList.add('is-ready');
+            els.runOfflineStatusText.textContent = stats.youtubeCueCount > 0
+              ? `離線 ${stats.cachedCount}/${totalAssets} · YT`
+              : `離線就緒`;
+          } else if (stats.cachedCount > 0 || stats.outdatedCount > 0) {
+            els.runOfflineStatusChip.classList.add('is-partial');
+            els.runOfflineStatusText.textContent = `離線 ${stats.cachedCount}/${totalAssets}`;
+          } else {
+            els.runOfflineStatusChip.classList.add('is-partial');
+            els.runOfflineStatusText.textContent = `未預載 (${totalAssets})`;
+          }
+        }
+
         // Settings Modal Offline Cache Section
         if (els.settingsCacheSection) {
           if (!oc.supported || (oc.initialized && !oc.available)) {
@@ -5213,8 +5721,13 @@
         state.isBlackout = Boolean(active);
         els.stageBlackout.classList.toggle('is-active', state.isBlackout);
         if (!IS_STAGE_MODE) {
+          const blackoutLabel = state.isBlackout ? '恢復畫面 (B)' : '黑屏 (B)';
           els.projectsBlackoutBtn.classList.toggle('is-blackout', state.isBlackout);
-          els.projectsBlackoutBtn.textContent = state.isBlackout ? '恢復畫面 (B)' : '黑屏 (B)';
+          els.projectsBlackoutBtn.textContent = blackoutLabel;
+          if (els.controlBlackoutBtn) {
+            els.controlBlackoutBtn.classList.toggle('is-blackout', state.isBlackout);
+            els.controlBlackoutBtn.textContent = blackoutLabel;
+          }
           if (broadcast) {
             broadcastStageSync();
           }
@@ -5342,6 +5855,10 @@
           ? `投影視窗：已連線 (${displayCount})`
           : '單螢幕模式';
         els.openStageFromProjectsBtn.textContent = connected ? '聚焦投影視窗' : '開投影視窗';
+        if (els.runStageStatusChip && els.runStageStatusText) {
+          els.runStageStatusChip.classList.toggle('is-connected', connected);
+          els.runStageStatusText.textContent = connected ? `投影已連 (${displayCount})` : '單螢幕';
+        }
       }
 
       function handleIncomingStageMessage(msg) {
@@ -6978,11 +7495,26 @@
         els.musicVolumeSlider.value = String(m.volume);
         els.musicVolumeValue.textContent = `${effVol}%`;
 
-        // Sync Projects Drawer Run-Mode Quick Audio Bar
+        // Sync Projects Drawer Run-Mode Quick Audio Bar (FR-08 / FR-13)
+        const isStandby = isActiveCueStandby();
+        const fadeEnabled = getActiveProjectSettings().audioFade;
+        els.projectsQuickTrack.classList.toggle('is-standby', isStandby);
+        els.projectsQuickPlayBtn.classList.toggle('is-standby', isStandby);
         els.projectsQuickTrack.textContent = m.isFading
           ? `${fadeText} · ${quickTitleText}`
-          : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText);
+          : (isStandby
+              ? `待命 · ${quickTitleText}`
+              : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText));
         els.projectsQuickPlayIcon.innerHTML = playPauseSvg;
+        els.projectsQuickPlayBtn.title = isStandby
+          ? '立即下音樂 (Space)'
+          : (m.isPlaying ? '暫停 (Space)' : '播放 (Space)');
+        if (els.projectsQuickRestartBtn) {
+          els.projectsQuickRestartBtn.disabled = !m.activeSource && !isStandby;
+          els.projectsQuickRestartBtn.textContent = fadeEnabled ? '↺' : '↺ 重頭';
+          els.projectsQuickRestartBtn.title = '從 00:00 立即重頭播放（學生失誤喊卡救場）';
+        }
+        els.projectsQuickFadeBtn.style.display = fadeEnabled ? '' : 'none';
         els.projectsQuickFadeBtn.textContent = fadeText;
         els.projectsQuickFadeBtn.disabled = !m.activeSource && !hasAnyTracks;
         els.projectsQuickMuteIcon.innerHTML = muteSvg;
@@ -7156,22 +7688,31 @@
           state.music.ytConsecutiveErrors = 0;
           state.music.isPlaying = true;
           state.music.isBuffering = false;
+          state.projects.standbyCueId = '';
           startYouTubeProgressPolling();
           updateYouTubeProgressUI();
           updateMusicUI();
+          syncRunCueCardsIfVisible();
         } else if (code === YTState.BUFFERING) {
           state.music.isBuffering = true;
           updateMusicUI();
+        } else if (code === YTState.CUED) {
+          state.music.isPlaying = false;
+          state.music.isBuffering = false;
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
         } else if (code === YTState.PAUSED) {
           state.music.isPlaying = false;
           state.music.isBuffering = false;
           stopYouTubeProgressPolling();
           updateMusicUI();
+          syncRunCueCardsIfVisible();
         } else if (code === YTState.ENDED) {
           state.music.isPlaying = false;
           state.music.isBuffering = false;
           stopYouTubeProgressPolling();
           handleYouTubeTrackEnded();
+          syncRunCueCardsIfVisible();
         }
       }
 
@@ -7264,18 +7805,22 @@
         state.music.currentCloudFromCache = false;
       }
 
-      async function playYouTubeTrackObject(track, { index = -1, fadeIn = false, fromCue = false } = {}) {
+      async function playYouTubeTrackObject(track, { index = -1, fadeIn = false, fromCue = false, autoPlay = true } = {}) {
         if (!track) return;
 
         state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopLocalAudio({ resetTime: false });
         releaseCloudAudioObjectUrl({ clearSrc: true });
+        if (autoPlay) {
+          state.projects.standbyCueId = '';
+        }
 
         state.music.activeSource = 'youtube';
         state.music.ytCurrentIndex = fromCue ? -1 : index;
         state.music.cueYoutubeTrack = fromCue ? track : null;
-        state.music.isBuffering = true;
+        state.music.isPlaying = false;
+        state.music.isBuffering = Boolean(autoPlay);
         els.musicNowTitle.textContent = track.title || 'YouTube 音樂';
         renderCloudAudioTrackList();
         renderYouTubeTrackList();
@@ -7290,6 +7835,22 @@
           }
 
           applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+
+          if (!autoPlay) {
+            if (track.type === 'playlist' && track.listId && typeof player.cuePlaylist === 'function') {
+              player.cuePlaylist({
+                list: track.listId,
+                listType: 'playlist',
+                index: 0
+              });
+            } else if (track.videoId && typeof player.cueVideoById === 'function') {
+              player.cueVideoById(track.videoId);
+            }
+            state.music.isPlaying = false;
+            state.music.isBuffering = false;
+            updateMusicUI();
+            return;
+          }
 
           if (track.type === 'playlist' && track.listId) {
             player.loadPlaylist({
@@ -7325,12 +7886,16 @@
         const playSeq = ++state.music.cloudPlaySeq;
         cancelAudioFade();
         stopYouTubeAudio();
+        if (autoPlay) {
+          state.projects.standbyCueId = '';
+        }
 
         state.music.activeSource = 'cloud';
         state.music.cloudCurrentIndex = index;
         state.music.cueYoutubeTrack = null;
 
         const audio = els.localAudioPlayer;
+        audio.preload = 'auto';
         const expectedSha = track.sha || '';
         const shouldPreferCache = state.offlineCache.initialized
           ? isMediaCached('audio', track.name, expectedSha)
@@ -7413,6 +7978,9 @@
           }
         } else {
           audio.pause();
+          try {
+            audio.currentTime = 0;
+          } catch (_) {}
           state.music.isPlaying = false;
           state.music.isBuffering = false;
         }
@@ -7431,6 +7999,7 @@
         state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopYouTubeAudio();
+        state.projects.standbyCueId = '';
 
         state.music.activeSource = 'local';
         state.music.localCurrentIndex = index;
@@ -7464,9 +8033,69 @@
         updateMusicUI();
       }
 
+      function stopCurrentAudioImmediately({ resetTime = false } = {}) {
+        cancelAudioFade();
+        const m = state.music;
+        if (m.activeSource === 'local' || m.activeSource === 'cloud') {
+          stopLocalAudio({ resetTime });
+        } else if (m.activeSource === 'youtube') {
+          stopYouTubeAudio();
+        }
+        m.isPlaying = false;
+        m.isBuffering = false;
+        updateMusicUI();
+      }
+
+      function restartCurrentTrack() {
+        cancelAudioFade();
+        const m = state.music;
+        state.projects.standbyCueId = '';
+
+        if (m.activeSource === 'local' || m.activeSource === 'cloud') {
+          try {
+            els.localAudioPlayer.currentTime = 0;
+          } catch (_) {}
+          applyUnderlyingVolume(getEffectiveVolume());
+          els.localAudioPlayer.play().catch((err) => {
+            showToast(`無法重頭播放：${err.message || '請重新點擊播放'}`, 'warning');
+          });
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
+          return;
+        }
+
+        if (m.activeSource === 'youtube') {
+          if (m.ytPlayer && m.ytReady) {
+            try {
+              applyUnderlyingVolume(getEffectiveVolume());
+              m.ytPlayer.seekTo(0, true);
+              m.ytPlayer.playVideo();
+              updateMusicUI();
+              syncRunCueCardsIfVisible();
+              return;
+            } catch (_) {}
+          }
+          if (m.ytCurrentIndex >= 0) {
+            playYouTubeTrack(m.ytCurrentIndex, { fadeIn: false });
+          } else if (m.cueYoutubeTrack) {
+            playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn: false, autoPlay: true });
+          }
+          return;
+        }
+
+        if (isActiveCueStandby()) {
+          triggerStandbyCueAudio({ fadeIn: false });
+        }
+      }
+
       function togglePlayPause() {
         cancelAudioFade();
         const m = state.music;
+
+        if (isActiveCueStandby()) {
+          triggerStandbyCueAudio({ fadeIn: false });
+          return;
+        }
 
         if (m.activeSource === 'local' || m.activeSource === 'cloud') {
           if (m.isPlaying) {
@@ -7673,7 +8302,17 @@
         return fadeOutAndPauseAsync(durationMs);
       }
 
-      function toggleFadeAction() {
+      function toggleFadeAction({ respectProjectSetting = false } = {}) {
+        if (respectProjectSetting && !getActiveProjectSettings().audioFade) {
+          togglePlayPause();
+          return;
+        }
+
+        if (isActiveCueStandby()) {
+          triggerStandbyCueAudio({ fadeIn: true });
+          return;
+        }
+
         const m = state.music;
         if (m.isFading) {
           cancelAudioFade();
@@ -8871,6 +9510,14 @@
         return base.slice(0, 60);
       }
 
+      function normalizeProjectSettings(rawSettings) {
+        const s = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
+        return {
+          defaultAutoPlay: s.defaultAutoPlay !== false,
+          audioFade: s.audioFade !== false
+        };
+      }
+
       function normalizeProjectsPayload(raw) {
         const rawProjects = raw && Array.isArray(raw.projects) ? raw.projects : [];
         const projects = rawProjects
@@ -8879,6 +9526,7 @@
             id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : generateProjectId(),
             name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `未命名專案 ${idx + 1}`,
             updatedAt: typeof p.updatedAt === 'string' && p.updatedAt ? p.updatedAt : getCurrentIsoWithOffset(),
+            settings: normalizeProjectSettings(p.settings),
             cues: Array.isArray(p.cues) ? p.cues.map((c, cIdx) => normalizeCueObject(c, cIdx)) : []
           }));
 
@@ -8894,11 +9542,36 @@
         return found || p.items[0];
       }
 
+      function getActiveProjectSettings() {
+        const proj = getActiveProject();
+        return normalizeProjectSettings(proj && proj.settings);
+      }
+
+      function isCueInStandby(cueId) {
+        return Boolean(
+          cueId
+          && state.projects.standbyCueId === cueId
+          && state.projects.activeCueId === cueId
+          && !state.music.isPlaying
+        );
+      }
+
+      function isActiveCueStandby() {
+        return isCueInStandby(state.projects.activeCueId);
+      }
+
+      function syncRunCueCardsIfVisible() {
+        if (state.isProjectsOpen && state.projects.mode === 'run') {
+          renderProjectsDrawer();
+        }
+      }
+
       function setActiveProjectId(projectId, { persist = true } = {}) {
         const found = state.projects.items.find((item) => item.id === projectId);
         const nextId = found ? found.id : (state.projects.items[0] ? state.projects.items[0].id : '');
         state.projects.activeProjectId = nextId;
         state.projects.activeCueId = '';
+        state.projects.standbyCueId = '';
         state.projects.editingCueId = null;
         state.projects.cueDraft = null;
         if (persist) {
@@ -8941,24 +9614,59 @@
 
       function updateProjectsChromeUI() {
         const p = state.projects;
+        const isRun = p.mode === 'run';
+        const isControl = p.mode === 'control';
         const isEdit = p.mode === 'edit';
         const activeProj = getActiveProject();
+        const projSettings = getActiveProjectSettings();
 
         els.projectsDirtyBadge.classList.toggle('is-visible', p.isDirty);
         els.projectsUnsavedBar.classList.toggle('is-visible', p.isDirty);
-        els.projectsModeToggleBtn.textContent = isEdit ? '返回執行' : '編輯模式';
-        els.projectsModeToggleBtn.classList.toggle('is-active', isEdit);
 
-        els.projectsRunSubbar.style.display = isEdit ? 'none' : 'flex';
+        if (els.projectsDrawer) {
+          els.projectsDrawer.classList.toggle('is-edit-wide', isEdit);
+        }
+
+        // 3-Tab Active States (FR-13)
+        els.projectsTabRun.classList.toggle('is-active', isRun);
+        els.projectsTabRun.setAttribute('aria-selected', String(isRun));
+        els.projectsTabControl.classList.toggle('is-active', isControl);
+        els.projectsTabControl.setAttribute('aria-selected', String(isControl));
+        els.projectsTabEdit.classList.toggle('is-active', isEdit);
+        els.projectsTabEdit.setAttribute('aria-selected', String(isEdit));
+
+        // Context Bars & Main Panels
+        els.projectsRunSubbar.style.display = isRun ? 'flex' : 'none';
         els.projectsEditBar.style.display = isEdit ? 'flex' : 'none';
-        els.projectsQuickAudio.classList.toggle('is-hidden', isEdit);
+        els.projectsScrollBody.style.display = isRun ? 'flex' : 'none';
+        els.projectsControlPanel.classList.toggle('is-active', isControl);
+        els.projectsEditWorkspace.classList.toggle('is-active', isEdit);
+
+        els.projectsQuickAudio.classList.toggle('is-hidden', !isRun);
         els.projectsEditFooter.classList.toggle('is-visible', isEdit);
 
+        // Compact Project Mode Badge in Run Tab
+        if (els.runProjectModeChip) {
+          if (activeProj && (!projSettings.defaultAutoPlay || !projSettings.audioFade)) {
+            const parts = [];
+            if (!projSettings.defaultAutoPlay) parts.push('待命下音樂');
+            if (!projSettings.audioFade) parts.push('無淡出');
+            els.runProjectModeChip.textContent = parts.join(' · ');
+            els.runProjectModeChip.style.display = 'inline-flex';
+          } else {
+            els.runProjectModeChip.style.display = 'none';
+          }
+        }
+
         els.presenterRemoteCheckbox.checked = p.presenterRemoteEnabled;
+        if (els.presenterTwoStepCheckbox) {
+          els.presenterTwoStepCheckbox.checked = p.presenterTwoStepEnabled;
+        }
         els.gestureControlCheckbox.checked = state.gestureControlEnabled;
         els.silentModeCheckbox.checked = state.silentMode;
         const activeFlags = [];
         if (p.presenterRemoteEnabled) activeFlags.push('簡報筆/1-9');
+        if (p.presenterTwoStepEnabled) activeFlags.push('兩段推進');
         if (state.gestureControlEnabled) activeFlags.push('觸控手勢');
         if (state.silentMode) activeFlags.push('演出靜默');
         els.projectsBtn.classList.toggle('is-playing', activeFlags.length > 0);
@@ -9000,6 +9708,7 @@
         els.projectNameForm.classList.toggle('is-visible', Boolean(isEdit && p.nameFormMode));
 
         updateOfflineCacheUI();
+        updateMusicUI();
       }
 
       async function fetchProjectsFile(owner, repo, branch, token) {
@@ -9169,23 +9878,30 @@
             version: 1,
             activeProjectId: activeProj ? activeProj.id : '',
             backdropMeta: serializeBackdropMeta(),
-            projects: state.projects.items.map((proj) => ({
-              id: proj.id,
-              name: proj.name,
-              updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
-              cues: proj.cues.map((c) => ({
-                id: c.id,
-                title: c.title,
-                bgFilename: c.bgFilename || '',
-                audio: {
-                  source: c.audio.source,
-                  value: c.audio.value || '',
-                  label: c.audio.label || '',
-                  autoPlay: Boolean(c.audio.autoPlay),
-                  loop: c.audio.loop || 'off'
-                }
-              }))
-            }))
+            projects: state.projects.items.map((proj) => {
+              const projSettings = normalizeProjectSettings(proj.settings);
+              return {
+                id: proj.id,
+                name: proj.name,
+                updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
+                settings: {
+                  defaultAutoPlay: projSettings.defaultAutoPlay,
+                  audioFade: projSettings.audioFade
+                },
+                cues: proj.cues.map((c) => ({
+                  id: c.id,
+                  title: c.title,
+                  bgFilename: c.bgFilename || '',
+                  audio: {
+                    source: c.audio.source,
+                    value: c.audio.value || '',
+                    label: c.audio.label || '',
+                    autoPlay: Boolean(c.audio.autoPlay),
+                    loop: c.audio.loop || 'off'
+                  }
+                }))
+              };
+            })
           };
 
           const jsonText = JSON.stringify(payload, null, 2) + '\n';
@@ -9363,12 +10079,16 @@
         }
       }
 
-      function describeCueAudio(audio) {
+      function describeCueAudio(audio, projSettings = null) {
+        const settings = projSettings ? normalizeProjectSettings(projSettings) : getActiveProjectSettings();
         if (!audio || audio.source === 'none') {
-          return { text: '無音樂（自動淡出）', cls: 'is-none' };
+          return {
+            text: settings.audioFade ? '無音樂（自動淡出）' : '無音樂（立即停止）',
+            cls: 'is-none'
+          };
         }
         const loopSuffix = audio.loop === 'one' ? ' · 單曲循環' : (audio.loop === 'all' ? ' · 清單循環' : '');
-        const manualSuffix = audio.autoPlay === false ? ' · 手動播' : '';
+        const manualSuffix = audio.autoPlay === false ? ' · 待命手動播' : '';
         if (audio.source === 'repo_audio') {
           const name = audio.label || (audio.value || '').replace(/\.[^.]+$/, '') || '未指定雲端音檔';
           return { text: `雲端：${name}${loopSuffix}${manualSuffix}`, cls: 'is-repo' };
@@ -9377,17 +10097,128 @@
         return { text: `YT：${ytName}${loopSuffix}${manualSuffix}`, cls: 'is-yt' };
       }
 
-      async function executeCue(cue, { fromPresenter = false, stepNumber = 0, totalSteps = 0 } = {}) {
+      async function resolveCloudTrackIndexForCue(audioCfg, seq) {
+        if (!audioCfg || !audioCfg.value) return -1;
+        if (!state.music.cloudLoaded) {
+          await fetchCloudAudioList({ silent: true });
+          if (typeof seq === 'number' && seq !== state.projects.cueExecSeq) return -2;
+        }
+        let cloudIdx = state.music.cloudTracks.findIndex((t) => t.name === audioCfg.value);
+        if (cloudIdx === -1) {
+          const cachedAudio = getIndexedCacheEntry('audio', audioCfg.value);
+          if (cachedAudio) {
+            const extMatch = audioCfg.value.match(/\.([a-z0-9]+)$/i);
+            state.music.cloudTracks.push({
+              name: audioCfg.value,
+              title: audioCfg.label || audioCfg.value.replace(/\.[^.]+$/, ''),
+              ext: extMatch ? extMatch[1].toUpperCase() : 'AUDIO',
+              sha: cachedAudio.sha || '',
+              size: cachedAudio.size || 0,
+              download_url: ''
+            });
+            cloudIdx = state.music.cloudTracks.length - 1;
+          }
+        }
+        return cloudIdx;
+      }
+
+      async function triggerStandbyCueAudio({ fadeIn = false, fromPresenter = false } = {}) {
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        state.projects.standbyCueId = '';
+
+        const m = state.music;
+        const audioCfg = activeCue && activeCue.audio ? activeCue.audio : null;
+
+        if (m.activeSource === 'cloud' && m.cloudCurrentIndex >= 0) {
+          cancelAudioFade();
+          try {
+            els.localAudioPlayer.currentTime = 0;
+          } catch (_) {}
+          applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+          const playPromise = els.localAudioPlayer.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch((err) => {
+              state.music.isPlaying = false;
+              updateMusicUI();
+              showToast(`無法下音樂：${err.message || '瀏覽器限制或網路異常'}`, 'error', { duration: 4200 });
+            });
+          }
+          if (fadeIn) runFadeInRamp();
+        } else if (m.activeSource === 'youtube' && (m.cueYoutubeTrack || m.ytCurrentIndex >= 0)) {
+          cancelAudioFade();
+          if (m.ytPlayer && m.ytReady) {
+            try {
+              applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+              m.ytPlayer.playVideo();
+              if (fadeIn) runFadeInRamp();
+            } catch (_) {
+              if (m.cueYoutubeTrack) {
+                await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
+              } else if (m.ytCurrentIndex >= 0) {
+                await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
+              }
+            }
+          } else if (m.cueYoutubeTrack) {
+            await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
+          } else if (m.ytCurrentIndex >= 0) {
+            await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
+          }
+        } else if (audioCfg && audioCfg.source === 'repo_audio' && audioCfg.value) {
+          const cloudIdx = await resolveCloudTrackIndexForCue(audioCfg);
+          if (cloudIdx >= 0) {
+            await playCloudTrack(cloudIdx, { fadeIn, autoPlay: true });
+          }
+        } else if (audioCfg && audioCfg.source === 'youtube' && audioCfg.value) {
+          const parsed = parseYouTubeInput(audioCfg.value);
+          if (parsed) {
+            await playYouTubeTrackObject({
+              id: activeCue.id,
+              type: parsed.type,
+              videoId: parsed.videoId,
+              listId: parsed.listId,
+              url: parsed.url,
+              title: audioCfg.label || activeCue.title || 'YouTube 音樂'
+            }, { fromCue: true, fadeIn, autoPlay: true });
+          }
+        }
+
+        if (fromPresenter && !state.isProjectsOpen && activeCue) {
+          showToast(`▶ 下音樂：${activeCue.title}`, 'success', { duration: 1800 });
+        }
+        updateMusicUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      async function executeCue(cue, { fromPresenter = false, stepNumber = 0, totalSteps = 0, fromCardClick = false } = {}) {
         if (!cue) return;
+
+        // FR-13: Clicking the SAME currently active cue card
+        if (fromCardClick && state.projects.activeCueId === cue.id) {
+          if (isCueInStandby(cue.id)) {
+            await triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
+            return;
+          }
+          if (state.music.isPlaying && cue.audio && cue.audio.source !== 'none') {
+            showToast(`「${cue.title}」音樂播放中（如需重頭請點底部「↺ 重頭」）`, 'success', { duration: 2000 });
+            return;
+          }
+        }
+
         const seq = ++state.projects.cueExecSeq;
         state.projects.activeCueId = cue.id;
-        if (state.isProjectsOpen) {
+        state.projects.standbyCueId = '';
+        if (state.isProjectsOpen && state.projects.mode === 'run') {
           renderProjectsDrawer();
         }
 
+        const audioCfg = cue.audio || { source: 'none', value: '', label: '', autoPlay: false, loop: 'off' };
+        const willBeStandby = audioCfg.source !== 'none' && !audioCfg.autoPlay;
+
         if (fromPresenter && !state.isProjectsOpen) {
           const prefix = totalSteps > 0 ? `步驟 ${stepNumber}/${totalSteps}：` : '切換步驟：';
-          showToast(`${prefix}${cue.title}`, 'success', { duration: 2000 });
+          const suffix = willBeStandby ? '（背板已出 · 音樂待命）' : '';
+          showToast(`${prefix}${cue.title}${suffix}`, 'success', { duration: 2200 });
         }
 
         // 1. Backdrop switching
@@ -9418,13 +10249,20 @@
           }
         }
 
-        // 2. Audio coordination
-        const audioCfg = cue.audio || { source: 'none', value: '', label: '', autoPlay: false, loop: 'off' };
+        // 2. Audio coordination (respects project audioFade setting & standby cuing)
+        const projSettings = getActiveProjectSettings();
+        const useFade = projSettings.audioFade;
 
         if (audioCfg.source === 'none') {
           if (state.music.isPlaying) {
-            await fadeOutAndPauseAsync(FADE_DURATION_MS);
+            if (useFade) {
+              await fadeOutAndPauseAsync(FADE_DURATION_MS);
+            } else {
+              stopCurrentAudioImmediately({ resetTime: false });
+            }
           }
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
           return;
         }
 
@@ -9432,49 +10270,33 @@
         state.music.loopMode = targetLoop;
         updateMusicUI();
 
-        if (!audioCfg.autoPlay) {
-          if (state.music.isPlaying) {
-            await fadeOutAndPauseAsync(850);
+        // Stop currently playing audio (smooth fade out or instant hard stop)
+        if (state.music.isPlaying) {
+          if (useFade) {
+            const completed = await fadeOutAndPauseAsync(850);
+            if (!completed || seq !== state.projects.cueExecSeq) return;
+          } else {
+            stopCurrentAudioImmediately({ resetTime: false });
           }
-          return;
         }
 
-        // Smoothly fade out currently playing audio before starting cue's music
-        if (state.music.isPlaying) {
-          const completed = await fadeOutAndPauseAsync(850);
-          if (!completed || seq !== state.projects.cueExecSeq) return;
-        }
+        const shouldAutoPlay = Boolean(audioCfg.autoPlay);
 
         if (audioCfg.source === 'repo_audio') {
           if (!audioCfg.value) {
             showToast(`步驟「${cue.title}」尚未指定雲端音檔`, 'warning', { duration: 3200 });
             return;
           }
-          if (!state.music.cloudLoaded) {
-            await fetchCloudAudioList({ silent: true });
-            if (seq !== state.projects.cueExecSeq) return;
-          }
-          let cloudIdx = state.music.cloudTracks.findIndex((t) => t.name === audioCfg.value);
-          if (cloudIdx === -1) {
-            const cachedAudio = getIndexedCacheEntry('audio', audioCfg.value);
-            if (cachedAudio) {
-              const extMatch = audioCfg.value.match(/\.([a-z0-9]+)$/i);
-              state.music.cloudTracks.push({
-                name: audioCfg.value,
-                title: audioCfg.label || audioCfg.value.replace(/\.[^.]+$/, ''),
-                ext: extMatch ? extMatch[1].toUpperCase() : 'AUDIO',
-                sha: cachedAudio.sha || '',
-                size: cachedAudio.size || 0,
-                download_url: ''
-              });
-              cloudIdx = state.music.cloudTracks.length - 1;
-            }
-          }
+          const cloudIdx = await resolveCloudTrackIndexForCue(audioCfg, seq);
+          if (cloudIdx === -2 || seq !== state.projects.cueExecSeq) return;
           if (cloudIdx === -1) {
             showToast(`找不到雲端音檔「${audioCfg.value}」，可能尚未上傳或已刪除`, 'warning', { duration: 4500 });
             return;
           }
-          await playCloudTrack(cloudIdx, { fadeIn: false, autoPlay: true });
+          if (!shouldAutoPlay) {
+            state.projects.standbyCueId = cue.id;
+          }
+          await playCloudTrack(cloudIdx, { fadeIn: false, autoPlay: shouldAutoPlay });
         } else if (audioCfg.source === 'youtube') {
           const parsed = parseYouTubeInput(audioCfg.value);
           if (!parsed) {
@@ -9489,13 +10311,27 @@
             url: parsed.url,
             title: audioCfg.label || cue.title || 'YouTube 音樂'
           };
-          playYouTubeTrackObject(ytTrackObj, { fromCue: true, fadeIn: false });
+          if (!shouldAutoPlay) {
+            state.projects.standbyCueId = cue.id;
+          }
+          await playYouTubeTrackObject(ytTrackObj, { fromCue: true, fadeIn: false, autoPlay: shouldAutoPlay });
+        }
+
+        if (seq === state.projects.cueExecSeq) {
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
         }
       }
 
       function stepProjectCue(delta, { fromPresenter = false } = {}) {
         const proj = getActiveProject();
         if (!proj || proj.cues.length === 0) return;
+
+        // FR-13 Mode C: Two-step presenter advance (when active cue is in Standby, ArrowRight / Left-Swipe drops audio first)
+        if (delta > 0 && state.projects.presenterTwoStepEnabled && isActiveCueStandby()) {
+          triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
+          return;
+        }
 
         const currentIdx = proj.cues.findIndex((c) => c.id === state.projects.activeCueId);
         let nextIdx;
@@ -9545,6 +10381,7 @@
             id: generateProjectId(),
             name,
             updatedAt: getCurrentIsoWithOffset(),
+            settings: normalizeProjectSettings(),
             cues: []
           };
           state.projects.items.push(newProj);
@@ -9599,6 +10436,7 @@
           showToast('請先建立一個活動專案', 'warning', { duration: 2600 });
           return;
         }
+        const defaultAutoPlay = getActiveProjectSettings().defaultAutoPlay;
         state.projects.editingCueId = '__new__';
         state.projects.cueDraft = {
           id: generateCueId(),
@@ -9608,7 +10446,7 @@
             source: 'repo_audio',
             value: state.music.cloudTracks[0] ? state.music.cloudTracks[0].name : '',
             label: state.music.cloudTracks[0] ? state.music.cloudTracks[0].title : '',
-            autoPlay: true,
+            autoPlay: defaultAutoPlay,
             loop: 'off'
           }
         };
@@ -9617,7 +10455,10 @@
           state.projects.cueDraft.audio.autoPlay = false;
         }
         renderProjectsDrawer();
-        els.projectsScrollBody.scrollTop = els.projectsScrollBody.scrollHeight;
+        const editorEl = els.projectsEditSideCol ? els.projectsEditSideCol.querySelector('.cue-editor') : null;
+        if (editorEl && typeof editorEl.scrollIntoView === 'function') {
+          editorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       }
 
       function startEditCueEditor(cue) {
@@ -9636,6 +10477,12 @@
           }
         };
         renderProjectsDrawer();
+        if (window.innerWidth < 960) {
+          const editorEl = els.projectsEditSideCol ? els.projectsEditSideCol.querySelector('.cue-editor') : null;
+          if (editorEl && typeof editorEl.scrollIntoView === 'function') {
+            editorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
       }
 
       function cancelCueEditor() {
@@ -9718,6 +10565,7 @@
         const [removed] = proj.cues.splice(index, 1);
         if (removed && state.projects.activeCueId === removed.id) {
           state.projects.activeCueId = '';
+          state.projects.standbyCueId = '';
         }
         if (removed && state.projects.editingCueId === removed.id) {
           state.projects.editingCueId = null;
@@ -9936,10 +10784,11 @@
 
         const srcTabs = document.createElement('div');
         srcTabs.className = 'cue-source-tabs';
+        const projSettingsForEditor = getActiveProjectSettings();
         const sources = [
           { key: 'repo_audio', label: '雲端音檔' },
           { key: 'youtube', label: 'YouTube' },
-          { key: 'none', label: '無音樂淡出' }
+          { key: 'none', label: projSettingsForEditor.audioFade ? '無音樂淡出' : '無音樂直停' }
         ];
         sources.forEach((s) => {
           const btn = document.createElement('button');
@@ -9949,6 +10798,7 @@
           btn.style.fontSize = '11.5px';
           btn.textContent = s.label;
           btn.addEventListener('click', () => {
+            const prevSource = draft.audio.source;
             draft.audio.source = s.key;
             if (s.key === 'repo_audio') {
               const matched = state.music.cloudTracks.find((t) => t.name === draft.audio.value);
@@ -9956,7 +10806,9 @@
                 draft.audio.value = state.music.cloudTracks[0].name;
                 draft.audio.label = state.music.cloudTracks[0].title;
               }
-              draft.audio.autoPlay = true;
+              if (prevSource === 'none') {
+                draft.audio.autoPlay = getActiveProjectSettings().defaultAutoPlay;
+              }
             } else if (s.key === 'youtube') {
               if (state.music.cloudTracks.some((t) => t.name === draft.audio.value)) {
                 draft.audio.value = '';
@@ -9965,7 +10817,9 @@
               if (!draft.audio.value && state.music.ytTracks.length === 0) {
                 loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
               }
-              draft.audio.autoPlay = true;
+              if (prevSource === 'none') {
+                draft.audio.autoPlay = getActiveProjectSettings().defaultAutoPlay;
+              }
             } else {
               draft.audio.autoPlay = false;
             }
@@ -10080,7 +10934,9 @@
           hint.style.fontSize = '11.5px';
           hint.style.color = 'var(--text-secondary)';
           hint.style.lineHeight = '1.45';
-          hint.textContent = '切換至此步驟時，會自動將目前播放中的音樂以 1.8 秒平滑淡出並暫停。';
+          hint.textContent = projSettingsForEditor.audioFade
+            ? '切換至此步驟時，會自動將目前播放中的音樂以 1.8 秒平滑淡出並暫停。'
+            : '切換至此步驟時，會立即停止目前播放中的音樂（本專案已關閉淡入淡出）。';
           audioWrap.appendChild(hint);
         }
 
@@ -10097,7 +10953,7 @@
             draft.audio.autoPlay = e.target.checked;
           });
           const autoSpan = document.createElement('span');
-          autoSpan.textContent = '切步驟時自動播放';
+          autoSpan.textContent = '切步驟時自動播放（取消＝先出背板、音樂待命）';
           autoLbl.appendChild(autoChk);
           autoLbl.appendChild(autoSpan);
 
@@ -10153,11 +11009,356 @@
         return box;
       }
 
+      function applyDefaultAutoPlayToAllCues(autoPlayValue) {
+        const proj = getActiveProject();
+        if (!proj) return;
+        let updatedCount = 0;
+        proj.cues.forEach((cue) => {
+          if (cue.audio && cue.audio.source !== 'none') {
+            cue.audio.autoPlay = Boolean(autoPlayValue);
+            updatedCount += 1;
+          }
+        });
+        if (state.projects.cueDraft && state.projects.cueDraft.audio && state.projects.cueDraft.audio.source !== 'none') {
+          state.projects.cueDraft.audio.autoPlay = Boolean(autoPlayValue);
+        }
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+        const modeText = autoPlayValue ? '自動下音樂' : '先出背板、待命下音樂';
+        showToast(`已將本專案 ${updatedCount} 個音樂步驟套用為「${modeText}」（請記得儲存至雲端）`, 'success', { duration: 3000 });
+      }
+
+      function buildProjectSettingsCard(activeProj) {
+        const settings = normalizeProjectSettings(activeProj.settings);
+        activeProj.settings = settings;
+
+        const card = document.createElement('div');
+        card.className = 'projects-settings-card';
+
+        const heading = document.createElement('div');
+        heading.className = 'projects-settings-heading';
+        heading.textContent = '本專案行為設定';
+        card.appendChild(heading);
+
+        // 1. Default AutoPlay Mode
+        const autoBlock = document.createElement('div');
+        autoBlock.className = 'projects-setting-block';
+        const autoLabelRow = document.createElement('div');
+        autoLabelRow.className = 'projects-setting-label-row';
+        const autoLabel = document.createElement('span');
+        autoLabel.textContent = '步驟預設起播模式';
+        const applyAllBtn = document.createElement('button');
+        applyAllBtn.type = 'button';
+        applyAllBtn.className = 'music-mini-btn';
+        applyAllBtn.textContent = '套用至全部步驟';
+        applyAllBtn.title = '立即將此專案目前所有含音樂的步驟批次套用為所選起播模式';
+        applyAllBtn.disabled = activeProj.cues.length === 0;
+        applyAllBtn.addEventListener('click', () => {
+          applyDefaultAutoPlayToAllCues(activeProj.settings.defaultAutoPlay);
+        });
+        autoLabelRow.appendChild(autoLabel);
+        autoLabelRow.appendChild(applyAllBtn);
+
+        const autoSeg = document.createElement('div');
+        autoSeg.className = 'projects-seg-group';
+
+        const btnAuto = document.createElement('button');
+        btnAuto.type = 'button';
+        btnAuto.className = `projects-seg-btn${settings.defaultAutoPlay ? ' is-active' : ''}`;
+        btnAuto.textContent = '自動下音樂（朝會／典禮）';
+        btnAuto.addEventListener('click', () => {
+          if (activeProj.settings.defaultAutoPlay === true) return;
+          activeProj.settings.defaultAutoPlay = true;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+        });
+
+        const btnStandby = document.createElement('button');
+        btnStandby.type = 'button';
+        btnStandby.className = `projects-seg-btn${!settings.defaultAutoPlay ? ' is-active is-amber' : ''}`;
+        btnStandby.textContent = '先出背板、手動待命（才藝）';
+        btnStandby.addEventListener('click', () => {
+          if (activeProj.settings.defaultAutoPlay === false) return;
+          activeProj.settings.defaultAutoPlay = false;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+        });
+
+        autoSeg.appendChild(btnAuto);
+        autoSeg.appendChild(btnStandby);
+        autoBlock.appendChild(autoLabelRow);
+        autoBlock.appendChild(autoSeg);
+        card.appendChild(autoBlock);
+
+        // 2. Audio Fade Toggle
+        const fadeBlock = document.createElement('div');
+        fadeBlock.className = 'projects-setting-block';
+        const fadeLabelRow = document.createElement('div');
+        fadeLabelRow.className = 'projects-setting-label-row';
+        const fadeLabel = document.createElement('span');
+        fadeLabel.textContent = '音樂淡入淡出';
+        fadeLabelRow.appendChild(fadeLabel);
+
+        const fadeSeg = document.createElement('div');
+        fadeSeg.className = 'projects-seg-group';
+
+        const btnFadeOn = document.createElement('button');
+        btnFadeOn.type = 'button';
+        btnFadeOn.className = `projects-seg-btn${settings.audioFade ? ' is-active' : ''}`;
+        btnFadeOn.textContent = '開啟（平滑淡入淡出）';
+        btnFadeOn.addEventListener('click', () => {
+          if (activeProj.settings.audioFade === true) return;
+          activeProj.settings.audioFade = true;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+        });
+
+        const btnFadeOff = document.createElement('button');
+        btnFadeOff.type = 'button';
+        btnFadeOff.className = `projects-seg-btn${!settings.audioFade ? ' is-active is-amber' : ''}`;
+        btnFadeOff.textContent = '關閉（立即起播與停止）';
+        btnFadeOff.addEventListener('click', () => {
+          if (activeProj.settings.audioFade === false) return;
+          activeProj.settings.audioFade = false;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+        });
+
+        fadeSeg.appendChild(btnFadeOn);
+        fadeSeg.appendChild(btnFadeOff);
+        fadeBlock.appendChild(fadeLabelRow);
+        fadeBlock.appendChild(fadeSeg);
+        card.appendChild(fadeBlock);
+
+        return card;
+      }
+
+      function buildCueCardElement(cue, idx, activeProj, { isEdit, bgMap, cloudAudioMap, projSettings }) {
+        const isActive = state.projects.activeCueId === cue.id;
+        const isStandby = !isEdit && isCueInStandby(cue.id);
+        const isPlayingThis = !isEdit && isActive && state.music.isPlaying && cue.audio && cue.audio.source !== 'none';
+        const isEditingThis = isEdit && state.projects.editingCueId === cue.id;
+        const bgItem = cue.bgFilename ? bgMap.get(cue.bgFilename) : null;
+        const audioDesc = describeCueAudio(cue.audio, projSettings);
+
+        const card = document.createElement('div');
+        card.className = `cue-card${isStandby ? ' is-standby' : (isActive && !isEdit ? ' is-active' : '')}${isEdit ? ' is-edit' : ''}${isEditingThis ? ' is-editing' : ''}`;
+
+        const topWrap = isEdit ? document.createElement('div') : card;
+        if (isEdit) {
+          topWrap.className = 'cue-edit-top';
+          topWrap.title = '點擊此步驟於右側進行編輯';
+          topWrap.addEventListener('click', () => startEditCueEditor(cue));
+        }
+
+        const numEl = document.createElement('span');
+        numEl.className = 'cue-num';
+        numEl.textContent = String(idx + 1).padStart(2, '0');
+
+        const thumbEl = document.createElement('div');
+        thumbEl.className = 'cue-thumb';
+        if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+          const img = document.createElement('img');
+          img.src = DEFAULT_BACKDROP_URL;
+          img.alt = '內建預設背板';
+          img.loading = 'lazy';
+          thumbEl.appendChild(img);
+        } else if (bgItem) {
+          const img = document.createElement('img');
+          img.src = bgItem.download_url;
+          img.alt = cue.title;
+          img.loading = 'lazy';
+          thumbEl.appendChild(img);
+        } else if (cue.bgFilename) {
+          thumbEl.textContent = '找不到圖檔';
+        } else {
+          thumbEl.textContent = '沿用背板';
+        }
+
+        const bodyEl = document.createElement('div');
+        bodyEl.className = 'cue-body';
+
+        const titleRow = document.createElement('div');
+        titleRow.className = 'cue-title-row';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'cue-title';
+        titleEl.textContent = cue.title;
+        titleRow.appendChild(titleEl);
+
+        if (!isEdit && isStandby) {
+          const tag = document.createElement('span');
+          tag.className = 'cue-standby-tag';
+          tag.textContent = '待命';
+          titleRow.appendChild(tag);
+        } else if (!isEdit && isActive) {
+          const tag = document.createElement('span');
+          tag.className = 'cue-active-tag';
+          tag.textContent = isPlayingThis ? '播放中' : '執行中';
+          titleRow.appendChild(tag);
+        } else if (isEditingThis) {
+          const tag = document.createElement('span');
+          tag.className = 'cue-active-tag';
+          tag.textContent = '編輯中';
+          titleRow.appendChild(tag);
+        }
+
+        // FR-12 Lightweight Offline-Ready / Online-Required Indicator
+        const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
+        const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
+        const cueAudioSource = cue.audio ? cue.audio.source : 'none';
+        const hasCloudAudio = cueAudioSource === 'repo_audio' && Boolean(cue.audio.value);
+        const cueAudioTrack = hasCloudAudio ? cloudAudioMap.get(cue.audio.value) : null;
+        const audioCached = !hasCloudAudio || isMediaCached('audio', cue.audio.value, cueAudioTrack ? cueAudioTrack.sha : '');
+
+        if (cueAudioSource === 'youtube') {
+          const ytBadge = document.createElement('span');
+          ytBadge.className = 'offline-online-badge';
+          ytBadge.title = 'YouTube 曲目受平台限制無法離線快取，現場播放仍需保持網路連線';
+          ytBadge.textContent = '需連網';
+          titleRow.appendChild(ytBadge);
+        } else if ((hasCloudBg || hasCloudAudio) && bgCached && audioCached) {
+          const readyBadge = document.createElement('span');
+          readyBadge.className = 'offline-ready-badge';
+          readyBadge.title = '此步驟之背板與雲端音檔皆已寫入本機 IndexedDB，斷網可零延遲執行';
+          readyBadge.innerHTML = '<span class="offline-ready-dot" aria-hidden="true"></span>離線';
+          titleRow.appendChild(readyBadge);
+        }
+
+        const metaRow = document.createElement('div');
+        metaRow.className = 'cue-meta-row';
+        const pill = document.createElement('span');
+        pill.className = `cue-audio-pill ${audioDesc.cls}`;
+        pill.textContent = audioDesc.text;
+        metaRow.appendChild(pill);
+
+        bodyEl.appendChild(titleRow);
+        bodyEl.appendChild(metaRow);
+
+        topWrap.appendChild(numEl);
+        topWrap.appendChild(thumbEl);
+        topWrap.appendChild(bodyEl);
+
+        if (!isEdit) {
+          if (isStandby) {
+            const dropBtn = document.createElement('button');
+            dropBtn.type = 'button';
+            dropBtn.className = 'cue-drop-btn';
+            dropBtn.textContent = '▶ 下音樂';
+            dropBtn.title = '立即從 00:00 播放此步驟配樂（亦可直接再點一次卡片或按 Space）';
+            dropBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              triggerStandbyCueAudio({ fadeIn: false });
+            });
+            topWrap.appendChild(dropBtn);
+          } else {
+            const playInd = document.createElement('span');
+            playInd.className = 'cue-play-indicator';
+            playInd.innerHTML = isPlayingThis ? ICONS.musicNote : ICONS.play;
+            topWrap.appendChild(playInd);
+          }
+
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          const onRun = () => executeCue(cue, {
+            stepNumber: idx + 1,
+            totalSteps: activeProj.cues.length,
+            fromCardClick: true
+          });
+          card.addEventListener('click', onRun);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              onRun();
+            } else if (e.key === ' ') {
+              e.preventDefault();
+              if (state.projects.activeCueId === cue.id) {
+                togglePlayPause();
+              } else {
+                onRun();
+              }
+            }
+          });
+        } else {
+          card.appendChild(topWrap);
+
+          const ctrlRow = document.createElement('div');
+          ctrlRow.className = 'cue-edit-controls';
+
+          const leftGroup = document.createElement('div');
+          leftGroup.className = 'music-toolbar-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.className = 'music-mini-btn';
+          upBtn.textContent = '↑ 上移';
+          upBtn.disabled = idx === 0;
+          upBtn.addEventListener('click', () => moveCueOrder(idx, -1));
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.className = 'music-mini-btn';
+          downBtn.textContent = '↓ 下移';
+          downBtn.disabled = idx === activeProj.cues.length - 1;
+          downBtn.addEventListener('click', () => moveCueOrder(idx, 1));
+
+          const testBtn = document.createElement('button');
+          testBtn.type = 'button';
+          testBtn.className = 'music-mini-btn';
+          testBtn.textContent = '▶ 試播';
+          testBtn.addEventListener('click', () => executeCue(cue, { stepNumber: idx + 1, totalSteps: activeProj.cues.length }));
+
+          leftGroup.appendChild(upBtn);
+          leftGroup.appendChild(downBtn);
+          leftGroup.appendChild(testBtn);
+
+          const rightGroup = document.createElement('div');
+          rightGroup.className = 'music-toolbar-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = `music-mini-btn${isEditingThis ? ' music-mini-btn--primary' : ''}`;
+          editBtn.textContent = isEditingThis ? '編輯中' : '編輯';
+          editBtn.addEventListener('click', () => startEditCueEditor(cue));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'music-mini-btn music-mini-btn--danger';
+          delBtn.textContent = '刪除';
+          delBtn.addEventListener('click', () => deleteCueAt(idx));
+
+          rightGroup.appendChild(editBtn);
+          rightGroup.appendChild(delBtn);
+
+          ctrlRow.appendChild(leftGroup);
+          ctrlRow.appendChild(rightGroup);
+          card.appendChild(ctrlRow);
+        }
+
+        return card;
+      }
+
       function renderProjectsDrawer() {
         updateProjectsChromeUI();
-        const container = els.projectsScrollBody;
-        container.innerHTML = '';
 
+        const mode = state.projects.mode;
+        if (mode === 'control') {
+          return;
+        }
+
+        const isEdit = mode === 'edit';
+        const runContainer = els.projectsScrollBody;
+        const editListCol = els.projectsEditListCol;
+        const editSideCol = els.projectsEditSideCol;
+
+        if (isEdit) {
+          editListCol.innerHTML = '';
+          editSideCol.innerHTML = '';
+        } else {
+          runContainer.innerHTML = '';
+        }
+
+        const primaryTarget = isEdit ? editListCol : runContainer;
         const config = getConfig();
         if (!config.owner || !config.repo) {
           const box = document.createElement('div');
@@ -10170,7 +11371,7 @@
           btn.textContent = '前往系統設定';
           btn.addEventListener('click', () => openSettingsModal());
           box.appendChild(btn);
-          container.appendChild(box);
+          primaryTarget.appendChild(box);
           return;
         }
 
@@ -10178,238 +11379,124 @@
           const box = document.createElement('div');
           box.className = 'history-state-box';
           box.innerHTML = `${ICONS.spinner}<div>正在讀取專案情境包（projects.json）...</div>`;
-          container.appendChild(box);
+          primaryTarget.appendChild(box);
           return;
         }
 
         const activeProj = getActiveProject();
-        const isEdit = state.projects.mode === 'edit';
-
         if (!activeProj) {
           const box = document.createElement('div');
           box.className = 'history-state-box';
-          box.innerHTML = `${ICONS.playlistIcon}<div>尚未建立任何活動專案情境包。<br>建立專案（如「兒童朝會」）即可一鍵聯動背板與音樂！</div>`;
+          box.innerHTML = `${ICONS.playlistIcon}<div>尚未建立任何活動專案情境包。<br>建立專案（如「兒童朝會」、「才藝發表會」）即可一鍵聯動背板與音樂！</div>`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn btn-primary';
           btn.style.flex = '0 0 auto';
           btn.textContent = '建立第一個活動專案';
           btn.addEventListener('click', () => {
-            state.projects.mode = 'edit';
+            setProjectsMode('edit');
             openProjectNameForm('new');
-            renderProjectsDrawer();
           });
           box.appendChild(btn);
-          container.appendChild(box);
+          primaryTarget.appendChild(box);
           return;
         }
 
         const bgMap = new Map(state.historyItems.map((item) => [item.name, item]));
         const cloudAudioMap = new Map(state.music.cloudTracks.map((track) => [track.name, track]));
+        const projSettings = normalizeProjectSettings(activeProj.settings);
 
-        if (activeProj.cues.length === 0 && !state.projects.editingCueId) {
+        if (!isEdit) {
+          if (activeProj.cues.length === 0) {
+            const box = document.createElement('div');
+            box.className = 'history-state-box';
+            box.innerHTML = `${ICONS.playlistIcon}<div>專案「${activeProj.name}」目前尚無流程步驟。</div>`;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-primary';
+            btn.style.flex = '0 0 auto';
+            btn.textContent = '＋ 前往編輯並新增步驟';
+            btn.addEventListener('click', () => {
+              setProjectsMode('edit');
+              startAddCueEditor();
+            });
+            box.appendChild(btn);
+            runContainer.appendChild(box);
+            return;
+          }
+
+          const fragment = document.createDocumentFragment();
+          activeProj.cues.forEach((cue, idx) => {
+            fragment.appendChild(buildCueCardElement(cue, idx, activeProj, {
+              isEdit: false,
+              bgMap,
+              cloudAudioMap,
+              projSettings
+            }));
+          });
+          runContainer.appendChild(fragment);
+          return;
+        }
+
+        // Edit Mode: 2-Column Workbench (Left = Cue List, Right = Project Settings + Cue Editor)
+        if (activeProj.cues.length === 0) {
           const box = document.createElement('div');
           box.className = 'history-state-box';
-          box.innerHTML = `${ICONS.playlistIcon}<div>專案「${activeProj.name}」目前尚無流程步驟。</div>`;
+          box.innerHTML = `${ICONS.playlistIcon}<div>專案「${activeProj.name}」尚無流程步驟。<br>請先確認右側專案設定，再新增第一個節目步驟。</div>`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'btn btn-primary';
           btn.style.flex = '0 0 auto';
           btn.textContent = '＋ 新增第一個流程步驟';
-          btn.addEventListener('click', () => {
-            state.projects.mode = 'edit';
-            startAddCueEditor();
-          });
+          btn.addEventListener('click', startAddCueEditor);
           box.appendChild(btn);
-          container.appendChild(box);
-          return;
+          editListCol.appendChild(box);
+        } else {
+          const listFrag = document.createDocumentFragment();
+          activeProj.cues.forEach((cue, idx) => {
+            listFrag.appendChild(buildCueCardElement(cue, idx, activeProj, {
+              isEdit: true,
+              bgMap,
+              cloudAudioMap,
+              projSettings
+            }));
+          });
+          editListCol.appendChild(listFrag);
         }
 
-        const fragment = document.createDocumentFragment();
-
-        activeProj.cues.forEach((cue, idx) => {
-          if (isEdit && state.projects.editingCueId === cue.id) {
-            fragment.appendChild(buildCueEditorElement());
-            return;
-          }
-
-          const isActive = state.projects.activeCueId === cue.id;
-          const bgItem = cue.bgFilename ? bgMap.get(cue.bgFilename) : null;
-          const audioDesc = describeCueAudio(cue.audio);
-
-          const card = document.createElement('div');
-          card.className = `cue-card${isActive ? ' is-active' : ''}${isEdit ? ' is-edit' : ''}`;
-
-          const topWrap = isEdit ? document.createElement('div') : card;
-          if (isEdit) topWrap.className = 'cue-edit-top';
-
-          const numEl = document.createElement('span');
-          numEl.className = 'cue-num';
-          numEl.textContent = String(idx + 1).padStart(2, '0');
-
-          const thumbEl = document.createElement('div');
-          thumbEl.className = 'cue-thumb';
-          if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
-            const img = document.createElement('img');
-            img.src = DEFAULT_BACKDROP_URL;
-            img.alt = '內建預設背板';
-            img.loading = 'lazy';
-            thumbEl.appendChild(img);
-          } else if (bgItem) {
-            const img = document.createElement('img');
-            img.src = bgItem.download_url;
-            img.alt = cue.title;
-            img.loading = 'lazy';
-            thumbEl.appendChild(img);
-          } else if (cue.bgFilename) {
-            thumbEl.textContent = '找不到圖檔';
-          } else {
-            thumbEl.textContent = '沿用背板';
-          }
-
-          const bodyEl = document.createElement('div');
-          bodyEl.className = 'cue-body';
-
-          const titleRow = document.createElement('div');
-          titleRow.className = 'cue-title-row';
-
-          const titleEl = document.createElement('div');
-          titleEl.className = 'cue-title';
-          titleEl.textContent = cue.title;
-          titleRow.appendChild(titleEl);
-
-          if (isActive) {
-            const tag = document.createElement('span');
-            tag.className = 'cue-active-tag';
-            tag.textContent = '執行中';
-            titleRow.appendChild(tag);
-          }
-
-          // FR-12 Lightweight Offline-Ready / Online-Required Indicator
-          const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
-          const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
-          const cueAudioSource = cue.audio ? cue.audio.source : 'none';
-          const hasCloudAudio = cueAudioSource === 'repo_audio' && Boolean(cue.audio.value);
-          const cueAudioTrack = hasCloudAudio ? cloudAudioMap.get(cue.audio.value) : null;
-          const audioCached = !hasCloudAudio || isMediaCached('audio', cue.audio.value, cueAudioTrack ? cueAudioTrack.sha : '');
-
-          if (cueAudioSource === 'youtube') {
-            const ytBadge = document.createElement('span');
-            ytBadge.className = 'offline-online-badge';
-            ytBadge.title = 'YouTube 曲目受平台限制無法離線快取，現場播放仍需保持網路連線';
-            ytBadge.textContent = '需連網';
-            titleRow.appendChild(ytBadge);
-          } else if ((hasCloudBg || hasCloudAudio) && bgCached && audioCached) {
-            const readyBadge = document.createElement('span');
-            readyBadge.className = 'offline-ready-badge';
-            readyBadge.title = '此步驟之背板與雲端音檔皆已寫入本機 IndexedDB，斷網可零延遲執行';
-            readyBadge.innerHTML = '<span class="offline-ready-dot" aria-hidden="true"></span>離線';
-            titleRow.appendChild(readyBadge);
-          }
-
-          const metaRow = document.createElement('div');
-          metaRow.className = 'cue-meta-row';
-          const pill = document.createElement('span');
-          pill.className = `cue-audio-pill ${audioDesc.cls}`;
-          pill.textContent = audioDesc.text;
-          metaRow.appendChild(pill);
-
-          bodyEl.appendChild(titleRow);
-          bodyEl.appendChild(metaRow);
-
-          topWrap.appendChild(numEl);
-          topWrap.appendChild(thumbEl);
-          topWrap.appendChild(bodyEl);
-
-          if (!isEdit) {
-            const playInd = document.createElement('span');
-            playInd.className = 'cue-play-indicator';
-            playInd.innerHTML = ICONS.play;
-            topWrap.appendChild(playInd);
-
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            const onRun = () => executeCue(cue, { stepNumber: idx + 1, totalSteps: activeProj.cues.length });
-            card.addEventListener('click', onRun);
-            card.addEventListener('keydown', (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onRun();
-              }
-            });
-          } else {
-            card.appendChild(topWrap);
-
-            const ctrlRow = document.createElement('div');
-            ctrlRow.className = 'cue-edit-controls';
-
-            const leftGroup = document.createElement('div');
-            leftGroup.className = 'music-toolbar-actions';
-
-            const upBtn = document.createElement('button');
-            upBtn.type = 'button';
-            upBtn.className = 'music-mini-btn';
-            upBtn.textContent = '↑ 上移';
-            upBtn.disabled = idx === 0;
-            upBtn.addEventListener('click', () => moveCueOrder(idx, -1));
-
-            const downBtn = document.createElement('button');
-            downBtn.type = 'button';
-            downBtn.className = 'music-mini-btn';
-            downBtn.textContent = '↓ 下移';
-            downBtn.disabled = idx === activeProj.cues.length - 1;
-            downBtn.addEventListener('click', () => moveCueOrder(idx, 1));
-
-            const testBtn = document.createElement('button');
-            testBtn.type = 'button';
-            testBtn.className = 'music-mini-btn';
-            testBtn.textContent = '▶ 試播';
-            testBtn.addEventListener('click', () => executeCue(cue, { stepNumber: idx + 1, totalSteps: activeProj.cues.length }));
-
-            leftGroup.appendChild(upBtn);
-            leftGroup.appendChild(downBtn);
-            leftGroup.appendChild(testBtn);
-
-            const rightGroup = document.createElement('div');
-            rightGroup.className = 'music-toolbar-actions';
-
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'music-mini-btn';
-            editBtn.textContent = '編輯';
-            editBtn.addEventListener('click', () => startEditCueEditor(cue));
-
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'music-mini-btn music-mini-btn--danger';
-            delBtn.textContent = '刪除';
-            delBtn.addEventListener('click', () => deleteCueAt(idx));
-
-            rightGroup.appendChild(editBtn);
-            rightGroup.appendChild(delBtn);
-
-            ctrlRow.appendChild(leftGroup);
-            ctrlRow.appendChild(rightGroup);
-            card.appendChild(ctrlRow);
-          }
-
-          fragment.appendChild(card);
-        });
-
-        if (isEdit && state.projects.editingCueId === '__new__') {
-          fragment.appendChild(buildCueEditorElement());
+        // Right column: Project Behavior Settings Card + Cue Editor Form (or prompt)
+        editSideCol.appendChild(buildProjectSettingsCard(activeProj));
+        if (state.projects.editingCueId && state.projects.cueDraft) {
+          editSideCol.appendChild(buildCueEditorElement());
+        } else {
+          const hintBox = document.createElement('div');
+          hintBox.className = 'projects-edit-empty-hint';
+          const hintText = document.createElement('div');
+          hintText.textContent = '點選左側任一流程步驟即可在此編輯背板與配樂，或點擊下方按鈕新增步驟。';
+          const quickAddBtn = document.createElement('button');
+          quickAddBtn.type = 'button';
+          quickAddBtn.className = 'music-pill-btn is-active';
+          quickAddBtn.style.height = '30px';
+          quickAddBtn.textContent = '＋ 新增流程步驟';
+          quickAddBtn.addEventListener('click', startAddCueEditor);
+          hintBox.appendChild(hintText);
+          hintBox.appendChild(quickAddBtn);
+          editSideCol.appendChild(hintBox);
         }
-
-        container.appendChild(fragment);
       }
 
-      function toggleProjectsEditMode() {
+      function setProjectsMode(nextMode) {
+        const target = ['run', 'control', 'edit'].includes(nextMode) ? nextMode : 'run';
+        if (state.projects.mode === target) return;
         clearProjectDeleteConfirmation();
+        clearOfflineCacheConfirmState();
         closeProjectNameForm();
-        state.projects.editingCueId = null;
-        state.projects.cueDraft = null;
-        state.projects.mode = state.projects.mode === 'edit' ? 'run' : 'edit';
-        if (state.projects.mode === 'edit') {
+        if (target !== 'edit') {
+          state.projects.editingCueId = null;
+          state.projects.cueDraft = null;
+        }
+        state.projects.mode = target;
+        if (target === 'edit') {
           if (state.historyItems.length === 0) fetchBgImagesList({ silent: true });
           if (!state.music.cloudLoading) fetchCloudAudioList({ silent: true });
           if (state.music.ytTracks.length === 0) loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
@@ -11180,13 +12267,13 @@
             return;
           }
 
-          // 4. One-finger double-tap -> Smooth 1.8s audio fade out / fade in (replaces V)
+          // 4. One-finger double-tap -> Audio fade out / fade in (or instant toggle if project fade disabled)
           if (duration <= TAP_MAX_MS && move <= TAP_MAX_MOVE_PX) {
             const now = Date.now();
             const tapDist = Math.hypot(endX - lastTapX, endY - lastTapY);
             if (lastTapTime > 0 && (now - lastTapTime) <= DOUBLE_TAP_WINDOW_MS && tapDist <= DOUBLE_TAP_MAX_DIST_PX) {
               lastTapTime = 0;
-              toggleFadeAction();
+              toggleFadeAction({ respectProjectSetting: true });
             } else {
               lastTapTime = now;
               lastTapX = endX;
@@ -11218,14 +12305,19 @@
           }
         });
 
-        // Projects Drawer Events (FR-08)
+        // Projects Drawer Events (FR-08 / FR-13)
         els.closeProjectsBtn.addEventListener('click', closeProjectsDrawer);
         els.projectsDrawerModal.addEventListener('click', (e) => {
           if (e.target === els.projectsDrawerModal) {
             closeProjectsDrawer();
           }
         });
-        els.projectsModeToggleBtn.addEventListener('click', toggleProjectsEditMode);
+        els.projectsTabRun.addEventListener('click', () => setProjectsMode('run'));
+        els.projectsTabControl.addEventListener('click', () => setProjectsMode('control'));
+        els.projectsTabEdit.addEventListener('click', () => setProjectsMode('edit'));
+        els.runStageStatusChip.addEventListener('click', () => setProjectsMode('control'));
+        els.runOfflineStatusChip.addEventListener('click', () => setProjectsMode('control'));
+        els.runProjectModeChip.addEventListener('click', () => setProjectsMode('edit'));
         els.refreshProjectsBtn.addEventListener('click', () => {
           if (state.projects.isDirty) {
             showToast('目前有未儲存的變更，已先重新讀取雲端資料覆蓋', 'warning', { duration: 3000 });
@@ -11269,6 +12361,18 @@
             { duration: 2400 }
           );
         });
+        els.presenterTwoStepCheckbox.addEventListener('change', (e) => {
+          state.projects.presenterTwoStepEnabled = e.target.checked;
+          storage.set(PROJECT_STORAGE_KEYS.PRESENTER_TWO_STEP, state.projects.presenterTwoStepEnabled ? '1' : '0');
+          updateProjectsChromeUI();
+          showToast(
+            state.projects.presenterTwoStepEnabled
+              ? '已啟用兩段式推進：待命時按 → / 左滑將先下音樂'
+              : '已關閉兩段式推進：方向鍵僅切換節目卡片',
+            'success',
+            { duration: 2600 }
+          );
+        });
         els.gestureControlCheckbox.addEventListener('change', (e) => {
           state.gestureControlEnabled = e.target.checked;
           storage.set(PROJECT_STORAGE_KEYS.GESTURE_CONTROL, state.gestureControlEnabled ? '1' : '0');
@@ -11292,6 +12396,7 @@
           );
         });
         els.projectsBlackoutBtn.addEventListener('click', toggleBlackout);
+        els.controlBlackoutBtn.addEventListener('click', toggleBlackout);
         els.openStageFromProjectsBtn.addEventListener('click', openStageWindow);
         els.newProjectBtn.addEventListener('click', () => openProjectNameForm('new'));
         els.renameProjectBtn.addEventListener('click', () => openProjectNameForm('rename'));
@@ -11304,7 +12409,8 @@
 
         // Projects Run-Mode Quick Audio Bar Events
         els.projectsQuickPlayBtn.addEventListener('click', togglePlayPause);
-        els.projectsQuickFadeBtn.addEventListener('click', toggleFadeAction);
+        els.projectsQuickRestartBtn.addEventListener('click', restartCurrentTrack);
+        els.projectsQuickFadeBtn.addEventListener('click', () => toggleFadeAction({ respectProjectSetting: true }));
         els.projectsQuickMuteBtn.addEventListener('click', toggleMute);
         els.projectsQuickVolSlider.addEventListener('input', (e) => {
           setMusicVolume(Number(e.target.value), { persist: true, cancelFade: true });
@@ -11402,12 +12508,15 @@
           if (state.music.activeSource !== 'local' && state.music.activeSource !== 'cloud') return;
           state.music.isPlaying = true;
           state.music.isBuffering = false;
+          state.projects.standbyCueId = '';
           updateMusicUI();
+          syncRunCueCardsIfVisible();
         });
         els.localAudioPlayer.addEventListener('pause', () => {
           if (state.music.activeSource !== 'local' && state.music.activeSource !== 'cloud') return;
           state.music.isPlaying = false;
           updateMusicUI();
+          syncRunCueCardsIfVisible();
         });
         els.localAudioPlayer.addEventListener('waiting', () => {
           if (state.music.activeSource !== 'cloud') return;
@@ -11418,7 +12527,9 @@
           if (state.music.activeSource !== 'cloud' && state.music.activeSource !== 'local') return;
           state.music.isPlaying = true;
           state.music.isBuffering = false;
+          state.projects.standbyCueId = '';
           updateMusicUI();
+          syncRunCueCardsIfVisible();
         });
         els.localAudioPlayer.addEventListener('timeupdate', updateLocalProgressUI);
         els.localAudioPlayer.addEventListener('loadedmetadata', updateLocalProgressUI);
@@ -11435,6 +12546,7 @@
             } else {
               m.isPlaying = false;
               updateMusicUI();
+              syncRunCueCardsIfVisible();
             }
           } else if (m.activeSource === 'cloud') {
             if (m.cloudTracks.length === 0) return;
@@ -11445,6 +12557,7 @@
             } else {
               m.isPlaying = false;
               updateMusicUI();
+              syncRunCueCardsIfVisible();
             }
           }
         });
@@ -11522,12 +12635,12 @@
           const isInteractiveFocused = ['BUTTON', 'A'].includes(tag) || (activeEl && activeEl.getAttribute('role') === 'button');
           const hasAnyAudio = Boolean(state.music.activeSource) || state.music.cloudTracks.length > 0 || state.music.ytTracks.length > 0 || state.music.localTracks.length > 0;
 
-          if (e.key === ' ' && !isInteractiveFocused && (state.music.activeSource || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
+          if (e.key === ' ' && !isInteractiveFocused && (state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
             togglePlayPause();
-          } else if ((e.key === 'v' || e.key === 'V') && (state.music.activeSource || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
+          } else if ((e.key === 'v' || e.key === 'V') && (state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
-            toggleFadeAction();
+            toggleFadeAction({ respectProjectSetting: true });
           } else if ((e.key === 'm' || e.key === 'M') && (state.music.activeSource || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             toggleMute();
@@ -11571,6 +12684,7 @@
         bootstrapDetectedConfig();
         loadMusicPreferencesFromStorage();
         state.silentMode = storage.get(PROJECT_STORAGE_KEYS.SILENT_MODE) === '1';
+        state.projects.presenterTwoStepEnabled = storage.get(PROJECT_STORAGE_KEYS.PRESENTER_TWO_STEP) === '1';
         const savedGesturePref = storage.get(PROJECT_STORAGE_KEYS.GESTURE_CONTROL);
         state.gestureControlEnabled = savedGesturePref === ''
           ? isLikelyTouchDevice()
