@@ -93,6 +93,68 @@
       opacity: 1;
     }
 
+    /* Fullscreen Stage Video Layer (FR-14: Local Video & YouTube Video) */
+    .stage-video-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background-color: #000000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+      overflow: hidden;
+    }
+
+    .stage-video-layer.is-visible {
+      opacity: 1;
+    }
+
+    .stage-video-el {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background-color: #000000;
+      display: none;
+      pointer-events: none;
+    }
+
+    .stage-video-el.is-active {
+      display: block;
+    }
+
+    .stage-yt-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      display: none;
+    }
+
+    .stage-yt-wrap.is-active {
+      display: block;
+    }
+
+    .stage-yt-host,
+    .stage-yt-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .stage-yt-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+
     /* Smooth Stage Blackout Overlay (FR-09 / FR-10) */
     .stage-blackout {
       position: absolute;
@@ -2929,6 +2991,85 @@
       color: var(--text-secondary);
     }
 
+    .cue-audio-pill.is-local-video {
+      background: rgba(168, 85, 247, 0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.36);
+    }
+
+    .cue-audio-pill.is-yt-video {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.36);
+    }
+
+    .cue-video-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: calc(10px * var(--drawer-scale, 1));
+      font-weight: 600;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .cue-video-badge.is-ready {
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+    }
+
+    .cue-video-badge.is-missing {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+
+    .cue-mount-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: calc(26px * var(--drawer-scale, 1));
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      background: rgba(168, 85, 247, 0.22);
+      color: #e9d5ff;
+      font-size: calc(11px * var(--drawer-scale, 1));
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .cue-mount-btn:hover {
+      background: rgba(168, 85, 247, 0.36);
+      border-color: rgba(192, 132, 252, 0.85);
+      color: #ffffff;
+    }
+
+    .cue-mount-btn.is-missing {
+      border-color: rgba(245, 158, 11, 0.72);
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+    }
+
+    .cue-mount-btn.is-missing:hover {
+      background: rgba(245, 158, 11, 0.36);
+      color: #ffffff;
+    }
+
+    .cue-card-actions-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
     .cue-play-indicator {
       flex-shrink: 0;
       width: 28px;
@@ -3061,7 +3202,116 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .cue-source-tabs--video {
+      grid-template-columns: repeat(2, 1fr);
       margin-bottom: 8px;
+    }
+
+    .cue-local-video-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid rgba(168, 85, 247, 0.28);
+      margin-bottom: 6px;
+    }
+
+    .cue-local-video-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cue-local-video-meta {
+      font-size: calc(11.5px * var(--drawer-scale, 1));
+      color: var(--text-secondary);
+      line-height: 1.4;
+      word-break: break-all;
+    }
+
+    .cue-local-video-meta.is-ready {
+      color: #86efac;
+    }
+
+    .projects-quick-video-row {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .projects-quick-video-row.is-visible {
+      display: flex;
+    }
+
+    .projects-quick-video-time {
+      flex-shrink: 0;
+      font-size: calc(11px * var(--drawer-scale, 1));
+      color: #d8b4fe;
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    .projects-quick-track.is-video {
+      color: #e9d5ff;
+      font-weight: 600;
+    }
+
+    .projects-video-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .projects-video-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .projects-video-check-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .projects-video-check-title {
+      font-size: calc(12px * var(--drawer-scale, 1));
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-video-check-sub {
+      font-size: calc(11px * var(--drawer-scale, 1));
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .projects-video-check-sub.is-ready {
+      color: #86efac;
+    }
+
+    .projects-video-check-sub.is-missing {
+      color: #fde68a;
     }
 
     .cue-editor-options {
@@ -3475,10 +3725,17 @@
   </style>
 </head>
 <body>
-  <!-- Backdrop Stage (Dual-layer for seamless fade transitions) -->
+  <!-- Backdrop Stage (Dual-layer for seamless fade transitions + FR-14 Fullscreen Video Layer) -->
   <main class="stage" id="stage" aria-label="活動背板展示區">
     <img class="backdrop-img" id="backdropA" alt="" decoding="async">
     <img class="backdrop-img" id="backdropB" alt="" decoding="async">
+    <div class="stage-video-layer" id="stageVideoLayer" aria-hidden="true">
+      <video class="stage-video-el" id="stageVideoPlayer" playsinline preload="auto"></video>
+      <div class="stage-yt-wrap" id="stageYtWrap">
+        <div class="stage-yt-host" id="stageYtHost"></div>
+        <div class="stage-yt-shield" id="stageYtShield" aria-hidden="true"></div>
+      </div>
+    </div>
     <div class="stage-blackout" id="stageBlackout" aria-hidden="true"></div>
   </main>
 
@@ -3500,6 +3757,7 @@
   <input type="file" id="fileInput" class="sr-only" accept="image/*" multiple aria-hidden="true">
   <input type="file" id="audioFileInput" class="sr-only" accept="audio/*" multiple aria-hidden="true">
   <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" aria-hidden="true">
+  <input type="file" id="cueVideoFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
 
   <!-- Toast Container -->
@@ -3852,6 +4110,12 @@
           </div>
         </div>
 
+        <!-- Local Video Mount Checklist Card (FR-14, shown when active project has local_video cues) -->
+        <div class="projects-control-card" id="localVideoControlCard" style="display:none;">
+          <div class="projects-control-card-title" id="localVideoControlTitle">本機影片掛載檢查</div>
+          <div class="projects-video-checklist" id="localVideoControlList"></div>
+        </div>
+
         <!-- Offline Preload & Cache Control Card (FR-12) -->
         <div class="projects-control-card">
           <div class="projects-control-card-title">離線預載與快取管理</div>
@@ -3926,7 +4190,7 @@
         <div class="projects-edit-side-col" id="projectsEditSideCol"></div>
       </div>
 
-      <!-- Run-Mode Bottom Quick Audio Controls -->
+      <!-- Run-Mode Bottom Quick Audio / Video Controls -->
       <div class="projects-quick-audio" id="projectsQuickAudio">
         <div class="projects-quick-top">
           <div class="projects-quick-track" id="projectsQuickTrack">目前無播放音樂</div>
@@ -3935,8 +4199,13 @@
               <span id="projectsQuickPlayIcon" aria-hidden="true"></span>
             </button>
             <button type="button" class="music-mini-btn" id="projectsQuickRestartBtn" title="從 00:00 立即重頭播放（學生失誤喊卡救場）">↺ 重頭</button>
+            <button type="button" class="music-mini-btn music-mini-btn--danger" id="projectsQuickStopVideoBtn" style="display:none;" title="立即停止影片並淡出退回靜態背板">⏹ 回背板</button>
             <button type="button" class="music-mini-btn" id="projectsQuickFadeBtn" title="1.8 秒平滑淡出暫停或淡入播放 (V)">淡出暫停</button>
           </div>
+        </div>
+        <div class="projects-quick-video-row" id="projectsQuickVideoRow">
+          <input type="range" class="music-range" id="projectsQuickVideoSeek" min="0" max="100" value="0" step="0.5" aria-label="影片播放進度" disabled>
+          <span class="projects-quick-video-time" id="projectsQuickVideoTime">--:-- / --:--</span>
         </div>
         <div class="music-volume-row">
           <button type="button" class="icon-btn" id="projectsQuickMuteBtn" title="靜音 / 取消靜音 (M)" aria-label="切換靜音" style="width:26px;height:26px;">
@@ -4244,6 +4513,11 @@
           document.getElementById('backdropA'),
           document.getElementById('backdropB')
         ],
+        stageVideoLayer: document.getElementById('stageVideoLayer'),
+        stageVideoPlayer: document.getElementById('stageVideoPlayer'),
+        stageYtWrap: document.getElementById('stageYtWrap'),
+        stageYtHost: document.getElementById('stageYtHost'),
+        stageYtShield: document.getElementById('stageYtShield'),
         stageBlackout: document.getElementById('stageBlackout'),
         stageModeHint: document.getElementById('stageModeHint'),
         emptyState: document.getElementById('emptyState'),
@@ -4251,6 +4525,7 @@
         fileInput: document.getElementById('fileInput'),
         audioFileInput: document.getElementById('audioFileInput'),
         cloudAudioFileInput: document.getElementById('cloudAudioFileInput'),
+        cueVideoFileInput: document.getElementById('cueVideoFileInput'),
         localAudioPlayer: document.getElementById('localAudioPlayer'),
         toastContainer: document.getElementById('toastContainer'),
         dockHotzone: document.getElementById('dockHotzone'),
@@ -4343,6 +4618,9 @@
         projectsBlackoutBtn: document.getElementById('projectsBlackoutBtn'),
         controlBlackoutBtn: document.getElementById('controlBlackoutBtn'),
         openStageFromProjectsBtn: document.getElementById('openStageFromProjectsBtn'),
+        localVideoControlCard: document.getElementById('localVideoControlCard'),
+        localVideoControlTitle: document.getElementById('localVideoControlTitle'),
+        localVideoControlList: document.getElementById('localVideoControlList'),
         projectsOfflineBox: document.getElementById('projectsOfflineBox'),
         offlineCacheStatus: document.getElementById('offlineCacheStatus'),
         offlineCacheStatusText: document.getElementById('offlineCacheStatusText'),
@@ -4376,7 +4654,11 @@
         projectsQuickPlayBtn: document.getElementById('projectsQuickPlayBtn'),
         projectsQuickPlayIcon: document.getElementById('projectsQuickPlayIcon'),
         projectsQuickRestartBtn: document.getElementById('projectsQuickRestartBtn'),
+        projectsQuickStopVideoBtn: document.getElementById('projectsQuickStopVideoBtn'),
         projectsQuickFadeBtn: document.getElementById('projectsQuickFadeBtn'),
+        projectsQuickVideoRow: document.getElementById('projectsQuickVideoRow'),
+        projectsQuickVideoSeek: document.getElementById('projectsQuickVideoSeek'),
+        projectsQuickVideoTime: document.getElementById('projectsQuickVideoTime'),
         projectsQuickMuteBtn: document.getElementById('projectsQuickMuteBtn'),
         projectsQuickMuteIcon: document.getElementById('projectsQuickMuteIcon'),
         projectsQuickVolSlider: document.getElementById('projectsQuickVolSlider'),
@@ -4486,6 +4768,35 @@
           ytSyncBusy: false,
           localTracks: [],
           localCurrentIndex: -1
+        },
+        ytIframeApiPromise: null,
+        video: {
+          localMounts: new Map(), // cueId -> { file, objectUrl, name, size, duration, mountToken }
+          pendingMountCueId: '',
+          pendingMountForDraft: false,
+          activeCueId: '',
+          source: 'none', // 'none' | 'local_video' | 'youtube_video'
+          label: '',
+          value: '',
+          endAction: 'back_to_bg', // 'back_to_bg' | 'hold_last_frame' | 'blackout'
+          status: 'idle', // 'idle' | 'standby' | 'loading' | 'playing' | 'paused' | 'ended' | 'error'
+          isVisible: false,
+          isRemote: false,
+          currentTime: 0,
+          duration: 0,
+          isSeeking: false,
+          mountToken: '',
+          stageYtPlayer: null,
+          stageYtReady: false,
+          stageYtPromise: null,
+          stageYtVideoId: '',
+          stageYtPollId: null,
+          stageLocalObjectUrl: null,
+          stageLocalMountToken: '',
+          stageTelemetryTimerId: null,
+          stageAudioUnlocked: false,
+          endHideTimerId: null,
+          playSeq: 0
         },
         projects: {
           items: [],
@@ -5068,6 +5379,10 @@
                 missingRemote: !remote
               });
             }
+          }
+
+          if (cue.video && cue.video.source === 'youtube_video') {
+            result.youtubeCueCount += 1;
           }
         });
 
@@ -5913,7 +6228,17 @@
         }
         if (changed) {
           updateStageSyncUI();
+          if (!isStageWindowConnected() && state.video.isRemote) {
+            handleStageWindowDisconnectedDuringVideo();
+          }
         }
+      }
+
+      function isStageWindowConnected() {
+        if (IS_STAGE_MODE) return false;
+        const count = state.stageSync.clients.size;
+        const hasPopup = Boolean(state.stageSync.popupRef && !state.stageSync.popupRef.closed);
+        return count > 0 || hasPopup;
       }
 
       function updateStageSyncUI() {
@@ -5969,6 +6294,8 @@
                 }
               });
             }
+          } else if (msg.type === 'VIDEO_CMD') {
+            handleStageVideoCommand(msg);
           }
           return;
         }
@@ -5979,17 +6306,29 @@
             state.stageSync.clients.set(msg.clientId, Date.now());
             updateStageSyncUI();
           }
+          if (typeof msg.audioUnlocked === 'boolean') {
+            state.video.stageAudioUnlocked = msg.audioUnlocked;
+          }
           broadcastStageSync();
+          syncActiveVideoToConnectedStage();
         } else if (msg.type === 'STAGE_PING') {
           if (msg.clientId) {
             state.stageSync.clients.set(msg.clientId, Date.now());
             updateStageSyncUI();
           }
+          if (typeof msg.audioUnlocked === 'boolean') {
+            state.video.stageAudioUnlocked = msg.audioUnlocked;
+          }
         } else if (msg.type === 'STAGE_BYE') {
           if (msg.clientId) {
             state.stageSync.clients.delete(msg.clientId);
             updateStageSyncUI();
+            if (!isStageWindowConnected() && state.video.isRemote) {
+              handleStageWindowDisconnectedDuringVideo();
+            }
           }
+        } else if (msg.type === 'STAGE_VIDEO_STATE' || msg.type === 'STAGE_VIDEO_EVENT') {
+          handleControllerStageVideoReport(msg);
         }
       }
 
@@ -6076,7 +6415,20 @@
         });
         state.stageSync.hintTimerId = window.setTimeout(hideStageModeHint, 5500);
 
+        const markStageAudioUnlocked = () => {
+          if (!state.video.stageAudioUnlocked) {
+            state.video.stageAudioUnlocked = true;
+            sendStageMessage({
+              type: 'STAGE_PING',
+              clientId: state.stageSync.clientId,
+              audioUnlocked: true
+            });
+          }
+        };
+
+        document.addEventListener('pointerdown', markStageAudioUnlocked, { passive: true });
         document.addEventListener('dblclick', () => {
+          markStageAudioUnlocked();
           hideStageModeHint();
           toggleFullscreen();
         });
@@ -6086,6 +6438,8 @@
         document.addEventListener('webkitfullscreenchange', () => {
           if (getFullscreenElement()) hideStageModeHint();
         });
+
+        bindStageVideoElementEvents();
 
         // Fast cursor auto-hide in pure projection mode
         const resetStageCursor = () => {
@@ -6100,12 +6454,21 @@
         resetStageCursor();
 
         // Handshake with controller window
-        sendStageMessage({ type: 'STAGE_HELLO', clientId: state.stageSync.clientId });
+        sendStageMessage({
+          type: 'STAGE_HELLO',
+          clientId: state.stageSync.clientId,
+          audioUnlocked: state.video.stageAudioUnlocked
+        });
         window.setInterval(() => {
-          sendStageMessage({ type: 'STAGE_PING', clientId: state.stageSync.clientId });
+          sendStageMessage({
+            type: 'STAGE_PING',
+            clientId: state.stageSync.clientId,
+            audioUnlocked: state.video.stageAudioUnlocked
+          });
         }, 4000);
 
         const sendBye = () => {
+          releaseStageLocalVideoUrl({ clearSrc: true });
           sendStageMessage({ type: 'STAGE_BYE', clientId: state.stageSync.clientId });
         };
         window.addEventListener('pagehide', sendBye);
@@ -6117,6 +6480,1399 @@
             loadDefaultBackdrop();
           }
         }, 650);
+      }
+
+      // =====================================================================
+      // FR-14: Fullscreen Stage Video Engine (Local Video + YouTube + Stage Sync)
+      // =====================================================================
+
+      function loadYouTubeIframeApi() {
+        if (window.YT && typeof window.YT.Player === 'function') {
+          return Promise.resolve(window.YT);
+        }
+        if (state.ytIframeApiPromise) {
+          return state.ytIframeApiPromise;
+        }
+
+        state.ytIframeApiPromise = new Promise((resolve, reject) => {
+          let settled = false;
+          const timeoutId = window.setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            state.ytIframeApiPromise = null;
+            reject(new Error('YouTube 播放器 API 載入逾時，請確認網路連線'));
+          }, 12000);
+
+          const finishResolve = () => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timeoutId);
+            resolve(window.YT);
+          };
+
+          const finishReject = (err) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timeoutId);
+            state.ytIframeApiPromise = null;
+            reject(err);
+          };
+
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === 'function') {
+              try {
+                prevReady();
+              } catch (_) {
+                // Ignore
+              }
+            }
+            finishResolve();
+          };
+
+          const existingScript = document.querySelector('script[data-yt-iframe-api="1"]');
+          if (!existingScript) {
+            const script = document.createElement('script');
+            script.src = 'https://www.youtube.com/iframe_api';
+            script.async = true;
+            script.dataset.ytIframeApi = '1';
+            script.onerror = () => {
+              finishReject(new Error('無法載入 YouTube API，請確認網路連線或改用本機檔案'));
+            };
+            document.head.appendChild(script);
+          } else if (window.YT && typeof window.YT.Player === 'function') {
+            finishResolve();
+          }
+        });
+
+        return state.ytIframeApiPromise;
+      }
+
+      function createVideoMountToken() {
+        return `vid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function getLocalVideoMount(cueId) {
+        if (!cueId) return null;
+        return state.video.localMounts.get(cueId) || null;
+      }
+
+      function setLocalVideoMount(cueId, file) {
+        if (!cueId || !file) return null;
+        const prev = state.video.localMounts.get(cueId);
+        if (prev && prev.objectUrl) {
+          try {
+            URL.revokeObjectURL(prev.objectUrl);
+          } catch (_) {}
+        }
+        const mount = {
+          file,
+          objectUrl: URL.createObjectURL(file),
+          name: file.name || 'local_video.mp4',
+          size: file.size || 0,
+          duration: 0,
+          mountToken: createVideoMountToken()
+        };
+        state.video.localMounts.set(cueId, mount);
+        return mount;
+      }
+
+      function clearLocalVideoMount(cueId) {
+        const prev = state.video.localMounts.get(cueId);
+        if (prev && prev.objectUrl) {
+          try {
+            URL.revokeObjectURL(prev.objectUrl);
+          } catch (_) {}
+        }
+        state.video.localMounts.delete(cueId);
+      }
+
+      function openLocalVideoPickerForCue(cueId, { forDraft = false } = {}) {
+        if (!cueId || !els.cueVideoFileInput) return;
+        state.video.pendingMountCueId = cueId;
+        state.video.pendingMountForDraft = Boolean(forDraft);
+        els.cueVideoFileInput.value = '';
+        els.cueVideoFileInput.click();
+      }
+
+      function handleCueVideoFileSelected(event) {
+        const file = event.target && event.target.files ? event.target.files[0] : null;
+        const cueId = state.video.pendingMountCueId;
+        const forDraft = state.video.pendingMountForDraft;
+        state.video.pendingMountCueId = '';
+        state.video.pendingMountForDraft = false;
+        if (event.target) event.target.value = '';
+        if (!file || !cueId) return;
+
+        const mount = setLocalVideoMount(cueId, file);
+        const cleanLabel = file.name.replace(/\.[^.]+$/, '').trim();
+
+        if (forDraft && state.projects.cueDraft && state.projects.cueDraft.id === cueId) {
+          state.projects.cueDraft.video.source = 'local_video';
+          state.projects.cueDraft.video.value = mount.name;
+          if (!state.projects.cueDraft.video.label.trim()) {
+            state.projects.cueDraft.video.label = cleanLabel || mount.name;
+          }
+          if (!state.projects.cueDraft.title.trim()) {
+            state.projects.cueDraft.title = cleanLabel || '影片步驟';
+          }
+        } else {
+          // If mounted directly from Run/Control tab, keep cue.video.value synced if empty
+          const proj = getActiveProject();
+          const cue = proj ? proj.cues.find((c) => c.id === cueId) : null;
+          if (cue && cue.video && cue.video.source === 'local_video') {
+            if (!cue.video.value) cue.video.value = mount.name;
+            if (!cue.video.label) cue.video.label = cleanLabel || mount.name;
+            // If this cue is currently active and waiting/idle, pre-load it right away
+            if (state.projects.activeCueId === cue.id && state.video.status !== 'playing') {
+              loadCueVideo(cue, { autoPlay: false });
+            }
+          }
+        }
+
+        showToast(`已掛載本機影片：${mount.name}（${formatFileSize(mount.size)}）`, 'success', { duration: 2800 });
+        updateLocalVideoControlCard();
+        updateVideoControlUI();
+        if (state.isProjectsOpen) {
+          renderProjectsDrawer();
+        }
+      }
+
+      function releaseStageLocalVideoUrl({ clearSrc = false } = {}) {
+        const videoEl = els.stageVideoPlayer;
+        const prevUrl = state.video.stageLocalObjectUrl;
+        if (clearSrc && videoEl) {
+          try {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+          } catch (_) {}
+        }
+        if (prevUrl) {
+          try {
+            URL.revokeObjectURL(prevUrl);
+          } catch (_) {}
+          state.video.stageLocalObjectUrl = null;
+        }
+        state.video.stageLocalMountToken = '';
+      }
+
+      function clearStageVideoEndTimer() {
+        if (state.video.endHideTimerId !== null) {
+          window.clearTimeout(state.video.endHideTimerId);
+          state.video.endHideTimerId = null;
+        }
+      }
+
+      function stopStageYouTubePolling() {
+        if (state.video.stageYtPollId !== null) {
+          window.clearInterval(state.video.stageYtPollId);
+          state.video.stageYtPollId = null;
+        }
+      }
+
+      function stopStageTelemetryTimer() {
+        if (state.video.stageTelemetryTimerId !== null) {
+          window.clearInterval(state.video.stageTelemetryTimerId);
+          state.video.stageTelemetryTimerId = null;
+        }
+      }
+
+      function setStageVideoLayerVisible(visible) {
+        state.video.isVisible = Boolean(visible);
+        if (els.stageVideoLayer) {
+          els.stageVideoLayer.classList.toggle('is-visible', state.video.isVisible);
+          els.stageVideoLayer.setAttribute('aria-hidden', String(!state.video.isVisible));
+        }
+      }
+
+      function setActiveStageVideoElement(mode) {
+        if (els.stageVideoPlayer) {
+          els.stageVideoPlayer.classList.toggle('is-active', mode === 'local_video');
+        }
+        if (els.stageYtWrap) {
+          els.stageYtWrap.classList.toggle('is-active', mode === 'youtube_video');
+        }
+      }
+
+      function applyStageVideoElementVolume(vol0to100) {
+        const clamped = Math.max(0, Math.min(100, Math.round(vol0to100)));
+        if (els.stageVideoPlayer) {
+          els.stageVideoPlayer.muted = clamped === 0;
+          els.stageVideoPlayer.volume = clamped / 100;
+        }
+        if (state.video.stageYtPlayer && state.video.stageYtReady) {
+          try {
+            if (clamped === 0) {
+              state.video.stageYtPlayer.mute();
+              state.video.stageYtPlayer.setVolume(0);
+            } else {
+              if (typeof state.video.stageYtPlayer.isMuted === 'function' && state.video.stageYtPlayer.isMuted()) {
+                state.video.stageYtPlayer.unMute();
+              }
+              state.video.stageYtPlayer.setVolume(clamped);
+            }
+          } catch (_) {}
+        }
+      }
+
+      function emitStageVideoStateToController(override = {}) {
+        if (!IS_STAGE_MODE) return;
+        const v = state.video;
+        sendStageMessage({
+          type: 'STAGE_VIDEO_STATE',
+          clientId: state.stageSync.clientId,
+          cueId: v.activeCueId,
+          source: v.source,
+          status: override.status || v.status,
+          isVisible: typeof override.isVisible === 'boolean' ? override.isVisible : v.isVisible,
+          currentTime: typeof override.currentTime === 'number' ? override.currentTime : v.currentTime,
+          duration: typeof override.duration === 'number' ? override.duration : v.duration,
+          audioUnlocked: v.stageAudioUnlocked
+        });
+      }
+
+      function emitStageVideoEventToController(eventName, extra = {}) {
+        if (!IS_STAGE_MODE) return;
+        sendStageMessage(Object.assign({
+          type: 'STAGE_VIDEO_EVENT',
+          clientId: state.stageSync.clientId,
+          cueId: state.video.activeCueId,
+          source: state.video.source,
+          event: eventName
+        }, extra));
+      }
+
+      function startStageTelemetryLoop() {
+        if (!IS_STAGE_MODE) return;
+        stopStageTelemetryTimer();
+        state.video.stageTelemetryTimerId = window.setInterval(() => {
+          if (state.video.status !== 'playing') {
+            stopStageTelemetryTimer();
+            return;
+          }
+          if (state.video.source === 'local_video' && els.stageVideoPlayer) {
+            state.video.currentTime = els.stageVideoPlayer.currentTime || 0;
+            state.video.duration = Number.isFinite(els.stageVideoPlayer.duration) ? els.stageVideoPlayer.duration : 0;
+          }
+          emitStageVideoStateToController();
+        }, 350);
+      }
+
+      function ensureStageYouTubePlayer() {
+        if (state.video.stageYtPlayer && state.video.stageYtReady) {
+          return Promise.resolve(state.video.stageYtPlayer);
+        }
+        if (state.video.stageYtPromise) {
+          return state.video.stageYtPromise;
+        }
+
+        state.video.stageYtPromise = loadYouTubeIframeApi().then(() => new Promise((resolve, reject) => {
+          let settled = false;
+          const timeoutId = window.setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            state.video.stageYtPromise = null;
+            reject(new Error('YouTube 影片播放器初始化逾時'));
+          }, 12000);
+
+          try {
+            const playerVars = {
+              autoplay: 0,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              rel: 0,
+              modestbranding: 1,
+              iv_load_policy: 3,
+              playsinline: 1,
+              enablejsapi: 1
+            };
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              playerVars.origin = window.location.origin;
+            }
+
+            const player = new window.YT.Player('stageYtHost', {
+              width: '100%',
+              height: '100%',
+              playerVars,
+              events: {
+                onReady: (ev) => {
+                  if (settled) return;
+                  settled = true;
+                  window.clearTimeout(timeoutId);
+                  state.video.stageYtPlayer = ev.target;
+                  state.video.stageYtReady = true;
+                  if (!IS_STAGE_MODE) {
+                    applyStageVideoElementVolume(getEffectiveVolume());
+                  }
+                  resolve(ev.target);
+                },
+                onStateChange: handleStageYouTubeStateChange,
+                onError: handleStageYouTubeError
+              }
+            });
+            state.video.stageYtPlayer = player;
+          } catch (err) {
+            if (!settled) {
+              settled = true;
+              window.clearTimeout(timeoutId);
+              state.video.stageYtPromise = null;
+              reject(err);
+            }
+          }
+        })).catch((err) => {
+          state.video.stageYtPromise = null;
+          throw err;
+        });
+
+        return state.video.stageYtPromise;
+      }
+
+      function startStageYouTubePolling() {
+        stopStageYouTubePolling();
+        state.video.stageYtPollId = window.setInterval(() => {
+          const v = state.video;
+          if (v.source !== 'youtube_video' || !v.stageYtPlayer || !v.stageYtReady) {
+            stopStageYouTubePolling();
+            return;
+          }
+          try {
+            const cur = typeof v.stageYtPlayer.getCurrentTime === 'function' ? v.stageYtPlayer.getCurrentTime() : 0;
+            const dur = typeof v.stageYtPlayer.getDuration === 'function' ? v.stageYtPlayer.getDuration() : 0;
+            v.currentTime = Number.isFinite(cur) ? cur : 0;
+            v.duration = Number.isFinite(dur) ? dur : 0;
+
+            // Pre-empt YouTube end-screen related videos grid right before video finishes
+            if (v.status === 'playing' && v.duration > 2.5 && v.currentTime >= v.duration - 0.32) {
+              handleLocalStageVideoEnded({ fromPreEnd: true });
+              return;
+            }
+
+            if (IS_STAGE_MODE) {
+              emitStageVideoStateToController();
+            } else {
+              updateVideoControlUI();
+            }
+          } catch (_) {}
+        }, 250);
+      }
+
+      function handleLocalStageVideoEnded({ fromPreEnd = false } = {}) {
+        const v = state.video;
+        if (v.status === 'ended' || v.status === 'idle') return;
+
+        stopStageYouTubePolling();
+        stopStageTelemetryTimer();
+        clearStageVideoEndTimer();
+
+        v.status = 'ended';
+        if (v.duration > 0) {
+          v.currentTime = v.duration;
+        }
+
+        const endAction = v.endAction || 'back_to_bg';
+
+        if (endAction === 'blackout') {
+          setStageVideoLayerVisible(false);
+          if (v.source === 'youtube_video' && v.stageYtPlayer && v.stageYtReady) {
+            try { v.stageYtPlayer.pauseVideo(); } catch (_) {}
+          }
+          applyBlackout(true, { broadcast: !IS_STAGE_MODE });
+        } else if (endAction === 'hold_last_frame' && v.source === 'local_video') {
+          // Keep local video's final frame visible on stage
+          setStageVideoLayerVisible(true);
+        } else {
+          // Default ('back_to_bg') and YouTube anti-recommendation safeguard: fade back to static backdrop
+          setStageVideoLayerVisible(false);
+          if (v.source === 'youtube_video' && v.stageYtPlayer && v.stageYtReady) {
+            try {
+              if (fromPreEnd) v.stageYtPlayer.pauseVideo();
+              v.endHideTimerId = window.setTimeout(() => {
+                if (state.video.status !== 'playing' && state.video.stageYtPlayer && state.video.stageYtReady) {
+                  try { state.video.stageYtPlayer.stopVideo(); } catch (_) {}
+                }
+              }, 450);
+            } catch (_) {}
+          }
+        }
+
+        if (IS_STAGE_MODE) {
+          emitStageVideoStateToController();
+          emitStageVideoEventToController('ended', { endAction });
+        } else {
+          state.projects.standbyCueId = '';
+          updateVideoControlUI();
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
+        }
+      }
+
+      function handleStageYouTubeStateChange(event) {
+        const v = state.video;
+        if (v.source !== 'youtube_video') return;
+        const YTState = window.YT && window.YT.PlayerState ? window.YT.PlayerState : {};
+        const code = event.data;
+
+        if (code === YTState.PLAYING) {
+          clearStageVideoEndTimer();
+          v.status = 'playing';
+          setActiveStageVideoElement('youtube_video');
+          setStageVideoLayerVisible(true);
+          startStageYouTubePolling();
+          if (IS_STAGE_MODE) {
+            emitStageVideoStateToController();
+          } else {
+            state.projects.standbyCueId = '';
+            updateVideoControlUI();
+            updateMusicUI();
+            syncRunCueCardsIfVisible();
+          }
+        } else if (code === YTState.BUFFERING) {
+          if (v.status !== 'standby') {
+            v.status = 'loading';
+            if (IS_STAGE_MODE) emitStageVideoStateToController();
+            else updateVideoControlUI();
+          }
+        } else if (code === YTState.CUED) {
+          if (v.status !== 'playing') {
+            v.status = 'standby';
+            setStageVideoLayerVisible(false);
+            if (IS_STAGE_MODE) emitStageVideoStateToController();
+            else updateVideoControlUI();
+          }
+        } else if (code === YTState.PAUSED) {
+          if (v.status === 'playing' || v.status === 'loading') {
+            v.status = 'paused';
+            stopStageYouTubePolling();
+            if (IS_STAGE_MODE) {
+              emitStageVideoStateToController();
+            } else {
+              updateVideoControlUI();
+              syncRunCueCardsIfVisible();
+            }
+          }
+        } else if (code === YTState.ENDED) {
+          handleLocalStageVideoEnded({ fromPreEnd: false });
+        }
+      }
+
+      function handleStageYouTubeError(event) {
+        const v = state.video;
+        if (v.source !== 'youtube_video') return;
+        const code = event.data;
+        stopStageYouTubePolling();
+        setStageVideoLayerVisible(false);
+        v.status = 'error';
+
+        let message = `YouTube 影片播放失敗（錯誤碼 ${code}），已自動退回靜態背板`;
+        if (code === 101 || code === 150) {
+          message = '此 YouTube 影片不允許嵌入播放，已退回背板（建議改用本機 MP4 影片檔）';
+        } else if (code === 100) {
+          message = '找不到此 YouTube 影片（可能已刪除或設為私人），已退回背板';
+        }
+
+        if (IS_STAGE_MODE) {
+          emitStageVideoStateToController();
+          emitStageVideoEventToController('error', { message });
+        } else {
+          showToast(message, 'warning', { duration: 5500 });
+          updateVideoControlUI();
+          syncRunCueCardsIfVisible();
+        }
+      }
+
+      function bindStageVideoElementEvents() {
+        const videoEl = els.stageVideoPlayer;
+        if (!videoEl || videoEl.dataset.bound === '1') return;
+        videoEl.dataset.bound = '1';
+
+        videoEl.addEventListener('loadedmetadata', () => {
+          if (state.video.source !== 'local_video') return;
+          state.video.duration = Number.isFinite(videoEl.duration) ? videoEl.duration : 0;
+          state.video.currentTime = videoEl.currentTime || 0;
+          if (IS_STAGE_MODE) emitStageVideoStateToController();
+          else updateVideoControlUI();
+        });
+
+        videoEl.addEventListener('play', () => {
+          if (state.video.source !== 'local_video') return;
+          clearStageVideoEndTimer();
+          state.video.status = 'playing';
+          setActiveStageVideoElement('local_video');
+          setStageVideoLayerVisible(true);
+          if (IS_STAGE_MODE) {
+            startStageTelemetryLoop();
+            emitStageVideoStateToController();
+          } else {
+            state.projects.standbyCueId = '';
+            updateVideoControlUI();
+            updateMusicUI();
+            syncRunCueCardsIfVisible();
+          }
+        });
+
+        videoEl.addEventListener('pause', () => {
+          if (state.video.source !== 'local_video') return;
+          if (videoEl.ended || state.video.status === 'idle' || state.video.status === 'standby' || state.video.status === 'ended') {
+            return;
+          }
+          state.video.status = 'paused';
+          stopStageTelemetryTimer();
+          if (IS_STAGE_MODE) {
+            emitStageVideoStateToController();
+          } else {
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+          }
+        });
+
+        videoEl.addEventListener('timeupdate', () => {
+          if (state.video.source !== 'local_video') return;
+          state.video.currentTime = videoEl.currentTime || 0;
+          if (Number.isFinite(videoEl.duration)) {
+            state.video.duration = videoEl.duration;
+          }
+          if (!IS_STAGE_MODE) {
+            updateVideoControlUI();
+          }
+        });
+
+        videoEl.addEventListener('ended', () => {
+          if (state.video.source !== 'local_video') return;
+          handleLocalStageVideoEnded({ fromPreEnd: false });
+        });
+
+        videoEl.addEventListener('error', () => {
+          if (state.video.source !== 'local_video') return;
+          if (!videoEl.getAttribute('src')) return;
+          stopStageTelemetryTimer();
+          setStageVideoLayerVisible(false);
+          state.video.status = 'error';
+          const msg = '本機影片解碼失敗或格式不支援，已自動退回靜態背板（建議轉檔為 MP4 H.264）';
+          if (IS_STAGE_MODE) {
+            emitStageVideoStateToController();
+            emitStageVideoEventToController('error', { message: msg });
+          } else {
+            showToast(msg, 'error', { duration: 5500 });
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+          }
+        });
+      }
+
+      function stopStageVideoElementLocally({ hide = true, clearMedia = false } = {}) {
+        clearStageVideoEndTimer();
+        stopStageYouTubePolling();
+        stopStageTelemetryTimer();
+
+        if (hide) {
+          setStageVideoLayerVisible(false);
+        }
+
+        if (els.stageVideoPlayer) {
+          try {
+            els.stageVideoPlayer.pause();
+            if (clearMedia) {
+              els.stageVideoPlayer.currentTime = 0;
+            }
+          } catch (_) {}
+        }
+
+        if (state.video.stageYtPlayer && state.video.stageYtReady) {
+          try {
+            state.video.stageYtPlayer.pauseVideo();
+            if (clearMedia) {
+              state.video.stageYtPlayer.stopVideo();
+            }
+          } catch (_) {}
+        }
+
+        if (clearMedia) {
+          setActiveStageVideoElement('none');
+          if (IS_STAGE_MODE) {
+            releaseStageLocalVideoUrl({ clearSrc: true });
+          } else if (els.stageVideoPlayer) {
+            try {
+              els.stageVideoPlayer.removeAttribute('src');
+              els.stageVideoPlayer.load();
+            } catch (_) {}
+          }
+        }
+      }
+
+      async function executeStageVideoLocally(cmd) {
+        const v = state.video;
+        const seq = ++v.playSeq;
+        const action = cmd && cmd.action ? cmd.action : '';
+
+        if (action === 'stop') {
+          stopStageVideoElementLocally({ hide: true, clearMedia: Boolean(cmd.clearMedia) });
+          v.status = cmd.nextStatus || 'idle';
+          v.currentTime = 0;
+          if (cmd.clearMedia) {
+            v.activeCueId = '';
+            v.source = 'none';
+            v.label = '';
+            v.value = '';
+            v.duration = 0;
+          }
+          if (IS_STAGE_MODE) emitStageVideoStateToController();
+          else updateVideoControlUI();
+          return;
+        }
+
+        if (action === 'volume') {
+          if (typeof cmd.volume === 'number') {
+            applyStageVideoElementVolume(cmd.volume);
+          }
+          return;
+        }
+
+        if (action === 'pause') {
+          if (v.source === 'local_video' && els.stageVideoPlayer) {
+            els.stageVideoPlayer.pause();
+          } else if (v.source === 'youtube_video' && v.stageYtPlayer && v.stageYtReady) {
+            try { v.stageYtPlayer.pauseVideo(); } catch (_) {}
+          }
+          return;
+        }
+
+        if (action === 'seek') {
+          const t = Math.max(0, Number(cmd.time) || 0);
+          v.currentTime = t;
+          if (v.source === 'local_video' && els.stageVideoPlayer) {
+            try { els.stageVideoPlayer.currentTime = t; } catch (_) {}
+          } else if (v.source === 'youtube_video' && v.stageYtPlayer && v.stageYtReady) {
+            try { v.stageYtPlayer.seekTo(t, true); } catch (_) {}
+          }
+          if (IS_STAGE_MODE) emitStageVideoStateToController();
+          else updateVideoControlUI();
+          return;
+        }
+
+        if (action === 'restart') {
+          clearStageVideoEndTimer();
+          v.currentTime = 0;
+          if (typeof cmd.volume === 'number') {
+            applyStageVideoElementVolume(cmd.volume);
+          }
+          if (v.source === 'local_video' && els.stageVideoPlayer) {
+            try { els.stageVideoPlayer.currentTime = 0; } catch (_) {}
+            setActiveStageVideoElement('local_video');
+            setStageVideoLayerVisible(true);
+            els.stageVideoPlayer.play().catch((err) => handleStageVideoPlayRejected(err));
+          } else if (v.source === 'youtube_video' && v.stageYtPlayer && v.stageYtReady) {
+            setActiveStageVideoElement('youtube_video');
+            setStageVideoLayerVisible(true);
+            try {
+              v.stageYtPlayer.seekTo(0, true);
+              v.stageYtPlayer.playVideo();
+            } catch (_) {}
+          }
+          return;
+        }
+
+        if (action === 'load' || action === 'play') {
+          if (cmd.cueId !== undefined) v.activeCueId = cmd.cueId;
+          if (cmd.source) v.source = cmd.source;
+          if (cmd.label !== undefined) v.label = cmd.label;
+          if (cmd.value !== undefined) v.value = cmd.value;
+          if (cmd.endAction) v.endAction = cmd.endAction;
+          if (typeof cmd.volume === 'number') {
+            applyStageVideoElementVolume(cmd.volume);
+          }
+
+          const shouldPlay = action === 'play' || Boolean(cmd.autoPlay);
+
+          if (v.source === 'local_video') {
+            // Ensure YouTube player is paused/hidden
+            stopStageYouTubePolling();
+            if (v.stageYtPlayer && v.stageYtReady) {
+              try { v.stageYtPlayer.pauseVideo(); } catch (_) {}
+            }
+            setActiveStageVideoElement('local_video');
+
+            const videoEl = els.stageVideoPlayer;
+            let srcReady = false;
+            if (IS_STAGE_MODE) {
+              if (cmd.mountToken && cmd.mountToken === v.stageLocalMountToken && videoEl.getAttribute('src')) {
+                srcReady = true;
+              } else if (cmd.file instanceof Blob) {
+                releaseStageLocalVideoUrl({ clearSrc: false });
+                const objUrl = URL.createObjectURL(cmd.file);
+                v.stageLocalObjectUrl = objUrl;
+                v.stageLocalMountToken = cmd.mountToken || createVideoMountToken();
+                videoEl.src = objUrl;
+                srcReady = true;
+              } else if (videoEl.getAttribute('src')) {
+                srcReady = true;
+              }
+            } else {
+              const mount = getLocalVideoMount(v.activeCueId);
+              if (mount && mount.objectUrl) {
+                if (videoEl.src !== mount.objectUrl) {
+                  videoEl.src = mount.objectUrl;
+                }
+                v.stageLocalMountToken = mount.mountToken;
+                srcReady = true;
+              }
+            }
+
+            if (!srcReady) {
+              v.status = 'error';
+              setStageVideoLayerVisible(false);
+              const msg = '尚未掛載本機影片檔案，請先點選「📂 選擇影片」';
+              if (IS_STAGE_MODE) {
+                emitStageVideoStateToController();
+                emitStageVideoEventToController('error', { message: msg });
+              } else {
+                showToast(msg, 'warning', { duration: 3500 });
+                updateVideoControlUI();
+              }
+              return;
+            }
+
+            if (typeof cmd.startTime === 'number' && cmd.startTime >= 0) {
+              try { videoEl.currentTime = cmd.startTime; } catch (_) {}
+            } else if (action === 'load' || videoEl.ended) {
+              try { videoEl.currentTime = 0; } catch (_) {}
+            }
+
+            if (shouldPlay) {
+              v.status = 'loading';
+              setStageVideoLayerVisible(true);
+              if (IS_STAGE_MODE) emitStageVideoStateToController();
+              else updateVideoControlUI();
+
+              const playPromise = videoEl.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch((err) => {
+                  if (seq !== state.video.playSeq) return;
+                  handleStageVideoPlayRejected(err);
+                });
+              }
+            } else {
+              videoEl.pause();
+              v.status = 'standby';
+              setStageVideoLayerVisible(false);
+              if (IS_STAGE_MODE) emitStageVideoStateToController();
+              else updateVideoControlUI();
+            }
+          } else if (v.source === 'youtube_video') {
+            // Ensure local <video> is paused/hidden
+            stopStageTelemetryTimer();
+            if (els.stageVideoPlayer) {
+              try { els.stageVideoPlayer.pause(); } catch (_) {}
+            }
+            setActiveStageVideoElement('youtube_video');
+
+            const parsed = parseYouTubeInput(cmd.videoId || cmd.value || v.value);
+            const videoId = (parsed && parsed.videoId) || (typeof cmd.videoId === 'string' ? cmd.videoId : '');
+            if (!videoId) {
+              v.status = 'error';
+              setStageVideoLayerVisible(false);
+              const msg = 'YouTube 影片連結無效（請提供單支影片網址）';
+              if (IS_STAGE_MODE) {
+                emitStageVideoStateToController();
+                emitStageVideoEventToController('error', { message: msg });
+              } else {
+                showToast(msg, 'warning', { duration: 4000 });
+                updateVideoControlUI();
+              }
+              return;
+            }
+
+            const prevStatus = v.status;
+            const sameLoadedVideo = v.stageYtVideoId === videoId && v.stageYtPlayer && v.stageYtReady;
+            v.status = shouldPlay ? 'loading' : 'standby';
+            if (!shouldPlay) setStageVideoLayerVisible(false);
+            if (IS_STAGE_MODE) emitStageVideoStateToController();
+            else updateVideoControlUI();
+
+            try {
+              const player = await ensureStageYouTubePlayer();
+              if (seq !== state.video.playSeq || state.video.source !== 'youtube_video') return;
+              if (typeof cmd.volume === 'number') {
+                applyStageVideoElementVolume(cmd.volume);
+              }
+
+              const startSeconds = typeof cmd.startTime === 'number' && cmd.startTime > 0 ? cmd.startTime : 0;
+              v.stageYtVideoId = videoId;
+
+              if (!shouldPlay) {
+                setStageVideoLayerVisible(false);
+                if (typeof player.cueVideoById === 'function') {
+                  player.cueVideoById({ videoId, startSeconds });
+                }
+                v.status = 'standby';
+                if (IS_STAGE_MODE) emitStageVideoStateToController();
+                else updateVideoControlUI();
+              } else {
+                setStageVideoLayerVisible(true);
+                if (sameLoadedVideo && action === 'play' && startSeconds === 0 && (prevStatus === 'standby' || prevStatus === 'paused')) {
+                  player.playVideo();
+                } else {
+                  player.loadVideoById({ videoId, startSeconds });
+                }
+              }
+            } catch (err) {
+              if (seq !== state.video.playSeq) return;
+              v.status = 'error';
+              setStageVideoLayerVisible(false);
+              const msg = err.message || 'YouTube 影片播放器啟動失敗，請確認網路連線';
+              if (IS_STAGE_MODE) {
+                emitStageVideoStateToController();
+                emitStageVideoEventToController('error', { message: msg });
+              } else {
+                showToast(msg, 'error', { duration: 5000 });
+                updateVideoControlUI();
+              }
+            }
+          }
+        }
+      }
+
+      function handleStageVideoPlayRejected(err) {
+        const isNotAllowed = err && (err.name === 'NotAllowedError' || /user gesture|not allowed|interact/i.test(err.message || ''));
+        state.video.status = 'standby';
+        setStageVideoLayerVisible(false);
+        const msg = isNotAllowed
+          ? (IS_STAGE_MODE
+              ? '投影視窗尚未解鎖瀏覽器有聲播放，請先於延伸螢幕的投影視窗「雙擊畫面進全螢幕」或點一下畫面，再按一次播放！'
+              : '瀏覽器限制自動播放，請再次點擊「▶ 播影片」或按 Space 開始播放')
+          : `影片無法播放：${(err && err.message) || '格式不支援或檔案已失效'}`;
+
+        if (IS_STAGE_MODE) {
+          emitStageVideoStateToController({ status: 'standby', isVisible: false });
+          emitStageVideoEventToController(isNotAllowed ? 'autoplay_blocked' : 'error', { message: msg });
+          if (isNotAllowed && els.stageModeHint) {
+            els.stageModeHint.textContent = '請「雙擊畫面」進入全螢幕以解鎖有聲影片播放';
+            els.stageModeHint.classList.add('is-visible');
+          }
+        } else {
+          showToast(msg, 'warning', { duration: 5500 });
+          updateVideoControlUI();
+          syncRunCueCardsIfVisible();
+        }
+      }
+
+      function handleStageVideoCommand(msg) {
+        if (!IS_STAGE_MODE || !msg) return;
+        executeStageVideoLocally(msg);
+      }
+
+      function handleControllerStageVideoReport(msg) {
+        if (IS_STAGE_MODE || !msg) return;
+        const v = state.video;
+
+        if (msg.type === 'STAGE_VIDEO_STATE') {
+          if (msg.cueId && v.activeCueId && msg.cueId !== v.activeCueId) return;
+          v.isRemote = true;
+          if (msg.status) v.status = msg.status;
+          if (typeof msg.isVisible === 'boolean') v.isVisible = msg.isVisible;
+          if (typeof msg.currentTime === 'number' && !v.isSeeking) v.currentTime = msg.currentTime;
+          if (typeof msg.duration === 'number') v.duration = msg.duration;
+          if (typeof msg.audioUnlocked === 'boolean') v.stageAudioUnlocked = msg.audioUnlocked;
+          if (v.status === 'playing') {
+            state.projects.standbyCueId = '';
+          }
+          updateVideoControlUI();
+          updateMusicUI();
+          syncRunCueCardsIfVisible();
+          return;
+        }
+
+        if (msg.type === 'STAGE_VIDEO_EVENT') {
+          if (msg.cueId && v.activeCueId && msg.cueId !== v.activeCueId) return;
+          if (msg.event === 'ended') {
+            v.status = 'ended';
+            v.isVisible = msg.endAction === 'hold_last_frame' && v.source === 'local_video';
+            state.projects.standbyCueId = '';
+            if (msg.endAction === 'blackout') {
+              applyBlackout(true, { broadcast: false });
+            }
+            updateVideoControlUI();
+            updateMusicUI();
+            syncRunCueCardsIfVisible();
+          } else if (msg.event === 'autoplay_blocked') {
+            v.status = 'standby';
+            v.isVisible = false;
+            if (v.activeCueId) state.projects.standbyCueId = v.activeCueId;
+            showToast(msg.message || '請先於延伸螢幕投影視窗雙擊進入全螢幕，再點擊播放影片', 'warning', { duration: 6000 });
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+          } else if (msg.event === 'error') {
+            v.status = 'error';
+            v.isVisible = false;
+            showToast(msg.message || '投影視窗影片播放失敗，已退回靜態背板', 'error', { duration: 5500 });
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+          }
+        }
+      }
+
+      function handleStageWindowDisconnectedDuringVideo() {
+        const v = state.video;
+        if (!v.isRemote) return;
+        v.isRemote = false;
+        if (v.source !== 'none' && (v.status === 'playing' || v.status === 'paused' || v.status === 'loading')) {
+          v.status = 'standby';
+          v.isVisible = false;
+          if (v.activeCueId && state.projects.activeCueId === v.activeCueId) {
+            state.projects.standbyCueId = v.activeCueId;
+          }
+          showToast('投影視窗已關閉，影片已切回本機待命狀態', 'warning', { duration: 3400 });
+        }
+        updateVideoControlUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      function sendControllerVideoCommand(cmd) {
+        if (IS_STAGE_MODE) return;
+        const connected = isStageWindowConnected();
+        if (connected) {
+          // Ensure controller's own video layer stays silent & hidden when extended stage window is connected
+          stopStageVideoElementLocally({ hide: true, clearMedia: false });
+          state.video.isRemote = true;
+          sendStageMessage(Object.assign({ type: 'VIDEO_CMD' }, cmd));
+        } else {
+          state.video.isRemote = false;
+          executeStageVideoLocally(cmd);
+        }
+      }
+
+      function syncActiveVideoToConnectedStage() {
+        if (IS_STAGE_MODE || !isStageWindowConnected()) return;
+        const v = state.video;
+        if (v.source === 'none' || !v.activeCueId) {
+          sendStageMessage({ type: 'VIDEO_CMD', action: 'stop', clearMedia: true });
+          return;
+        }
+        const wasPlayingLocally = !v.isRemote && v.status === 'playing';
+        const resumeTime = v.currentTime || 0;
+        if (!v.isRemote) {
+          stopStageVideoElementLocally({ hide: true, clearMedia: false });
+        }
+        v.isRemote = true;
+
+        const payload = {
+          type: 'VIDEO_CMD',
+          action: wasPlayingLocally ? 'play' : 'load',
+          cueId: v.activeCueId,
+          source: v.source,
+          label: v.label,
+          value: v.value,
+          endAction: v.endAction,
+          volume: getEffectiveVolume(),
+          startTime: resumeTime,
+          autoPlay: wasPlayingLocally
+        };
+        if (v.source === 'local_video') {
+          const mount = getLocalVideoMount(v.activeCueId);
+          if (!mount) return;
+          payload.file = mount.file;
+          payload.mountToken = mount.mountToken;
+        } else if (v.source === 'youtube_video') {
+          const parsed = parseYouTubeInput(v.value);
+          if (!parsed || !parsed.videoId) return;
+          payload.videoId = parsed.videoId;
+        }
+        sendStageMessage(payload);
+        updateVideoControlUI();
+      }
+
+      function isActiveCueVideo() {
+        const v = state.video;
+        return Boolean(v.source && v.source !== 'none' && v.activeCueId && v.activeCueId === state.projects.activeCueId);
+      }
+
+      async function loadCueVideo(cue, { autoPlay = false } = {}) {
+        if (!cue || !cue.video || cue.video.source === 'none') return;
+        const vidCfg = cue.video;
+        const v = state.video;
+
+        v.activeCueId = cue.id;
+        v.source = vidCfg.source;
+        v.label = vidCfg.label || cue.title || (vidCfg.source === 'local_video' ? (vidCfg.value || '本機影片') : 'YouTube 影片');
+        v.value = vidCfg.value || '';
+        v.endAction = vidCfg.endAction || 'back_to_bg';
+        v.currentTime = 0;
+        v.duration = 0;
+
+        if (vidCfg.source === 'local_video') {
+          const mount = getLocalVideoMount(cue.id);
+          if (!mount) {
+            v.status = 'idle';
+            v.isVisible = false;
+            v.mountToken = '';
+            state.projects.standbyCueId = '';
+            showToast(`「${cue.title}」尚未掛載本機影片，請點擊卡片上的「📂 選擇影片」`, 'warning', { duration: 4200 });
+            updateVideoControlUI();
+            updateMusicUI();
+            syncRunCueCardsIfVisible();
+            return;
+          }
+
+          v.mountToken = mount.mountToken;
+          v.status = autoPlay ? 'loading' : 'standby';
+          if (!autoPlay) {
+            state.projects.standbyCueId = cue.id;
+          }
+
+          sendControllerVideoCommand({
+            action: autoPlay ? 'play' : 'load',
+            cueId: cue.id,
+            source: 'local_video',
+            label: v.label,
+            value: mount.name,
+            endAction: v.endAction,
+            file: mount.file,
+            mountToken: mount.mountToken,
+            volume: getEffectiveVolume(),
+            startTime: 0,
+            autoPlay
+          });
+        } else if (vidCfg.source === 'youtube_video') {
+          const parsed = parseYouTubeInput(vidCfg.value);
+          if (!parsed || !parsed.videoId) {
+            v.status = 'error';
+            v.isVisible = false;
+            state.projects.standbyCueId = '';
+            showToast(`步驟「${cue.title}」的 YouTube 影片連結無效`, 'warning', { duration: 4000 });
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+            return;
+          }
+
+          v.status = autoPlay ? 'loading' : 'standby';
+          if (!autoPlay) {
+            state.projects.standbyCueId = cue.id;
+          }
+
+          sendControllerVideoCommand({
+            action: autoPlay ? 'play' : 'load',
+            cueId: cue.id,
+            source: 'youtube_video',
+            label: v.label,
+            value: parsed.url,
+            videoId: parsed.videoId,
+            endAction: v.endAction,
+            volume: getEffectiveVolume(),
+            startTime: 0,
+            autoPlay
+          });
+        }
+
+        updateVideoControlUI();
+        updateMusicUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      async function triggerStandbyCueVideo({ fromPresenter = false } = {}) {
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        if (!activeCue || !activeCue.video || activeCue.video.source === 'none') return;
+
+        if (activeCue.video.source === 'local_video' && !getLocalVideoMount(activeCue.id)) {
+          openLocalVideoPickerForCue(activeCue.id, { forDraft: false });
+          return;
+        }
+
+        // Guarantee background music is stopped before video sound starts
+        if (state.music.isPlaying || state.music.isFading) {
+          stopCurrentAudioImmediately({ resetTime: false });
+        }
+
+        state.projects.standbyCueId = '';
+        const v = state.video;
+        v.activeCueId = activeCue.id;
+        v.source = activeCue.video.source;
+        v.label = activeCue.video.label || activeCue.title;
+        v.value = activeCue.video.value || '';
+        v.endAction = activeCue.video.endAction || 'back_to_bg';
+        v.status = 'loading';
+
+        const cmd = {
+          action: 'play',
+          cueId: activeCue.id,
+          source: activeCue.video.source,
+          label: v.label,
+          value: v.value,
+          endAction: v.endAction,
+          volume: getEffectiveVolume(),
+          autoPlay: true
+        };
+        if (activeCue.video.source === 'local_video') {
+          const mount = getLocalVideoMount(activeCue.id);
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        } else if (activeCue.video.source === 'youtube_video') {
+          const parsed = parseYouTubeInput(activeCue.video.value);
+          if (parsed && parsed.videoId) cmd.videoId = parsed.videoId;
+        }
+
+        sendControllerVideoCommand(cmd);
+
+        if (fromPresenter && !state.isProjectsOpen) {
+          showToast(`🎬 播放影片：${activeCue.title}`, 'success', { duration: 1800 });
+        }
+        updateVideoControlUI();
+        updateMusicUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      function toggleStageVideoPlayPause() {
+        const v = state.video;
+        if (!isActiveCueVideo()) return;
+
+        if (isActiveCueStandby() || v.status === 'standby' || v.status === 'idle' || v.status === 'ended' || v.status === 'error') {
+          triggerStandbyCueVideo();
+          return;
+        }
+
+        if (v.status === 'playing' || v.status === 'loading') {
+          sendControllerVideoCommand({ action: 'pause' });
+          if (v.isRemote) {
+            v.status = 'paused';
+            updateVideoControlUI();
+            syncRunCueCardsIfVisible();
+          }
+        } else if (v.status === 'paused') {
+          if (state.music.isPlaying || state.music.isFading) {
+            stopCurrentAudioImmediately({ resetTime: false });
+          }
+          const cmd = {
+            action: 'play',
+            cueId: v.activeCueId,
+            source: v.source,
+            label: v.label,
+            value: v.value,
+            endAction: v.endAction,
+            volume: getEffectiveVolume(),
+            autoPlay: true
+          };
+          if (v.source === 'local_video') {
+            const mount = getLocalVideoMount(v.activeCueId);
+            if (mount) {
+              cmd.mountToken = mount.mountToken;
+            }
+          } else if (v.source === 'youtube_video') {
+            const parsed = parseYouTubeInput(v.value);
+            if (parsed && parsed.videoId) cmd.videoId = parsed.videoId;
+          }
+          sendControllerVideoCommand(cmd);
+        }
+      }
+
+      function restartStageVideo() {
+        const v = state.video;
+        if (!isActiveCueVideo()) return;
+        if (v.source === 'local_video' && !getLocalVideoMount(v.activeCueId)) {
+          openLocalVideoPickerForCue(v.activeCueId, { forDraft: false });
+          return;
+        }
+        if (state.music.isPlaying || state.music.isFading) {
+          stopCurrentAudioImmediately({ resetTime: false });
+        }
+        state.projects.standbyCueId = '';
+        v.currentTime = 0;
+        sendControllerVideoCommand({
+          action: 'restart',
+          cueId: v.activeCueId,
+          source: v.source,
+          volume: getEffectiveVolume()
+        });
+        updateVideoControlUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      function seekStageVideo(targetSec) {
+        if (!isActiveCueVideo()) return;
+        const sec = Math.max(0, Number(targetSec) || 0);
+        state.video.currentTime = sec;
+        sendControllerVideoCommand({ action: 'seek', time: sec });
+        updateVideoControlUI();
+      }
+
+      function stopStageVideo({ broadcast = true, clearMedia = false, keepStandby = false, notify = false } = {}) {
+        const v = state.video;
+        const hadVideo = v.source !== 'none' || v.isVisible || v.status === 'playing' || v.status === 'paused' || v.status === 'loading';
+        if (!hadVideo && !clearMedia) return;
+
+        const nextStatus = keepStandby ? 'standby' : 'idle';
+        if (broadcast && isStageWindowConnected()) {
+          sendStageMessage({
+            type: 'VIDEO_CMD',
+            action: 'stop',
+            clearMedia: Boolean(clearMedia),
+            nextStatus
+          });
+        }
+        stopStageVideoElementLocally({ hide: true, clearMedia: Boolean(clearMedia) });
+
+        v.isVisible = false;
+        v.status = nextStatus;
+        v.currentTime = 0;
+
+        if (clearMedia) {
+          v.activeCueId = '';
+          v.source = 'none';
+          v.label = '';
+          v.value = '';
+          v.duration = 0;
+          v.isRemote = false;
+        } else if (keepStandby && v.activeCueId && state.projects.activeCueId === v.activeCueId) {
+          state.projects.standbyCueId = v.activeCueId;
+        }
+
+        if (notify) {
+          showToast('已停止影片並淡出退回靜態背板', 'success', { duration: 2000 });
+        }
+
+        updateVideoControlUI();
+        updateMusicUI();
+        syncRunCueCardsIfVisible();
+      }
+
+      function syncStageVideoVolume() {
+        if (IS_STAGE_MODE) return;
+        const vol = getEffectiveVolume();
+        if (isStageWindowConnected()) {
+          if (state.video.source !== 'none') {
+            sendStageMessage({ type: 'VIDEO_CMD', action: 'volume', volume: vol });
+          }
+        } else {
+          applyStageVideoElementVolume(vol);
+        }
+      }
+
+      function updateVideoControlUI() {
+        if (IS_STAGE_MODE) return;
+        const v = state.video;
+        const activeVideoMode = isActiveCueVideo();
+
+        if (!els.projectsQuickVideoRow || !els.projectsQuickStopVideoBtn) return;
+
+        els.projectsQuickVideoRow.classList.toggle('is-visible', activeVideoMode);
+        els.projectsQuickStopVideoBtn.style.display = activeVideoMode ? '' : 'none';
+
+        if (!activeVideoMode) {
+          els.projectsQuickTrack.classList.remove('is-video');
+          return;
+        }
+
+        const isPlaying = v.status === 'playing';
+        const isLoading = v.status === 'loading';
+        const isPaused = v.status === 'paused';
+        const isStandby = isActiveCueStandby() || v.status === 'standby';
+        const isUnmountedLocal = v.source === 'local_video' && !getLocalVideoMount(v.activeCueId);
+        const destPrefix = isStageWindowConnected() ? '投影' : '本機';
+        const title = v.label || '影片步驟';
+
+        let statusText = '';
+        if (isUnmountedLocal) {
+          statusText = `🎬 未掛載 · ${title}`;
+        } else if (isLoading) {
+          statusText = `🎬 載入中 · ${title}`;
+        } else if (isPlaying) {
+          statusText = `🎬 ${destPrefix}播放中 · ${title}`;
+        } else if (isPaused) {
+          statusText = `🎬 已暫停 · ${title}`;
+        } else if (v.status === 'ended') {
+          statusText = `🎬 已播畢 · ${title}`;
+        } else if (isStandby) {
+          statusText = `🎬 待命 · ${title}`;
+        } else {
+          statusText = `🎬 ${title}`;
+        }
+
+        els.projectsQuickTrack.classList.toggle('is-standby', isStandby || isUnmountedLocal);
+        els.projectsQuickTrack.classList.toggle('is-video', !isStandby && !isUnmountedLocal);
+        els.projectsQuickTrack.textContent = statusText;
+
+        els.projectsQuickPlayBtn.classList.toggle('is-standby', isStandby);
+        els.projectsQuickPlayIcon.innerHTML = isPlaying ? ICONS.pause : ICONS.play;
+        els.projectsQuickPlayBtn.title = isPlaying ? '暫停影片 (Space)' : '播放影片 (Space)';
+
+        els.projectsQuickFadeBtn.style.display = 'none';
+        if (els.projectsQuickRestartBtn) {
+          els.projectsQuickRestartBtn.disabled = isUnmountedLocal;
+          els.projectsQuickRestartBtn.textContent = '↺ 重頭';
+          els.projectsQuickRestartBtn.title = '從 00:00 重新播放此影片';
+        }
+        els.projectsQuickStopVideoBtn.disabled = !v.isVisible && !isPlaying && !isPaused && !isLoading;
+
+        const dur = Number.isFinite(v.duration) && v.duration > 0 ? v.duration : 0;
+        const cur = Number.isFinite(v.currentTime) && v.currentTime >= 0 ? v.currentTime : 0;
+        if (dur > 0) {
+          els.projectsQuickVideoTime.textContent = `${formatAudioTime(cur)} / ${formatAudioTime(dur)}`;
+          els.projectsQuickVideoSeek.disabled = isUnmountedLocal;
+          if (!v.isSeeking) {
+            els.projectsQuickVideoSeek.max = String(dur);
+            els.projectsQuickVideoSeek.value = String(Math.min(cur, dur));
+          }
+        } else {
+          els.projectsQuickVideoTime.textContent = isPlaying ? `${formatAudioTime(cur)} / --:--` : '--:-- / --:--';
+          els.projectsQuickVideoSeek.disabled = true;
+          els.projectsQuickVideoSeek.value = '0';
+        }
+      }
+
+      function updateLocalVideoControlCard() {
+        if (IS_STAGE_MODE || !els.localVideoControlCard || !els.localVideoControlList) return;
+        const activeProj = getActiveProject();
+        const localVideoCues = activeProj
+          ? activeProj.cues.filter((c) => c && c.video && c.video.source === 'local_video')
+          : [];
+
+        if (localVideoCues.length === 0) {
+          els.localVideoControlCard.style.display = 'none';
+          els.localVideoControlList.innerHTML = '';
+          return;
+        }
+
+        let mountedCount = 0;
+        localVideoCues.forEach((c) => {
+          if (getLocalVideoMount(c.id)) mountedCount += 1;
+        });
+
+        els.localVideoControlCard.style.display = 'flex';
+        els.localVideoControlTitle.textContent = `本機影片掛載檢查（${mountedCount} / ${localVideoCues.length} 已就緒）`;
+        els.localVideoControlList.innerHTML = '';
+
+        localVideoCues.forEach((cue) => {
+          const mount = getLocalVideoMount(cue.id);
+          const row = document.createElement('div');
+          row.className = 'projects-video-check-item';
+
+          const info = document.createElement('div');
+          info.className = 'projects-video-check-info';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'projects-video-check-title';
+          titleEl.textContent = cue.title;
+
+          const subEl = document.createElement('div');
+          subEl.className = `projects-video-check-sub ${mount ? 'is-ready' : 'is-missing'}`;
+          subEl.textContent = mount
+            ? `已掛載：${mount.name}（${formatFileSize(mount.size)}）`
+            : `尚未選擇檔案${cue.video.value ? `（預計：${cue.video.value}）` : ''}`;
+          subEl.title = subEl.textContent;
+
+          info.appendChild(titleEl);
+          info.appendChild(subEl);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-mini-btn${mount ? '' : ' music-mini-btn--primary'}`;
+          btn.textContent = mount ? '更換檔案' : '📂 選擇影片';
+          btn.addEventListener('click', () => openLocalVideoPickerForCue(cue.id, { forDraft: false }));
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          els.localVideoControlList.appendChild(row);
+        });
       }
 
       function toggleFitMode() {
@@ -7368,6 +9124,7 @@
           storage.set(MUSIC_STORAGE_KEYS.VOLUME, String(clamped));
         }
         applyUnderlyingVolume(getEffectiveVolume());
+        syncStageVideoVolume();
         updateMusicUI();
       }
 
@@ -7375,6 +9132,7 @@
         cancelAudioFade();
         state.music.isMuted = !state.music.isMuted;
         applyUnderlyingVolume(getEffectiveVolume());
+        syncStageVideoVolume();
         updateMusicUI();
       }
 
@@ -7573,31 +9331,39 @@
         els.musicVolumeSlider.value = String(m.volume);
         els.musicVolumeValue.textContent = `${effVol}%`;
 
-        // Sync Projects Drawer Run-Mode Quick Audio Bar (FR-08 / FR-13)
-        const isStandby = isActiveCueStandby();
-        const fadeEnabled = getActiveProjectSettings().audioFade;
-        els.projectsQuickTrack.classList.toggle('is-standby', isStandby);
-        els.projectsQuickPlayBtn.classList.toggle('is-standby', isStandby);
-        els.projectsQuickTrack.textContent = m.isFading
-          ? `${fadeText} · ${quickTitleText}`
-          : (isStandby
-              ? `待命 · ${quickTitleText}`
-              : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText));
-        els.projectsQuickPlayIcon.innerHTML = playPauseSvg;
-        els.projectsQuickPlayBtn.title = isStandby
-          ? '立即下音樂 (Space)'
-          : (m.isPlaying ? '暫停 (Space)' : '播放 (Space)');
-        if (els.projectsQuickRestartBtn) {
-          els.projectsQuickRestartBtn.disabled = !m.activeSource && !isStandby;
-          els.projectsQuickRestartBtn.textContent = fadeEnabled ? '↺' : '↺ 重頭';
-          els.projectsQuickRestartBtn.title = '從 00:00 立即重頭播放（學生失誤喊卡救場）';
-        }
-        els.projectsQuickFadeBtn.style.display = fadeEnabled ? '' : 'none';
-        els.projectsQuickFadeBtn.textContent = fadeText;
-        els.projectsQuickFadeBtn.disabled = !m.activeSource && !hasAnyTracks;
+        // Sync Projects Drawer Run-Mode Quick Audio / Video Bar (FR-08 / FR-13 / FR-14)
         els.projectsQuickMuteIcon.innerHTML = muteSvg;
         els.projectsQuickVolSlider.value = String(m.volume);
         els.projectsQuickVolValue.textContent = `${effVol}%`;
+
+        if (isActiveCueVideo()) {
+          updateVideoControlUI();
+        } else {
+          const isStandby = isActiveCueStandby();
+          const fadeEnabled = getActiveProjectSettings().audioFade;
+          if (els.projectsQuickVideoRow) els.projectsQuickVideoRow.classList.remove('is-visible');
+          if (els.projectsQuickStopVideoBtn) els.projectsQuickStopVideoBtn.style.display = 'none';
+          els.projectsQuickTrack.classList.remove('is-video');
+          els.projectsQuickTrack.classList.toggle('is-standby', isStandby);
+          els.projectsQuickPlayBtn.classList.toggle('is-standby', isStandby);
+          els.projectsQuickTrack.textContent = m.isFading
+            ? `${fadeText} · ${quickTitleText}`
+            : (isStandby
+                ? `待命 · ${quickTitleText}`
+                : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText));
+          els.projectsQuickPlayIcon.innerHTML = playPauseSvg;
+          els.projectsQuickPlayBtn.title = isStandby
+            ? '立即下音樂 (Space)'
+            : (m.isPlaying ? '暫停 (Space)' : '播放 (Space)');
+          if (els.projectsQuickRestartBtn) {
+            els.projectsQuickRestartBtn.disabled = !m.activeSource && !isStandby;
+            els.projectsQuickRestartBtn.textContent = fadeEnabled ? '↺' : '↺ 重頭';
+            els.projectsQuickRestartBtn.title = '從 00:00 立即重頭播放（學生失誤喊卡救場）';
+          }
+          els.projectsQuickFadeBtn.style.display = fadeEnabled ? '' : 'none';
+          els.projectsQuickFadeBtn.textContent = fadeText;
+          els.projectsQuickFadeBtn.disabled = !m.activeSource && !hasAnyTracks;
+        }
 
         // Tab counts
         els.cloudAudioCountBadge.textContent = String(m.cloudTracks.length);
@@ -7654,7 +9420,7 @@
         }
       }
 
-      // Lazy-load YouTube IFrame Player API on first YouTube playback
+      // Lazy-load YouTube IFrame Player API on first YouTube playback (Music Drawer)
       function ensureYouTubePlayer() {
         if (state.music.ytPlayer && state.music.ytReady) {
           return Promise.resolve(state.music.ytPlayer);
@@ -7663,7 +9429,7 @@
           return state.music.ytApiPromise;
         }
 
-        state.music.ytApiPromise = new Promise((resolve, reject) => {
+        state.music.ytApiPromise = loadYouTubeIframeApi().then(() => new Promise((resolve, reject) => {
           let settled = false;
           const timeoutId = window.setTimeout(() => {
             if (settled) return;
@@ -7687,71 +9453,43 @@
             reject(err);
           };
 
-          const createPlayerInstance = () => {
-            try {
-              const playerVars = {
-                autoplay: 0,
-                controls: 1,
-                rel: 0,
-                modestbranding: 1,
-                playsinline: 1,
-                enablejsapi: 1
-              };
-              if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                playerVars.origin = window.location.origin;
-              }
-
-              const player = new window.YT.Player('ytPlayerHost', {
-                width: '100%',
-                height: '158',
-                playerVars,
-                events: {
-                  onReady: (ev) => {
-                    state.music.ytPlayer = ev.target;
-                    state.music.ytReady = true;
-                    applyUnderlyingVolume(getEffectiveVolume());
-                    updateYouTubeStageVisibility();
-                    finishResolve(ev.target);
-                  },
-                  onStateChange: handleYouTubeStateChange,
-                  onError: handleYouTubeError
-                }
-              });
-              state.music.ytPlayer = player;
-              updateYouTubeStageVisibility();
-            } catch (err) {
-              finishReject(err);
-            }
-          };
-
-          if (window.YT && typeof window.YT.Player === 'function') {
-            createPlayerInstance();
-            return;
-          }
-
-          const prevReadyCallback = window.onYouTubeIframeAPIReady;
-          window.onYouTubeIframeAPIReady = () => {
-            if (typeof prevReadyCallback === 'function') {
-              try {
-                prevReadyCallback();
-              } catch (_) {
-                // Ignore
-              }
-            }
-            createPlayerInstance();
-          };
-
-          const existingScript = document.querySelector('script[data-yt-iframe-api="1"]');
-          if (!existingScript) {
-            const script = document.createElement('script');
-            script.src = 'https://www.youtube.com/iframe_api';
-            script.async = true;
-            script.dataset.ytIframeApi = '1';
-            script.onerror = () => {
-              finishReject(new Error('無法載入 YouTube API，請確認網路連線或改用本機音檔模式'));
+          try {
+            const playerVars = {
+              autoplay: 0,
+              controls: 1,
+              rel: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              enablejsapi: 1
             };
-            document.head.appendChild(script);
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              playerVars.origin = window.location.origin;
+            }
+
+            const player = new window.YT.Player('ytPlayerHost', {
+              width: '100%',
+              height: '158',
+              playerVars,
+              events: {
+                onReady: (ev) => {
+                  state.music.ytPlayer = ev.target;
+                  state.music.ytReady = true;
+                  applyUnderlyingVolume(getEffectiveVolume());
+                  updateYouTubeStageVisibility();
+                  finishResolve(ev.target);
+                },
+                onStateChange: handleYouTubeStateChange,
+                onError: handleYouTubeError
+              }
+            });
+            state.music.ytPlayer = player;
+            updateYouTubeStageVisibility();
+          } catch (err) {
+            finishReject(err);
           }
+        })).catch((err) => {
+          state.music.ytApiPromise = null;
+          throw err;
         });
 
         return state.music.ytApiPromise;
@@ -7886,6 +9624,10 @@
       async function playYouTubeTrackObject(track, { index = -1, fadeIn = false, fromCue = false, autoPlay = true } = {}) {
         if (!track) return;
 
+        if (autoPlay && (state.video.status === 'playing' || state.video.isVisible)) {
+          stopStageVideo({ broadcast: true, clearMedia: !fromCue });
+        }
+
         state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopLocalAudio({ resetTime: false });
@@ -7960,6 +9702,10 @@
       async function playCloudTrack(index, { fadeIn = false, autoPlay = true } = {}) {
         const track = state.music.cloudTracks[index];
         if (!track) return;
+
+        if (autoPlay && (state.video.status === 'playing' || state.video.isVisible)) {
+          stopStageVideo({ broadcast: true, clearMedia: false });
+        }
 
         const playSeq = ++state.music.cloudPlaySeq;
         cancelAudioFade();
@@ -8074,6 +9820,10 @@
         const track = state.music.localTracks[index];
         if (!track) return;
 
+        if (state.video.status === 'playing' || state.video.isVisible) {
+          stopStageVideo({ broadcast: true, clearMedia: true });
+        }
+
         state.music.cloudPlaySeq += 1;
         cancelAudioFade();
         stopYouTubeAudio();
@@ -8125,6 +9875,10 @@
       }
 
       function restartCurrentTrack() {
+        if (isActiveCueVideo()) {
+          restartStageVideo();
+          return;
+        }
         cancelAudioFade();
         const m = state.music;
         state.projects.standbyCueId = '';
@@ -8167,6 +9921,10 @@
       }
 
       function togglePlayPause() {
+        if (isActiveCueVideo()) {
+          toggleStageVideoPlayPause();
+          return;
+        }
         cancelAudioFade();
         const m = state.music;
 
@@ -8381,6 +10139,10 @@
       }
 
       function toggleFadeAction({ respectProjectSetting = false } = {}) {
+        if (isActiveCueVideo()) {
+          toggleStageVideoPlayPause();
+          return;
+        }
         if (respectProjectSetting && !getActiveProjectSettings().audioFade) {
           togglePlayPause();
           return;
@@ -9477,13 +11239,30 @@
 
       function normalizeCueObject(rawCue, idx = 0) {
         const rawAudio = rawCue && typeof rawCue.audio === 'object' && rawCue.audio ? rawCue.audio : {};
-        const source = ['repo_audio', 'youtube', 'none'].includes(rawAudio.source) ? rawAudio.source : 'none';
-        const value = typeof rawAudio.value === 'string' ? rawAudio.value.trim() : '';
+        const rawVideo = rawCue && typeof rawCue.video === 'object' && rawCue.video ? rawCue.video : {};
+
+        const videoSource = ['local_video', 'youtube_video', 'none'].includes(rawVideo.source) ? rawVideo.source : 'none';
+        const videoValue = typeof rawVideo.value === 'string' ? rawVideo.value.trim() : '';
+        const videoFallbackLabel = videoSource === 'local_video'
+          ? (videoValue ? videoValue.replace(/\.[^.]+$/, '') : '本機影片')
+          : (videoSource === 'youtube_video' ? 'YouTube 影片' : '');
+        const videoLabel = typeof rawVideo.label === 'string' && rawVideo.label.trim() ? rawVideo.label.trim() : videoFallbackLabel;
+        const videoEndAction = ['back_to_bg', 'hold_last_frame', 'blackout'].includes(rawVideo.endAction)
+          ? rawVideo.endAction
+          : 'back_to_bg';
+
+        // Audio and Fullscreen Video are mutually exclusive on a single step
+        const source = videoSource !== 'none'
+          ? 'none'
+          : (['repo_audio', 'youtube', 'none'].includes(rawAudio.source) ? rawAudio.source : 'none');
+        const value = source === 'none' ? '' : (typeof rawAudio.value === 'string' ? rawAudio.value.trim() : '');
         const fallbackLabel = source === 'repo_audio'
           ? value.replace(/\.[^.]+$/, '')
           : (source === 'youtube' ? 'YouTube 音樂' : '');
-        const label = typeof rawAudio.label === 'string' && rawAudio.label.trim() ? rawAudio.label.trim() : fallbackLabel;
-        const loop = ['one', 'all', 'off'].includes(rawAudio.loop) ? rawAudio.loop : 'off';
+        const label = source === 'none'
+          ? ''
+          : (typeof rawAudio.label === 'string' && rawAudio.label.trim() ? rawAudio.label.trim() : fallbackLabel);
+        const loop = source === 'none' ? 'off' : (['one', 'all', 'off'].includes(rawAudio.loop) ? rawAudio.loop : 'off');
 
         return {
           id: rawCue && typeof rawCue.id === 'string' && rawCue.id ? rawCue.id : generateCueId(),
@@ -9495,6 +11274,13 @@
             label,
             autoPlay: source === 'none' ? false : rawAudio.autoPlay !== false,
             loop
+          },
+          video: {
+            source: videoSource,
+            value: videoSource === 'none' ? '' : videoValue,
+            label: videoSource === 'none' ? '' : videoLabel,
+            autoPlay: videoSource === 'none' ? false : Boolean(rawVideo.autoPlay),
+            endAction: videoEndAction
           }
         };
       }
@@ -9631,6 +11417,7 @@
           && state.projects.standbyCueId === cueId
           && state.projects.activeCueId === cueId
           && !state.music.isPlaying
+          && state.video.status !== 'playing'
         );
       }
 
@@ -9647,6 +11434,9 @@
       function setActiveProjectId(projectId, { persist = true } = {}) {
         const found = state.projects.items.find((item) => item.id === projectId);
         const nextId = found ? found.id : (state.projects.items[0] ? state.projects.items[0].id : '');
+        if (state.projects.activeProjectId !== nextId && (state.video.source !== 'none' || state.video.isVisible)) {
+          stopStageVideo({ broadcast: true, clearMedia: true });
+        }
         state.projects.activeProjectId = nextId;
         state.projects.activeCueId = '';
         state.projects.standbyCueId = '';
@@ -9786,6 +11576,7 @@
         els.projectNameForm.classList.toggle('is-visible', Boolean(isEdit && p.nameFormMode));
 
         updateOfflineCacheUI();
+        updateLocalVideoControlCard();
         updateMusicUI();
       }
 
@@ -9966,18 +11757,30 @@
                   defaultAutoPlay: projSettings.defaultAutoPlay,
                   audioFade: projSettings.audioFade
                 },
-                cues: proj.cues.map((c) => ({
-                  id: c.id,
-                  title: c.title,
-                  bgFilename: c.bgFilename || '',
-                  audio: {
-                    source: c.audio.source,
-                    value: c.audio.value || '',
-                    label: c.audio.label || '',
-                    autoPlay: Boolean(c.audio.autoPlay),
-                    loop: c.audio.loop || 'off'
+                cues: proj.cues.map((c) => {
+                  const item = {
+                    id: c.id,
+                    title: c.title,
+                    bgFilename: c.bgFilename || '',
+                    audio: {
+                      source: c.audio.source,
+                      value: c.audio.value || '',
+                      label: c.audio.label || '',
+                      autoPlay: Boolean(c.audio.autoPlay),
+                      loop: c.audio.loop || 'off'
+                    }
+                  };
+                  if (c.video && c.video.source && c.video.source !== 'none') {
+                    item.video = {
+                      source: c.video.source,
+                      value: c.video.value || '',
+                      label: c.video.label || '',
+                      autoPlay: Boolean(c.video.autoPlay),
+                      endAction: c.video.endAction || 'back_to_bg'
+                    };
                   }
-                }))
+                  return item;
+                })
               };
             })
           };
@@ -10080,23 +11883,42 @@
           } else {
             const activeProj = getActiveProject();
             activeProjectId = activeProj ? activeProj.id : '';
-            projectsList = state.projects.items.map((proj) => ({
-              id: proj.id,
-              name: proj.name,
-              updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
-              cues: proj.cues.map((c) => ({
-                id: c.id,
-                title: c.title,
-                bgFilename: c.bgFilename || '',
-                audio: {
-                  source: c.audio.source,
-                  value: c.audio.value || '',
-                  label: c.audio.label || '',
-                  autoPlay: Boolean(c.audio.autoPlay),
-                  loop: c.audio.loop || 'off'
-                }
-              }))
-            }));
+            projectsList = state.projects.items.map((proj) => {
+              const projSettings = normalizeProjectSettings(proj.settings);
+              return {
+                id: proj.id,
+                name: proj.name,
+                updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
+                settings: {
+                  defaultAutoPlay: projSettings.defaultAutoPlay,
+                  audioFade: projSettings.audioFade
+                },
+                cues: proj.cues.map((c) => {
+                  const item = {
+                    id: c.id,
+                    title: c.title,
+                    bgFilename: c.bgFilename || '',
+                    audio: {
+                      source: c.audio.source,
+                      value: c.audio.value || '',
+                      label: c.audio.label || '',
+                      autoPlay: Boolean(c.audio.autoPlay),
+                      loop: c.audio.loop || 'off'
+                    }
+                  };
+                  if (c.video && c.video.source && c.video.source !== 'none') {
+                    item.video = {
+                      source: c.video.source,
+                      value: c.video.value || '',
+                      label: c.video.label || '',
+                      autoPlay: Boolean(c.video.autoPlay),
+                      endAction: c.video.endAction || 'back_to_bg'
+                    };
+                  }
+                  return item;
+                })
+              };
+            });
           }
 
           const payload = {
@@ -10155,6 +11977,21 @@
           if (state.isHistoryOpen) renderHistoryList();
           if (state.isProjectsOpen) renderProjectsDrawer();
         }
+      }
+
+      function describeCueMedia(cue, projSettings = null) {
+        const videoCfg = cue && cue.video ? cue.video : null;
+        if (videoCfg && videoCfg.source && videoCfg.source !== 'none') {
+          const autoSuffix = videoCfg.autoPlay ? ' · 自動播' : ' · 待命手動播';
+          if (videoCfg.source === 'local_video') {
+            const mount = getLocalVideoMount(cue.id);
+            const name = (mount && mount.name) || videoCfg.label || videoCfg.value || '未指定本機影片';
+            return { text: `🎬 本機影片：${name}${autoSuffix}`, cls: 'is-local-video' };
+          }
+          const ytName = videoCfg.label || videoCfg.value || '未指定 YouTube 影片';
+          return { text: `🎬 YT 影片：${ytName}${autoSuffix}`, cls: 'is-yt-video' };
+        }
+        return describeCueAudio(cue ? cue.audio : null, projSettings);
       }
 
       function describeCueAudio(audio, projSettings = null) {
@@ -10271,16 +12108,43 @@
       async function executeCue(cue, { fromPresenter = false, stepNumber = 0, totalSteps = 0, fromCardClick = false } = {}) {
         if (!cue) return;
 
-        // FR-13: Clicking the SAME currently active cue card
+        const videoCfg = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
+        const isVideoCue = videoCfg.source && videoCfg.source !== 'none';
+
+        // FR-13 / FR-14: Clicking the SAME currently active cue card
         if (fromCardClick && state.projects.activeCueId === cue.id) {
-          if (isCueInStandby(cue.id)) {
-            await triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
-            return;
+          if (isVideoCue) {
+            if (videoCfg.source === 'local_video' && !getLocalVideoMount(cue.id)) {
+              openLocalVideoPickerForCue(cue.id, { forDraft: false });
+              return;
+            }
+            if (isCueInStandby(cue.id) || state.video.status === 'standby' || state.video.status === 'ended' || state.video.status === 'idle') {
+              await triggerStandbyCueVideo({ fromPresenter });
+              return;
+            }
+            if (state.video.status === 'paused') {
+              toggleStageVideoPlayPause();
+              return;
+            }
+            if (state.video.status === 'playing' || state.video.status === 'loading') {
+              showToast(`「${cue.title}」影片播放中（如需重頭或結束請點底部遙控列）`, 'success', { duration: 2200 });
+              return;
+            }
+          } else {
+            if (isCueInStandby(cue.id)) {
+              await triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
+              return;
+            }
+            if (state.music.isPlaying && cue.audio && cue.audio.source !== 'none') {
+              showToast(`「${cue.title}」音樂播放中（如需重頭請點底部「↺ 重頭」）`, 'success', { duration: 2000 });
+              return;
+            }
           }
-          if (state.music.isPlaying && cue.audio && cue.audio.source !== 'none') {
-            showToast(`「${cue.title}」音樂播放中（如需重頭請點底部「↺ 重頭」）`, 'success', { duration: 2000 });
-            return;
-          }
+        }
+
+        // Switching to a new step: always dismiss any currently active stage video first
+        if (state.video.source !== 'none' || state.video.isVisible) {
+          stopStageVideo({ broadcast: true, clearMedia: true });
         }
 
         const seq = ++state.projects.cueExecSeq;
@@ -10291,11 +12155,13 @@
         }
 
         const audioCfg = cue.audio || { source: 'none', value: '', label: '', autoPlay: false, loop: 'off' };
-        const willBeStandby = audioCfg.source !== 'none' && !audioCfg.autoPlay;
+        const willBeStandby = isVideoCue
+          ? !videoCfg.autoPlay
+          : (audioCfg.source !== 'none' && !audioCfg.autoPlay);
 
         if (fromPresenter && !state.isProjectsOpen) {
           const prefix = totalSteps > 0 ? `步驟 ${stepNumber}/${totalSteps}：` : '切換步驟：';
-          const suffix = willBeStandby ? '（背板已出 · 音樂待命）' : '';
+          const suffix = willBeStandby ? (isVideoCue ? '（背板已出 · 影片待命）' : '（背板已出 · 音樂待命）') : '';
           showToast(`${prefix}${cue.title}${suffix}`, 'success', { duration: 2200 });
         }
 
@@ -10327,9 +12193,24 @@
           }
         }
 
-        // 2. Audio coordination (respects project audioFade setting & standby cuing)
+        // 2. Media coordination (FR-14 Fullscreen Video OR Audio)
         const projSettings = getActiveProjectSettings();
         const useFade = projSettings.audioFade;
+
+        if (isVideoCue) {
+          // Fade out or stop any background music before video
+          if (state.music.isPlaying) {
+            if (useFade) {
+              const completed = await fadeOutAndPauseAsync(850);
+              if (!completed || seq !== state.projects.cueExecSeq) return;
+            } else {
+              stopCurrentAudioImmediately({ resetTime: false });
+            }
+          }
+          if (seq !== state.projects.cueExecSeq) return;
+          await loadCueVideo(cue, { autoPlay: Boolean(videoCfg.autoPlay) });
+          return;
+        }
 
         if (audioCfg.source === 'none') {
           if (state.music.isPlaying) {
@@ -10405,9 +12286,13 @@
         const proj = getActiveProject();
         if (!proj || proj.cues.length === 0) return;
 
-        // FR-13 Mode C: Two-step presenter advance (when active cue is in Standby, ArrowRight / Left-Swipe drops audio first)
+        // FR-13 / FR-14 Mode C: Two-step presenter advance (when active cue is in Standby, ArrowRight / Left-Swipe drops audio or video first)
         if (delta > 0 && state.projects.presenterTwoStepEnabled && isActiveCueStandby()) {
-          triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
+          if (isActiveCueVideo()) {
+            triggerStandbyCueVideo({ fromPresenter });
+          } else {
+            triggerStandbyCueAudio({ fadeIn: false, fromPresenter });
+          }
           return;
         }
 
@@ -10526,6 +12411,13 @@
             label: state.music.cloudTracks[0] ? state.music.cloudTracks[0].title : '',
             autoPlay: defaultAutoPlay,
             loop: 'off'
+          },
+          video: {
+            source: 'none',
+            value: '',
+            label: '',
+            autoPlay: false,
+            endAction: 'back_to_bg'
           }
         };
         if (state.music.cloudTracks.length === 0) {
@@ -10541,6 +12433,7 @@
 
       function startEditCueEditor(cue) {
         if (!cue) return;
+        const vid = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
         state.projects.editingCueId = cue.id;
         state.projects.cueDraft = {
           id: cue.id,
@@ -10552,6 +12445,13 @@
             label: cue.audio.label || '',
             autoPlay: cue.audio.autoPlay !== false,
             loop: cue.audio.loop || 'off'
+          },
+          video: {
+            source: vid.source || 'none',
+            value: vid.value || '',
+            label: vid.label || '',
+            autoPlay: Boolean(vid.autoPlay),
+            endAction: vid.endAction || 'back_to_bg'
           }
         };
         renderProjectsDrawer();
@@ -10580,35 +12480,73 @@
           return;
         }
 
-        if (draft.audio.source === 'repo_audio' && !draft.audio.value) {
-          showToast('請選擇一首雲端音檔，或將音源改為 YouTube／無音樂', 'warning', { duration: 3200 });
-          return;
-        }
+        const videoDraft = draft.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
+        const isVideoMode = videoDraft.source === 'local_video' || videoDraft.source === 'youtube_video';
 
-        if (draft.audio.source === 'youtube') {
-          const parsed = parseYouTubeInput(draft.audio.value);
-          if (!parsed) {
-            showToast('請輸入有效的 YouTube 影片或播放清單網址', 'warning', { duration: 3200 });
-            return;
-          }
-          draft.audio.value = parsed.url;
-          if (!draft.audio.label.trim()) {
-            draft.audio.label = title;
-          }
-        }
-
-        if (draft.audio.source === 'none') {
+        if (isVideoMode) {
+          draft.audio.source = 'none';
           draft.audio.value = '';
           draft.audio.label = '';
           draft.audio.autoPlay = false;
           draft.audio.loop = 'off';
+
+          if (videoDraft.source === 'youtube_video') {
+            const parsed = parseYouTubeInput(videoDraft.value);
+            if (!parsed || !parsed.videoId) {
+              showToast('請輸入有效的 YouTube 單支影片網址（不支援僅含播放清單的連結）', 'warning', { duration: 3600 });
+              return;
+            }
+            videoDraft.value = `https://www.youtube.com/watch?v=${parsed.videoId}`;
+            if (!videoDraft.label.trim()) {
+              videoDraft.label = title;
+            }
+          } else if (videoDraft.source === 'local_video') {
+            const mount = getLocalVideoMount(draft.id);
+            if (!videoDraft.value.trim() && mount) {
+              videoDraft.value = mount.name;
+            }
+            if (!videoDraft.label.trim()) {
+              videoDraft.label = (videoDraft.value || '').replace(/\.[^.]+$/, '') || title;
+            }
+          }
+        } else {
+          videoDraft.source = 'none';
+          videoDraft.value = '';
+          videoDraft.label = '';
+          videoDraft.autoPlay = false;
+          videoDraft.endAction = 'back_to_bg';
+
+          if (draft.audio.source === 'repo_audio' && !draft.audio.value) {
+            showToast('請選擇一首雲端音檔，或改選 YouTube／影片／無音樂', 'warning', { duration: 3200 });
+            return;
+          }
+
+          if (draft.audio.source === 'youtube') {
+            const parsed = parseYouTubeInput(draft.audio.value);
+            if (!parsed) {
+              showToast('請輸入有效的 YouTube 影片或播放清單網址', 'warning', { duration: 3200 });
+              return;
+            }
+            draft.audio.value = parsed.url;
+            if (!draft.audio.label.trim()) {
+              draft.audio.label = title;
+            }
+          }
+
+          if (draft.audio.source === 'none') {
+            draft.audio.value = '';
+            draft.audio.label = '';
+            draft.audio.autoPlay = false;
+            draft.audio.loop = 'off';
+          }
         }
 
         const savedCue = normalizeCueObject({
           id: draft.id,
           title,
           bgFilename: draft.bgFilename || '',
-          audio: draft.audio
+          audio: draft.audio,
+          video: videoDraft
         }, proj.cues.length);
 
         if (state.projects.editingCueId === '__new__') {
@@ -10641,6 +12579,12 @@
         const proj = getActiveProject();
         if (!proj || index < 0 || index >= proj.cues.length) return;
         const [removed] = proj.cues.splice(index, 1);
+        if (removed) {
+          if (state.video.activeCueId === removed.id) {
+            stopStageVideo({ broadcast: true, clearMedia: true });
+          }
+          clearLocalVideoMount(removed.id);
+        }
         if (removed && state.projects.activeCueId === removed.id) {
           state.projects.activeCueId = '';
           state.projects.standbyCueId = '';
@@ -10838,12 +12782,17 @@
         bgWrap.appendChild(bgGrid);
         box.appendChild(bgWrap);
 
-        // 3. Audio Source Selector
+        // 3. Media Source Selector (Audio OR FR-14 Fullscreen Video)
+        if (!draft.video) {
+          draft.video = { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
+        }
+        const activeMediaKey = draft.video.source !== 'none' ? draft.video.source : draft.audio.source;
+
         const audioWrap = document.createElement('div');
         const audioLbl = document.createElement('div');
         audioLbl.className = 'cue-field-label';
         const audioLblText = document.createElement('span');
-        audioLblText.textContent = '綁定音樂';
+        audioLblText.textContent = '綁定媒體（音樂 ／ 全螢幕影片）';
         const audioRefreshBtn = document.createElement('button');
         audioRefreshBtn.type = 'button';
         audioRefreshBtn.className = 'music-mini-btn';
@@ -10860,34 +12809,37 @@
         audioLbl.appendChild(audioRefreshBtn);
         audioWrap.appendChild(audioLbl);
 
-        const srcTabs = document.createElement('div');
-        srcTabs.className = 'cue-source-tabs';
         const projSettingsForEditor = getActiveProjectSettings();
-        const sources = [
-          { key: 'repo_audio', label: '雲端音檔' },
-          { key: 'youtube', label: 'YouTube' },
-          { key: 'none', label: projSettingsForEditor.audioFade ? '無音樂淡出' : '無音樂直停' }
-        ];
-        sources.forEach((s) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `music-tab-btn${draft.audio.source === s.key ? ' is-active' : ''}`;
-          btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
-          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
-          btn.textContent = s.label;
-          btn.addEventListener('click', () => {
-            const prevSource = draft.audio.source;
-            draft.audio.source = s.key;
-            if (s.key === 'repo_audio') {
+        const selectMediaMode = (modeKey) => {
+          const prevKey = draft.video.source !== 'none' ? draft.video.source : draft.audio.source;
+          if (modeKey === 'local_video' || modeKey === 'youtube_video') {
+            draft.audio.source = 'none';
+            draft.audio.autoPlay = false;
+            draft.video.source = modeKey;
+            if (prevKey !== 'local_video' && prevKey !== 'youtube_video') {
+              draft.video.autoPlay = false;
+              draft.video.endAction = draft.video.endAction || 'back_to_bg';
+            }
+            if (modeKey === 'local_video') {
+              const mount = getLocalVideoMount(draft.id);
+              if (mount && !draft.video.value) {
+                draft.video.value = mount.name;
+              }
+            }
+          } else {
+            draft.video.source = 'none';
+            draft.video.autoPlay = false;
+            draft.audio.source = modeKey;
+            if (modeKey === 'repo_audio') {
               const matched = state.music.cloudTracks.find((t) => t.name === draft.audio.value);
               if (!matched && state.music.cloudTracks[0]) {
                 draft.audio.value = state.music.cloudTracks[0].name;
                 draft.audio.label = state.music.cloudTracks[0].title;
               }
-              if (prevSource === 'none') {
+              if (prevKey === 'none' || prevKey === 'local_video' || prevKey === 'youtube_video') {
                 draft.audio.autoPlay = getActiveProjectSettings().defaultAutoPlay;
               }
-            } else if (s.key === 'youtube') {
+            } else if (modeKey === 'youtube') {
               if (state.music.cloudTracks.some((t) => t.name === draft.audio.value)) {
                 draft.audio.value = '';
                 draft.audio.label = '';
@@ -10895,19 +12847,132 @@
               if (!draft.audio.value && state.music.ytTracks.length === 0) {
                 loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
               }
-              if (prevSource === 'none') {
+              if (prevKey === 'none' || prevKey === 'local_video' || prevKey === 'youtube_video') {
                 draft.audio.autoPlay = getActiveProjectSettings().defaultAutoPlay;
               }
             } else {
               draft.audio.autoPlay = false;
             }
-            renderProjectsDrawer();
-          });
+          }
+          renderProjectsDrawer();
+        };
+
+        const srcTabs = document.createElement('div');
+        srcTabs.className = 'cue-source-tabs';
+        [
+          { key: 'repo_audio', label: '雲端音檔' },
+          { key: 'youtube', label: 'YT 音樂' },
+          { key: 'none', label: projSettingsForEditor.audioFade ? '無媒體淡出' : '無媒體直停' }
+        ].forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-tab-btn${activeMediaKey === s.key ? ' is-active' : ''}`;
+          btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
+          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          btn.textContent = s.label;
+          btn.addEventListener('click', () => selectMediaMode(s.key));
           srcTabs.appendChild(btn);
         });
         audioWrap.appendChild(srcTabs);
 
-        if (draft.audio.source === 'repo_audio') {
+        const vidTabs = document.createElement('div');
+        vidTabs.className = 'cue-source-tabs cue-source-tabs--video';
+        [
+          { key: 'local_video', label: '🎬 本機影片（賀詞首推）' },
+          { key: 'youtube_video', label: '🎬 YouTube 影片' }
+        ].forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-tab-btn${activeMediaKey === s.key ? ' is-active' : ''}`;
+          btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
+          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          btn.textContent = s.label;
+          btn.addEventListener('click', () => selectMediaMode(s.key));
+          vidTabs.appendChild(btn);
+        });
+        audioWrap.appendChild(vidTabs);
+
+        if (activeMediaKey === 'local_video') {
+          const mount = getLocalVideoMount(draft.id);
+          const localBox = document.createElement('div');
+          localBox.className = 'cue-local-video-box';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'cue-local-video-row';
+
+          const metaText = document.createElement('div');
+          metaText.className = `cue-local-video-meta${mount ? ' is-ready' : ''}`;
+          metaText.textContent = mount
+            ? `已掛載：${mount.name}（${formatFileSize(mount.size)}）`
+            : '尚未掛載檔案（本機影片不上傳雲端，可現在選擇或於現場電腦再逐步驟掛載）';
+
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'music-mini-btn music-mini-btn--primary';
+          pickBtn.textContent = mount ? '更換本機影片' : '📂 選擇本機影片檔';
+          pickBtn.addEventListener('click', () => openLocalVideoPickerForCue(draft.id, { forDraft: true }));
+
+          topRow.appendChild(metaText);
+          topRow.appendChild(pickBtn);
+          localBox.appendChild(topRow);
+          audioWrap.appendChild(localBox);
+
+          const fileHintInput = document.createElement('input');
+          fileHintInput.type = 'text';
+          fileHintInput.className = 'music-input';
+          fileHintInput.style.width = '100%';
+          fileHintInput.style.marginBottom = '6px';
+          fileHintInput.placeholder = '預計影片檔名備註（選填，如：縣長賀詞.mp4）';
+          fileHintInput.value = draft.video.value;
+          fileHintInput.addEventListener('input', (e) => {
+            draft.video.value = e.target.value;
+          });
+
+          const vidLabelInput = document.createElement('input');
+          vidLabelInput.type = 'text';
+          vidLabelInput.className = 'music-input';
+          vidLabelInput.style.width = '100%';
+          vidLabelInput.placeholder = '影片顯示名稱（選填，如：縣長畢業賀詞）';
+          vidLabelInput.value = draft.video.label;
+          vidLabelInput.addEventListener('input', (e) => {
+            draft.video.label = e.target.value;
+          });
+
+          audioWrap.appendChild(fileHintInput);
+          audioWrap.appendChild(vidLabelInput);
+        } else if (activeMediaKey === 'youtube_video') {
+          const ytVidUrl = document.createElement('input');
+          ytVidUrl.type = 'text';
+          ytVidUrl.className = 'music-input';
+          ytVidUrl.style.width = '100%';
+          ytVidUrl.style.marginBottom = '6px';
+          ytVidUrl.placeholder = '貼上 YouTube 單支影片網址（如：https://youtu.be/...）';
+          ytVidUrl.value = draft.video.value;
+          ytVidUrl.addEventListener('input', (e) => {
+            draft.video.value = e.target.value;
+          });
+
+          const ytVidLabel = document.createElement('input');
+          ytVidLabel.type = 'text';
+          ytVidLabel.className = 'music-input';
+          ytVidLabel.style.width = '100%';
+          ytVidLabel.style.marginBottom = '6px';
+          ytVidLabel.placeholder = '影片顯示名稱（選填，如：市長畢業賀詞）';
+          ytVidLabel.value = draft.video.label;
+          ytVidLabel.addEventListener('input', (e) => {
+            draft.video.label = e.target.value;
+          });
+
+          const ytVidNote = document.createElement('div');
+          ytVidNote.style.fontSize = 'calc(11px * var(--drawer-scale, 1))';
+          ytVidNote.style.color = '#fde68a';
+          ytVidNote.style.lineHeight = '1.45';
+          ytVidNote.textContent = '提醒：YouTube 影片需保持現場網路連線；播畢將自動淡出退回本步驟靜態背板，避免顯示片尾推薦。';
+
+          audioWrap.appendChild(ytVidUrl);
+          audioWrap.appendChild(ytVidLabel);
+          audioWrap.appendChild(ytVidNote);
+        } else if (activeMediaKey === 'repo_audio') {
           const sel = document.createElement('select');
           sel.className = 'projects-select';
           sel.style.width = '100%';
@@ -11018,7 +13083,53 @@
           audioWrap.appendChild(hint);
         }
 
-        if (draft.audio.source !== 'none') {
+        if (activeMediaKey === 'local_video' || activeMediaKey === 'youtube_video') {
+          const vidOptRow = document.createElement('div');
+          vidOptRow.className = 'cue-editor-options';
+
+          const vidAutoLbl = document.createElement('label');
+          vidAutoLbl.className = 'projects-check-label';
+          const vidAutoChk = document.createElement('input');
+          vidAutoChk.type = 'checkbox';
+          vidAutoChk.checked = Boolean(draft.video.autoPlay);
+          vidAutoChk.addEventListener('change', (e) => {
+            draft.video.autoPlay = e.target.checked;
+          });
+          const vidAutoSpan = document.createElement('span');
+          vidAutoSpan.textContent = '切步驟時自動播放（建議取消：先出背板、司儀介紹完再播）';
+          vidAutoLbl.appendChild(vidAutoChk);
+          vidAutoLbl.appendChild(vidAutoSpan);
+
+          const endSel = document.createElement('select');
+          endSel.className = 'projects-select';
+          endSel.style.flex = '0 0 auto';
+          endSel.style.minHeight = 'calc(28px * var(--drawer-scale, 1))';
+          endSel.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          const endOptions = activeMediaKey === 'local_video'
+            ? [
+                { v: 'back_to_bg', t: '播畢：自動退回靜態背板（推薦）' },
+                { v: 'hold_last_frame', t: '播畢：停留最後一格' },
+                { v: 'blackout', t: '播畢：平滑黑屏' }
+              ]
+            : [
+                { v: 'back_to_bg', t: '播畢：自動退回靜態背板（防片尾推薦）' },
+                { v: 'blackout', t: '播畢：平滑黑屏' }
+              ];
+          endOptions.forEach((o) => {
+            const opt = document.createElement('option');
+            opt.value = o.v;
+            opt.textContent = o.t;
+            if ((draft.video.endAction || 'back_to_bg') === o.v) opt.selected = true;
+            endSel.appendChild(opt);
+          });
+          endSel.addEventListener('change', (e) => {
+            draft.video.endAction = e.target.value;
+          });
+
+          vidOptRow.appendChild(vidAutoLbl);
+          vidOptRow.appendChild(endSel);
+          audioWrap.appendChild(vidOptRow);
+        } else if (draft.audio.source !== 'none') {
           const optRow = document.createElement('div');
           optRow.className = 'cue-editor-options';
 
@@ -11212,12 +13323,18 @@
       }
 
       function buildCueCardElement(cue, idx, activeProj, { isEdit, bgMap, cloudAudioMap, projSettings }) {
+        const videoCfg = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
+        const isVideoCue = videoCfg.source && videoCfg.source !== 'none';
+        const isLocalVideoCue = videoCfg.source === 'local_video';
+        const localVideoMount = isLocalVideoCue ? getLocalVideoMount(cue.id) : null;
         const isActive = state.projects.activeCueId === cue.id;
         const isStandby = !isEdit && isCueInStandby(cue.id);
-        const isPlayingThis = !isEdit && isActive && state.music.isPlaying && cue.audio && cue.audio.source !== 'none';
+        const isPlayingAudio = !isEdit && isActive && !isVideoCue && state.music.isPlaying && cue.audio && cue.audio.source !== 'none';
+        const isPlayingVideo = !isEdit && isActive && isVideoCue && state.video.activeCueId === cue.id && state.video.status === 'playing';
+        const isPlayingThis = isPlayingAudio || isPlayingVideo;
         const isEditingThis = isEdit && state.projects.editingCueId === cue.id;
         const bgItem = cue.bgFilename ? bgMap.get(cue.bgFilename) : null;
-        const audioDesc = describeCueAudio(cue.audio, projSettings);
+        const audioDesc = describeCueMedia(cue, projSettings);
 
         const card = document.createElement('div');
         card.className = `cue-card${isStandby ? ' is-standby' : (isActive && !isEdit ? ' is-active' : '')}${isEdit ? ' is-edit' : ''}${isEditingThis ? ' is-editing' : ''}`;
@@ -11272,7 +13389,7 @@
         } else if (!isEdit && isActive) {
           const tag = document.createElement('span');
           tag.className = 'cue-active-tag';
-          tag.textContent = isPlayingThis ? '播放中' : '執行中';
+          tag.textContent = isPlayingVideo ? '影片播放中' : (isPlayingAudio ? '播放中' : '執行中');
           titleRow.appendChild(tag);
         } else if (isEditingThis) {
           const tag = document.createElement('span');
@@ -11281,7 +13398,7 @@
           titleRow.appendChild(tag);
         }
 
-        // FR-12 Lightweight Offline-Ready / Online-Required Indicator
+        // FR-12 / FR-14 Lightweight Offline-Ready / Video Mount / Online-Required Indicator
         const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
         const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
         const cueAudioSource = cue.audio ? cue.audio.source : 'none';
@@ -11289,10 +13406,18 @@
         const cueAudioTrack = hasCloudAudio ? cloudAudioMap.get(cue.audio.value) : null;
         const audioCached = !hasCloudAudio || isMediaCached('audio', cue.audio.value, cueAudioTrack ? cueAudioTrack.sha : '');
 
-        if (cueAudioSource === 'youtube') {
+        if (isLocalVideoCue) {
+          const vBadge = document.createElement('span');
+          vBadge.className = `cue-video-badge ${localVideoMount ? 'is-ready' : 'is-missing'}`;
+          vBadge.textContent = localVideoMount ? '影片就緒' : '未掛載影片';
+          vBadge.title = localVideoMount
+            ? `已掛載本機影片：${localVideoMount.name}（${formatFileSize(localVideoMount.size)}），完全離線零廣告`
+            : '尚未選擇此步驟之本機影片檔，請點擊「選擇影片」';
+          titleRow.appendChild(vBadge);
+        } else if (videoCfg.source === 'youtube_video' || cueAudioSource === 'youtube') {
           const ytBadge = document.createElement('span');
           ytBadge.className = 'offline-online-badge';
-          ytBadge.title = 'YouTube 曲目受平台限制無法離線快取，現場播放仍需保持網路連線';
+          ytBadge.title = 'YouTube 內容受平台限制無法離線快取，現場播放仍需保持網路連線';
           ytBadge.textContent = '需連網';
           titleRow.appendChild(ytBadge);
         } else if ((hasCloudBg || hasCloudAudio) && bgCached && audioCached) {
@@ -11318,23 +13443,66 @@
         topWrap.appendChild(bodyEl);
 
         if (!isEdit) {
-          if (isStandby) {
+          const rightActions = document.createElement('div');
+          rightActions.className = 'cue-card-actions-right';
+
+          if (isLocalVideoCue && !localVideoMount) {
+            const mountBtn = document.createElement('button');
+            mountBtn.type = 'button';
+            mountBtn.className = 'cue-mount-btn is-missing';
+            mountBtn.textContent = '📂 選擇影片';
+            mountBtn.title = '選擇此步驟要播放的本機影片檔（MP4 / MOV / WebM）';
+            mountBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openLocalVideoPickerForCue(cue.id, { forDraft: false });
+            });
+            rightActions.appendChild(mountBtn);
+          } else if (isStandby) {
+            if (isLocalVideoCue) {
+              const changeBtn = document.createElement('button');
+              changeBtn.type = 'button';
+              changeBtn.className = 'cue-mount-btn';
+              changeBtn.textContent = '更換';
+              changeBtn.title = `更換本機影片（目前：${localVideoMount.name}）`;
+              changeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLocalVideoPickerForCue(cue.id, { forDraft: false });
+              });
+              rightActions.appendChild(changeBtn);
+            }
             const dropBtn = document.createElement('button');
             dropBtn.type = 'button';
             dropBtn.className = 'cue-drop-btn';
-            dropBtn.textContent = '▶ 下音樂';
-            dropBtn.title = '立即從 00:00 播放此步驟配樂（亦可直接再點一次卡片或按 Space）';
+            dropBtn.textContent = isVideoCue ? '▶ 播影片' : '▶ 下音樂';
+            dropBtn.title = isVideoCue
+              ? '立即全螢幕播放此步驟影片（亦可再點一次卡片或按 Space）'
+              : '立即從 00:00 播放此步驟配樂（亦可直接再點一次卡片或按 Space）';
             dropBtn.addEventListener('click', (e) => {
               e.stopPropagation();
-              triggerStandbyCueAudio({ fadeIn: false });
+              if (isVideoCue) triggerStandbyCueVideo();
+              else triggerStandbyCueAudio({ fadeIn: false });
             });
-            topWrap.appendChild(dropBtn);
+            rightActions.appendChild(dropBtn);
           } else {
+            if (isLocalVideoCue && !isPlayingVideo) {
+              const changeBtn = document.createElement('button');
+              changeBtn.type = 'button';
+              changeBtn.className = 'cue-mount-btn';
+              changeBtn.textContent = '更換';
+              changeBtn.title = `更換本機影片（目前：${localVideoMount.name}）`;
+              changeBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openLocalVideoPickerForCue(cue.id, { forDraft: false });
+              });
+              rightActions.appendChild(changeBtn);
+            }
             const playInd = document.createElement('span');
             playInd.className = 'cue-play-indicator';
-            playInd.innerHTML = isPlayingThis ? ICONS.musicNote : ICONS.play;
-            topWrap.appendChild(playInd);
+            playInd.innerHTML = isPlayingAudio ? ICONS.musicNote : ICONS.play;
+            rightActions.appendChild(playInd);
           }
+
+          topWrap.appendChild(rightActions);
 
           card.setAttribute('role', 'button');
           card.setAttribute('tabindex', '0');
@@ -12527,14 +14695,35 @@
         els.saveProjectsTopBtn.addEventListener('click', saveProjectsToGitHub);
         els.saveProjectsBottomBtn.addEventListener('click', saveProjectsToGitHub);
 
-        // Projects Run-Mode Quick Audio Bar Events
+        // Projects Run-Mode Quick Audio / Video Bar Events
         els.projectsQuickPlayBtn.addEventListener('click', togglePlayPause);
         els.projectsQuickRestartBtn.addEventListener('click', restartCurrentTrack);
+        els.projectsQuickStopVideoBtn.addEventListener('click', () => {
+          stopStageVideo({ broadcast: true, clearMedia: false, keepStandby: true, notify: true });
+        });
         els.projectsQuickFadeBtn.addEventListener('click', () => toggleFadeAction({ respectProjectSetting: true }));
         els.projectsQuickMuteBtn.addEventListener('click', toggleMute);
         els.projectsQuickVolSlider.addEventListener('input', (e) => {
           setMusicVolume(Number(e.target.value), { persist: true, cancelFade: true });
         });
+        els.projectsQuickVideoSeek.addEventListener('pointerdown', () => {
+          state.video.isSeeking = true;
+        });
+        els.projectsQuickVideoSeek.addEventListener('input', (e) => {
+          state.video.isSeeking = true;
+          const targetSec = Number(e.target.value);
+          const maxSec = Number(els.projectsQuickVideoSeek.max) || 0;
+          if (maxSec > 0) {
+            els.projectsQuickVideoTime.textContent = `${formatAudioTime(targetSec)} / ${formatAudioTime(maxSec)}`;
+          }
+        });
+        els.projectsQuickVideoSeek.addEventListener('change', (e) => {
+          const targetSec = Number(e.target.value);
+          state.video.isSeeking = false;
+          seekStageVideo(targetSec);
+        });
+        els.cueVideoFileInput.addEventListener('change', handleCueVideoFileSelected);
+        bindStageVideoElementEvents();
 
         // Music Drawer Events
         els.ytTogglePreviewBtn.addEventListener('click', toggleYouTubePreview);
@@ -12754,20 +14943,21 @@
 
           const isInteractiveFocused = ['BUTTON', 'A'].includes(tag) || (activeEl && activeEl.getAttribute('role') === 'button');
           const hasAnyAudio = Boolean(state.music.activeSource) || state.music.cloudTracks.length > 0 || state.music.ytTracks.length > 0 || state.music.localTracks.length > 0;
+          const hasActiveVideo = isActiveCueVideo();
 
-          if (e.key === ' ' && !isInteractiveFocused && (state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
+          if (e.key === ' ' && !isInteractiveFocused && (hasActiveVideo || state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
             togglePlayPause();
-          } else if ((e.key === 'v' || e.key === 'V') && (state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
+          } else if ((e.key === 'v' || e.key === 'V') && (hasActiveVideo || state.music.activeSource || isActiveCueStandby() || ((state.isMusicOpen || state.isProjectsOpen) && hasAnyAudio))) {
             e.preventDefault();
             toggleFadeAction({ respectProjectSetting: true });
-          } else if ((e.key === 'm' || e.key === 'M') && (state.music.activeSource || state.isMusicOpen || state.isProjectsOpen)) {
+          } else if ((e.key === 'm' || e.key === 'M') && (hasActiveVideo || state.music.activeSource || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             toggleMute();
-          } else if (e.key === 'ArrowUp' && (state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
+          } else if (e.key === 'ArrowUp' && (hasActiveVideo || state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             adjustVolumeBy(5);
-          } else if (e.key === 'ArrowDown' && (state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
+          } else if (e.key === 'ArrowDown' && (hasActiveVideo || state.music.isPlaying || state.isMusicOpen || state.isProjectsOpen)) {
             e.preventDefault();
             adjustVolumeBy(-5);
           }
