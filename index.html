@@ -93,11 +93,148 @@
       opacity: 1;
     }
 
+    /* Fullscreen Stage Motion Backdrop Layer (FR-15: Muted Looping YouTube & Local Video) */
+    .stage-motion-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      background-color: transparent;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      overflow: hidden;
+    }
+
+    .stage-motion-layer.is-visible {
+      opacity: 1;
+    }
+
+    .stage-motion-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      background-color: #000000;
+      display: none;
+      pointer-events: none;
+    }
+
+    .stage.fit-contain .stage-motion-video {
+      object-fit: contain;
+    }
+
+    .stage-motion-video.is-active {
+      display: block;
+    }
+
+    .stage-motion-yt-wrap {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      overflow: hidden;
+      display: none;
+    }
+
+    .stage-motion-yt-wrap.is-active {
+      display: block;
+    }
+
+    .stage-motion-yt-box {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100vw, calc(100vh * 16 / 9));
+      height: max(100vh, calc(100vw * 9 / 16));
+      transform: translate(-50%, -50%) scale(1.06);
+      pointer-events: none;
+    }
+
+    .stage.fit-contain .stage-motion-yt-box {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      transform: translate(-50%, -50%);
+    }
+
+    .stage-motion-yt-host,
+    .stage-motion-yt-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .stage-motion-yt-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: transparent;
+      pointer-events: auto;
+    }
+
+    /* Controller-side Remote Motion Backdrop Badge (visible only when extended stage plays motion bg) */
+    .motion-remote-badge {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      z-index: 15;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      max-width: min(440px, calc(100vw - 36px));
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(14, 18, 28, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .motion-remote-badge.is-visible {
+      display: inline-flex;
+    }
+
+    body.is-stage-mode .motion-remote-badge {
+      display: none !important;
+    }
+
+    .motion-remote-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      flex-shrink: 0;
+      animation: motionPulseDot 1.8s ease-in-out infinite;
+    }
+
+    .motion-remote-badge-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes motionPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
     /* Fullscreen Stage Video Layer (FR-14: Local Video & YouTube Video) */
     .stage-video-layer {
       position: absolute;
       inset: 0;
-      z-index: 3;
+      z-index: 4;
       background-color: #000000;
       opacity: 0;
       pointer-events: none;
@@ -159,7 +296,7 @@
     .stage-blackout {
       position: absolute;
       inset: 0;
-      z-index: 4;
+      z-index: 5;
       background-color: #000000;
       opacity: 0;
       pointer-events: none;
@@ -228,7 +365,7 @@
       pointer-events: none;
       opacity: 1;
       transition: opacity 0.3s ease;
-      z-index: 5;
+      z-index: 6;
     }
 
     .empty-state.is-hidden {
@@ -989,6 +1126,83 @@
       background: rgba(34, 197, 94, 0.28);
       border-color: rgba(34, 197, 94, 0.72);
       color: #ffffff;
+    }
+
+    .history-chip--motion {
+      border-color: rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .history-chip--motion:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .history-chip--motion.is-active {
+      background: rgba(14, 165, 233, 0.3);
+      border-color: rgba(56, 189, 248, 0.8);
+      color: #ffffff;
+    }
+
+    .history-badge--motion {
+      background: rgba(14, 165, 233, 0.82);
+      color: #ffffff;
+      border-color: rgba(125, 211, 252, 0.45);
+    }
+
+    .history-badge--warn {
+      background: rgba(217, 119, 6, 0.86);
+      color: #fffbeb;
+      border-color: rgba(251, 191, 36, 0.48);
+    }
+
+    .history-badge--ready {
+      background: rgba(22, 163, 74, 0.82);
+      color: #f0fdf4;
+      border-color: rgba(134, 239, 172, 0.45);
+    }
+
+    .motion-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: radial-gradient(circle at 30% 25%, rgba(14, 165, 233, 0.25), rgba(15, 23, 42, 0.94));
+      color: #bae6fd;
+      font-size: calc(11px * var(--drawer-scale, 1));
+      text-align: center;
+      padding: 6px;
+    }
+
+    .motion-card-mount-btn {
+      margin-top: 6px;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .motion-form-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .bg-picker-badge-motion {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(14, 165, 233, 0.88);
+      color: #ffffff;
+      font-size: calc(9.5px * var(--drawer-scale, 1));
+      font-weight: 600;
+      line-height: 1.3;
+      pointer-events: none;
     }
 
     .history-chip-count {
@@ -3725,10 +3939,19 @@
   </style>
 </head>
 <body>
-  <!-- Backdrop Stage (Dual-layer for seamless fade transitions + FR-14 Fullscreen Video Layer) -->
+  <!-- Backdrop Stage (Dual-layer static + FR-15 Motion Backdrop + FR-14 Fullscreen Video) -->
   <main class="stage" id="stage" aria-label="活動背板展示區">
     <img class="backdrop-img" id="backdropA" alt="" decoding="async">
     <img class="backdrop-img" id="backdropB" alt="" decoding="async">
+    <div class="stage-motion-layer" id="stageMotionLayer" aria-hidden="true">
+      <video class="stage-motion-video" id="stageMotionVideo" playsinline muted loop preload="auto"></video>
+      <div class="stage-motion-yt-wrap" id="stageMotionYtWrap">
+        <div class="stage-motion-yt-box" id="stageMotionYtBox">
+          <div class="stage-motion-yt-host" id="stageMotionYtHost"></div>
+        </div>
+        <div class="stage-motion-yt-shield" id="stageMotionYtShield" aria-hidden="true"></div>
+      </div>
+    </div>
     <div class="stage-video-layer" id="stageVideoLayer" aria-hidden="true">
       <video class="stage-video-el" id="stageVideoPlayer" playsinline preload="auto"></video>
       <div class="stage-yt-wrap" id="stageYtWrap">
@@ -3738,6 +3961,12 @@
     </div>
     <div class="stage-blackout" id="stageBlackout" aria-hidden="true"></div>
   </main>
+
+  <!-- Controller-side Badge when Motion Backdrop is playing on Extended Stage Window (FR-15) -->
+  <div class="motion-remote-badge" id="motionRemoteBadge" aria-hidden="true">
+    <span class="motion-remote-dot" aria-hidden="true"></span>
+    <span class="motion-remote-badge-text" id="motionRemoteBadgeText">動態背板於投影視窗播放中</span>
+  </div>
 
   <!-- Pure Stage Mode Setup Hint (shown briefly in ?mode=stage) -->
   <div class="stage-mode-hint" id="stageModeHint" aria-hidden="true">純淨投影模式 · 拖曳至延伸螢幕後「雙擊畫面」進入全螢幕</div>
@@ -3758,6 +3987,7 @@
   <input type="file" id="audioFileInput" class="sr-only" accept="audio/*" multiple aria-hidden="true">
   <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" aria-hidden="true">
   <input type="file" id="cueVideoFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
+  <input type="file" id="motionBgFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
 
   <!-- Toast Container -->
@@ -3833,6 +4063,7 @@
           <span class="history-count" id="historyCount">0</span>
         </div>
         <div class="history-header-actions">
+          <button type="button" class="music-mini-btn" id="historyAddMotionBtn" title="收藏 YouTube 或本機循環影片作為動態背板">＋ 動態</button>
           <button type="button" class="music-mini-btn" id="historyUploadBtn" title="上傳背板（可多選批次上傳）">＋ 上傳</button>
           <div class="font-scale-group" role="group" aria-label="調整面板字體大小">
             <button type="button" class="font-scale-btn" data-font-scale-step="-1" title="縮小面板字體（目前：100% 標準）" aria-label="縮小面板字體">A-</button>
@@ -4513,6 +4744,14 @@
           document.getElementById('backdropA'),
           document.getElementById('backdropB')
         ],
+        stageMotionLayer: document.getElementById('stageMotionLayer'),
+        stageMotionVideo: document.getElementById('stageMotionVideo'),
+        stageMotionYtWrap: document.getElementById('stageMotionYtWrap'),
+        stageMotionYtBox: document.getElementById('stageMotionYtBox'),
+        stageMotionYtHost: document.getElementById('stageMotionYtHost'),
+        stageMotionYtShield: document.getElementById('stageMotionYtShield'),
+        motionRemoteBadge: document.getElementById('motionRemoteBadge'),
+        motionRemoteBadgeText: document.getElementById('motionRemoteBadgeText'),
         stageVideoLayer: document.getElementById('stageVideoLayer'),
         stageVideoPlayer: document.getElementById('stageVideoPlayer'),
         stageYtWrap: document.getElementById('stageYtWrap'),
@@ -4526,6 +4765,7 @@
         audioFileInput: document.getElementById('audioFileInput'),
         cloudAudioFileInput: document.getElementById('cloudAudioFileInput'),
         cueVideoFileInput: document.getElementById('cueVideoFileInput'),
+        motionBgFileInput: document.getElementById('motionBgFileInput'),
         localAudioPlayer: document.getElementById('localAudioPlayer'),
         toastContainer: document.getElementById('toastContainer'),
         dockHotzone: document.getElementById('dockHotzone'),
@@ -4540,6 +4780,7 @@
         settingsBtn: document.getElementById('settingsBtn'),
         historyDrawerModal: document.getElementById('historyDrawerModal'),
         historyCount: document.getElementById('historyCount'),
+        historyAddMotionBtn: document.getElementById('historyAddMotionBtn'),
         historyUploadBtn: document.getElementById('historyUploadBtn'),
         refreshHistoryBtn: document.getElementById('refreshHistoryBtn'),
         refreshHistoryIcon: document.getElementById('refreshHistoryIcon'),
@@ -4716,10 +4957,40 @@
         isLoadingHistory: false,
         historyItems: [],
         backdropMeta: {}, // { [filename]: { label: string, tags: string[] } }
-        historyFilter: 'all', // 'all' | 'unassigned' | 'proj:<id>' | 'tag:<tag>'
+        motionBackdrops: [], // FR-15: [{ id, label, source: 'youtube_loop'|'local_loop', value, videoId, fallbackBgFilename, tags }]
+        historyFilter: 'all', // 'all' | 'motion' | 'unassigned' | 'proj:<id>' | 'tag:<tag>'
         historyExpandedGroups: {}, // { [groupKey]: boolean }
         editingBackdropName: '',
         savingBackdropMeta: false,
+        motion: {
+          localMounts: new Map(), // motionId -> { file, objectUrl, thumbDataUrl, name, size, mountToken }
+          pendingMountId: '',
+          pendingMountForForm: false,
+          activeId: '',
+          source: 'none', // 'none' | 'youtube_loop' | 'local_loop'
+          label: '',
+          value: '',
+          videoId: '',
+          fallbackBgFilename: '',
+          isVisible: false,
+          isRemote: false,
+          isPausedByForegroundVideo: false,
+          mountToken: '',
+          ytPlayer: null,
+          ytReady: false,
+          ytPromise: null,
+          ytVideoId: '',
+          ytRevealTimerId: null,
+          ytLoopPollId: null,
+          stageLocalObjectUrl: null,
+          stageLocalMountToken: '',
+          playSeq: 0,
+          formMode: '', // '' | 'new' | 'edit'
+          editingId: '',
+          formDraft: null,
+          confirmDeleteId: '',
+          confirmDeleteTimerId: null
+        },
         confirmDeleteName: '',
         confirmDeleteTimerId: null,
         deletingName: '',
@@ -5339,23 +5610,39 @@
 
         project.cues.forEach((cue) => {
           if (!cue) return;
+          const addBgAsset = (bgName) => {
+            if (!bgName || bgName === DEFAULT_BACKDROP_NAME) return;
+            const token = `bg:${bgName}`;
+            if (seen.has(token)) return;
+            seen.add(token);
+            const remote = bgMap.get(bgName);
+            const key = buildOfflineMediaKey('bg', bgName);
+            const meta = getBackdropMeta(bgName);
+            result.assets.push({
+              kind: 'bg',
+              filename: bgName,
+              key,
+              sha: remote ? (remote.sha || '') : '',
+              size: remote ? (remote.size || 0) : 0,
+              download_url: remote ? remote.download_url : '',
+              label: (meta && meta.label) || bgName,
+              missingRemote: !remote
+            });
+          };
+
           if (cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME) {
-            const token = `bg:${cue.bgFilename}`;
-            if (!seen.has(token)) {
-              seen.add(token);
-              const remote = bgMap.get(cue.bgFilename);
-              const key = buildOfflineMediaKey('bg', cue.bgFilename);
-              const meta = getBackdropMeta(cue.bgFilename);
-              result.assets.push({
-                kind: 'bg',
-                filename: cue.bgFilename,
-                key,
-                sha: remote ? (remote.sha || '') : '',
-                size: remote ? (remote.size || 0) : 0,
-                download_url: remote ? remote.download_url : '',
-                label: (meta && meta.label) || cue.bgFilename,
-                missingRemote: !remote
-              });
+            addBgAsset(cue.bgFilename);
+          }
+
+          if (cue.motionBgId) {
+            const mItem = getMotionBackdropById(cue.motionBgId);
+            if (mItem) {
+              if (mItem.source === 'youtube_loop') {
+                result.youtubeCueCount += 1;
+              }
+              if (mItem.fallbackBgFilename) {
+                addBgAsset(mItem.fallbackBgFilename);
+              }
             }
           }
 
@@ -5637,7 +5924,8 @@
             saveOfflineMetaSnapshot('projects', {
               projects: state.projects.items,
               remoteActiveId: activeProj.id,
-              backdropMeta: serializeBackdropMeta()
+              backdropMeta: serializeBackdropMeta(),
+              motionBackdrops: serializeMotionBackdrops()
             }),
             saveOfflineMetaSnapshot('bg', state.historyItems),
             saveOfflineMetaSnapshot('audio', state.music.cloudTracks)
@@ -5948,7 +6236,10 @@
       }
 
       // Backdrop Display with Dual-Layer Crossfade (Offline-First via IndexedDB, FR-12)
-      async function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '', backdropSha = '', remoteUrl = '', cacheScope = null } = {}) {
+      async function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '', backdropSha = '', remoteUrl = '', cacheScope = null, preserveMotion = false } = {}) {
+        if (!IS_STAGE_MODE && !preserveMotion && state.motion && (state.motion.activeId || state.motion.source !== 'none' || state.motion.isVisible)) {
+          stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+        }
         const seq = ++state.loadSequence;
         let resolvedUrl = imageUrl;
         let resolvedIsObjectUrl = Boolean(isObjectUrl);
@@ -6231,6 +6522,9 @@
           if (!isStageWindowConnected() && state.video.isRemote) {
             handleStageWindowDisconnectedDuringVideo();
           }
+          if (!isStageWindowConnected() && state.motion.isRemote) {
+            handleStageWindowDisconnectedDuringMotion();
+          }
         }
       }
 
@@ -6296,6 +6590,8 @@
             }
           } else if (msg.type === 'VIDEO_CMD') {
             handleStageVideoCommand(msg);
+          } else if (msg.type === 'MOTION_CMD') {
+            handleStageMotionCommand(msg);
           }
           return;
         }
@@ -6310,6 +6606,7 @@
             state.video.stageAudioUnlocked = msg.audioUnlocked;
           }
           broadcastStageSync();
+          syncActiveMotionToConnectedStage();
           syncActiveVideoToConnectedStage();
         } else if (msg.type === 'STAGE_PING') {
           if (msg.clientId) {
@@ -6326,9 +6623,14 @@
             if (!isStageWindowConnected() && state.video.isRemote) {
               handleStageWindowDisconnectedDuringVideo();
             }
+            if (!isStageWindowConnected() && state.motion.isRemote) {
+              handleStageWindowDisconnectedDuringMotion();
+            }
           }
         } else if (msg.type === 'STAGE_VIDEO_STATE' || msg.type === 'STAGE_VIDEO_EVENT') {
           handleControllerStageVideoReport(msg);
+        } else if (msg.type === 'STAGE_MOTION_EVENT') {
+          handleControllerStageMotionReport(msg);
         }
       }
 
@@ -6440,6 +6742,7 @@
         });
 
         bindStageVideoElementEvents();
+        bindStageMotionElementEvents();
 
         // Fast cursor auto-hide in pure projection mode
         const resetStageCursor = () => {
@@ -6683,6 +6986,11 @@
         if (els.stageVideoLayer) {
           els.stageVideoLayer.classList.toggle('is-visible', state.video.isVisible);
           els.stageVideoLayer.setAttribute('aria-hidden', String(!state.video.isVisible));
+        }
+        if (state.video.isVisible) {
+          pauseStageMotionForForegroundVideo();
+        } else {
+          resumeStageMotionAfterForegroundVideo();
         }
       }
 
@@ -7825,8 +8133,30 @@
         const localVideoCues = activeProj
           ? activeProj.cues.filter((c) => c && c.video && c.video.source === 'local_video')
           : [];
+        const localMotionIds = [];
+        const seenMotionIds = new Set();
+        if (activeProj && Array.isArray(activeProj.cues)) {
+          activeProj.cues.forEach((c) => {
+            if (c && c.motionBgId && !seenMotionIds.has(c.motionBgId)) {
+              const mItem = getMotionBackdropById(c.motionBgId);
+              if (mItem && mItem.source === 'local_loop') {
+                seenMotionIds.add(c.motionBgId);
+                localMotionIds.push(mItem);
+              }
+            }
+          });
+        }
+        // Also include currently active local motion backdrop if picked directly from gallery
+        if (state.motion.activeId && !seenMotionIds.has(state.motion.activeId)) {
+          const activeMotion = getMotionBackdropById(state.motion.activeId);
+          if (activeMotion && activeMotion.source === 'local_loop') {
+            seenMotionIds.add(activeMotion.id);
+            localMotionIds.push(activeMotion);
+          }
+        }
 
-        if (localVideoCues.length === 0) {
+        const totalRequired = localVideoCues.length + localMotionIds.length;
+        if (totalRequired === 0) {
           els.localVideoControlCard.style.display = 'none';
           els.localVideoControlList.innerHTML = '';
           return;
@@ -7836,10 +8166,46 @@
         localVideoCues.forEach((c) => {
           if (getLocalVideoMount(c.id)) mountedCount += 1;
         });
+        localMotionIds.forEach((mItem) => {
+          if (getLocalMotionMount(mItem.id)) mountedCount += 1;
+        });
 
         els.localVideoControlCard.style.display = 'flex';
-        els.localVideoControlTitle.textContent = `本機影片掛載檢查（${mountedCount} / ${localVideoCues.length} 已就緒）`;
+        els.localVideoControlTitle.textContent = `本機影片掛載檢查（${mountedCount} / ${totalRequired} 已就緒）`;
         els.localVideoControlList.innerHTML = '';
+
+        localMotionIds.forEach((mItem) => {
+          const mount = getLocalMotionMount(mItem.id);
+          const row = document.createElement('div');
+          row.className = 'projects-video-check-item';
+
+          const info = document.createElement('div');
+          info.className = 'projects-video-check-info';
+
+          const titleEl = document.createElement('div');
+          titleEl.className = 'projects-video-check-title';
+          titleEl.textContent = `循環動態背板 · ${mItem.label}`;
+
+          const subEl = document.createElement('div');
+          subEl.className = `projects-video-check-sub ${mount ? 'is-ready' : 'is-missing'}`;
+          subEl.textContent = mount
+            ? `已掛載：${mount.name}（${formatFileSize(mount.size)}）`
+            : `尚未選擇檔案${mItem.value ? `（預計：${mItem.value}）` : ''}`;
+          subEl.title = subEl.textContent;
+
+          info.appendChild(titleEl);
+          info.appendChild(subEl);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-mini-btn${mount ? '' : ' music-mini-btn--primary'}`;
+          btn.textContent = mount ? '更換檔案' : '📂 選擇影片';
+          btn.addEventListener('click', () => openLocalMotionFilePicker(mItem.id, { forForm: false }));
+
+          row.appendChild(info);
+          row.appendChild(btn);
+          els.localVideoControlList.appendChild(row);
+        });
 
         localVideoCues.forEach((cue) => {
           const mount = getLocalVideoMount(cue.id);
@@ -7851,7 +8217,7 @@
 
           const titleEl = document.createElement('div');
           titleEl.className = 'projects-video-check-title';
-          titleEl.textContent = cue.title;
+          titleEl.textContent = `全螢幕影片 · ${cue.title}`;
 
           const subEl = document.createElement('div');
           subEl.className = `projects-video-check-sub ${mount ? 'is-ready' : 'is-missing'}`;
@@ -7873,6 +8239,907 @@
           row.appendChild(btn);
           els.localVideoControlList.appendChild(row);
         });
+      }
+
+      // =====================================================================
+      // FR-15: Motion Backdrop Engine (Muted Looping YouTube & Local Video)
+      // =====================================================================
+
+      const MOTION_YT_REVEAL_DELAY_MS = 2400;
+
+      function generateMotionBackdropId() {
+        return `mbg_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function normalizeMotionBackdropItem(raw, idx = 0) {
+        if (!raw || typeof raw !== 'object') return null;
+        const source = raw.source === 'local_loop' ? 'local_loop' : 'youtube_loop';
+        const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : generateMotionBackdropId();
+        let value = typeof raw.value === 'string' ? raw.value.trim() : '';
+        let videoId = typeof raw.videoId === 'string' ? raw.videoId.trim() : '';
+
+        if (source === 'youtube_loop') {
+          const parsed = parseYouTubeInput(value || videoId);
+          if (parsed && parsed.videoId) {
+            videoId = parsed.videoId;
+            value = `https://www.youtube.com/watch?v=${videoId}`;
+          } else if (/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+            value = `https://www.youtube.com/watch?v=${videoId}`;
+          } else {
+            return null;
+          }
+        } else {
+          videoId = '';
+        }
+
+        const fallbackBgFilename = typeof raw.fallbackBgFilename === 'string' ? raw.fallbackBgFilename.trim() : '';
+        const defaultLabel = source === 'local_loop'
+          ? (value.replace(/\.[^.]+$/, '') || `本機動態背板 ${idx + 1}`)
+          : `YouTube 動態背板 ${idx + 1}`;
+        const label = typeof raw.label === 'string' && raw.label.trim()
+          ? raw.label.trim().slice(0, 60)
+          : defaultLabel;
+        const tags = normalizeTagsArray(raw.tags);
+
+        return {
+          id,
+          label,
+          source,
+          value,
+          videoId,
+          fallbackBgFilename,
+          tags
+        };
+      }
+
+      function normalizeMotionBackdropsArray(rawArr) {
+        if (!Array.isArray(rawArr)) return [];
+        const seen = new Set();
+        const out = [];
+        rawArr.forEach((raw, idx) => {
+          const item = normalizeMotionBackdropItem(raw, idx);
+          if (!item || seen.has(item.id)) return;
+          seen.add(item.id);
+          out.push(item);
+        });
+        return out;
+      }
+
+      function serializeMotionBackdrops() {
+        return (state.motionBackdrops || []).map((item) => ({
+          id: item.id,
+          label: item.label,
+          source: item.source,
+          value: item.value || '',
+          videoId: item.source === 'youtube_loop' ? (item.videoId || '') : '',
+          fallbackBgFilename: item.fallbackBgFilename || '',
+          tags: normalizeTagsArray(item.tags)
+        }));
+      }
+
+      function getMotionBackdropById(motionId) {
+        if (!motionId) return null;
+        return (state.motionBackdrops || []).find((item) => item.id === motionId) || null;
+      }
+
+      function getProjectsUsingMotionBackdrop(motionId) {
+        if (!motionId) return [];
+        const matched = [];
+        state.projects.items.forEach((proj) => {
+          if (proj.cues && proj.cues.some((c) => c.motionBgId === motionId)) {
+            matched.push({ id: proj.id, name: proj.name });
+          }
+        });
+        return matched;
+      }
+
+      function getLocalMotionMount(motionId) {
+        if (!motionId) return null;
+        return state.motion.localMounts.get(motionId) || null;
+      }
+
+      function captureVideoThumbnailDataUrl(file) {
+        return new Promise((resolve) => {
+          if (!file || typeof document === 'undefined') {
+            resolve('');
+            return;
+          }
+          const tempUrl = URL.createObjectURL(file);
+          const video = document.createElement('video');
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = 'metadata';
+          let settled = false;
+
+          const finish = (dataUrl) => {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timerId);
+            try {
+              video.pause();
+              video.removeAttribute('src');
+              video.load();
+            } catch (_) {}
+            try {
+              URL.revokeObjectURL(tempUrl);
+            } catch (_) {}
+            resolve(dataUrl || '');
+          };
+
+          const timerId = window.setTimeout(() => finish(''), 3500);
+
+          video.addEventListener('loadeddata', () => {
+            try {
+              const target = Number.isFinite(video.duration) && video.duration > 0.5
+                ? Math.min(0.4, video.duration / 4)
+                : 0;
+              if (target > 0) {
+                video.currentTime = target;
+              } else {
+                drawFrame();
+              }
+            } catch (_) {
+              drawFrame();
+            }
+          }, { once: true });
+
+          const drawFrame = () => {
+            try {
+              const vw = video.videoWidth || 320;
+              const vh = video.videoHeight || 180;
+              const canvas = document.createElement('canvas');
+              const maxW = 320;
+              const scale = Math.min(1, maxW / vw);
+              canvas.width = Math.max(16, Math.round(vw * scale));
+              canvas.height = Math.max(9, Math.round(vh * scale));
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                finish('');
+                return;
+              }
+              ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+              finish(canvas.toDataURL('image/jpeg', 0.72));
+            } catch (_) {
+              finish('');
+            }
+          };
+
+          video.addEventListener('seeked', drawFrame, { once: true });
+          video.addEventListener('error', () => finish(''), { once: true });
+          video.src = tempUrl;
+        });
+      }
+
+      function setLocalMotionMount(motionId, file) {
+        if (!motionId || !file) return null;
+        const prev = state.motion.localMounts.get(motionId);
+        if (prev && prev.objectUrl) {
+          try {
+            URL.revokeObjectURL(prev.objectUrl);
+          } catch (_) {}
+        }
+        const mount = {
+          file,
+          objectUrl: URL.createObjectURL(file),
+          thumbDataUrl: '',
+          name: file.name || 'motion_bg.mp4',
+          size: file.size || 0,
+          mountToken: createVideoMountToken()
+        };
+        state.motion.localMounts.set(motionId, mount);
+
+        captureVideoThumbnailDataUrl(file).then((thumbDataUrl) => {
+          const current = state.motion.localMounts.get(motionId);
+          if (!current || current.mountToken !== mount.mountToken || !thumbDataUrl) return;
+          current.thumbDataUrl = thumbDataUrl;
+          if (state.isHistoryOpen) renderHistoryList();
+          if (state.isProjectsOpen) renderProjectsDrawer();
+          if (state.motion.activeId === motionId && state.motion.isRemote && !state.motion.fallbackBgFilename) {
+            displayBackdrop(thumbDataUrl, { backdropName: '', preserveMotion: true }).catch(() => {});
+          }
+        });
+        return mount;
+      }
+
+      function clearLocalMotionMount(motionId) {
+        const prev = state.motion.localMounts.get(motionId);
+        if (prev && prev.objectUrl) {
+          try {
+            URL.revokeObjectURL(prev.objectUrl);
+          } catch (_) {}
+        }
+        state.motion.localMounts.delete(motionId);
+      }
+
+      function openLocalMotionFilePicker(motionId, { forForm = false } = {}) {
+        if (!motionId || !els.motionBgFileInput) return;
+        state.motion.pendingMountId = motionId;
+        state.motion.pendingMountForForm = Boolean(forForm);
+        els.motionBgFileInput.value = '';
+        els.motionBgFileInput.click();
+      }
+
+      function handleMotionBgFileSelected(event) {
+        const file = event.target && event.target.files ? event.target.files[0] : null;
+        const motionId = state.motion.pendingMountId;
+        const forForm = state.motion.pendingMountForForm;
+        state.motion.pendingMountId = '';
+        state.motion.pendingMountForForm = false;
+        if (event.target) event.target.value = '';
+        if (!file || !motionId) return;
+
+        const mount = setLocalMotionMount(motionId, file);
+        const cleanLabel = file.name.replace(/\.[^.]+$/, '').trim();
+
+        if (forForm && state.motion.formDraft && state.motion.formDraft.id === motionId) {
+          state.motion.formDraft.source = 'local_loop';
+          state.motion.formDraft.value = mount.name;
+          if (!state.motion.formDraft.label.trim()) {
+            state.motion.formDraft.label = cleanLabel || mount.name;
+          }
+        } else {
+          const item = getMotionBackdropById(motionId);
+          if (item && item.source === 'local_loop') {
+            if (!item.value) item.value = mount.name;
+            if (!item.label) item.label = cleanLabel || mount.name;
+            if (state.motion.activeId === item.id) {
+              activateMotionBackdrop(item, { notify: false });
+            }
+          }
+        }
+
+        showToast(`已掛載循環動態影片：${mount.name}（${formatFileSize(mount.size)}）`, 'success', { duration: 2800 });
+        updateLocalVideoControlCard();
+        if (state.isHistoryOpen) renderHistoryList();
+        if (state.isProjectsOpen) renderProjectsDrawer();
+      }
+
+      function getMotionBackdropThumbUrl(item) {
+        if (!item) return '';
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (mount && mount.thumbDataUrl) return mount.thumbDataUrl;
+        }
+        if (item.fallbackBgFilename === DEFAULT_BACKDROP_NAME) {
+          return DEFAULT_BACKDROP_URL;
+        }
+        if (item.fallbackBgFilename) {
+          const bg = state.historyItems.find((i) => i.name === item.fallbackBgFilename);
+          if (bg && bg.download_url) return bg.download_url;
+        }
+        if (item.source === 'youtube_loop' && item.videoId) {
+          return `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+        }
+        return '';
+      }
+
+      function updateMotionRemoteBadgeUI() {
+        if (IS_STAGE_MODE || !els.motionRemoteBadge || !els.motionRemoteBadgeText) return;
+        const m = state.motion;
+        const visible = Boolean(m.activeId && m.source !== 'none' && m.isRemote && isStageWindowConnected());
+        els.motionRemoteBadge.classList.toggle('is-visible', visible);
+        els.motionRemoteBadge.setAttribute('aria-hidden', String(!visible));
+        if (visible) {
+          const kindLabel = m.source === 'youtube_loop' ? 'YT 動態背板' : '循環動態背板';
+          const suffix = m.label ? ` · ${m.label}` : '';
+          els.motionRemoteBadgeText.textContent = `${kindLabel}於延伸螢幕播放中${suffix}`;
+        }
+      }
+
+      function clearMotionYouTubeTimers() {
+        if (state.motion.ytRevealTimerId !== null) {
+          window.clearTimeout(state.motion.ytRevealTimerId);
+          state.motion.ytRevealTimerId = null;
+        }
+        if (state.motion.ytLoopPollId !== null) {
+          window.clearInterval(state.motion.ytLoopPollId);
+          state.motion.ytLoopPollId = null;
+        }
+      }
+
+      function releaseStageMotionLocalUrl({ clearSrc = false } = {}) {
+        const videoEl = els.stageMotionVideo;
+        const prevUrl = state.motion.stageLocalObjectUrl;
+        if (clearSrc && videoEl) {
+          try {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+          } catch (_) {}
+        }
+        if (prevUrl) {
+          try {
+            URL.revokeObjectURL(prevUrl);
+          } catch (_) {}
+          state.motion.stageLocalObjectUrl = null;
+        }
+        state.motion.stageLocalMountToken = '';
+      }
+
+      function setStageMotionLayerVisible(visible) {
+        state.motion.isVisible = Boolean(visible);
+        if (els.stageMotionLayer) {
+          els.stageMotionLayer.classList.toggle('is-visible', state.motion.isVisible);
+          els.stageMotionLayer.setAttribute('aria-hidden', String(!state.motion.isVisible));
+        }
+      }
+
+      function setActiveStageMotionElement(mode) {
+        if (els.stageMotionVideo) {
+          els.stageMotionVideo.classList.toggle('is-active', mode === 'local_loop');
+        }
+        if (els.stageMotionYtWrap) {
+          els.stageMotionYtWrap.classList.toggle('is-active', mode === 'youtube_loop');
+        }
+      }
+
+      function emitStageMotionEventToController(eventName, extra = {}) {
+        if (!IS_STAGE_MODE) return;
+        sendStageMessage(Object.assign({
+          type: 'STAGE_MOTION_EVENT',
+          event: eventName,
+          motionId: state.motion.activeId,
+          source: state.motion.source
+        }, extra));
+      }
+
+      function handleControllerStageMotionReport(msg) {
+        if (IS_STAGE_MODE || !msg) return;
+        if (msg.type === 'STAGE_MOTION_EVENT' && msg.event === 'error') {
+          showToast(msg.message || '投影視窗動態背板載入失敗，已維持靜態打底背板', 'warning', { duration: 4800 });
+        }
+      }
+
+      function stopMotionElementLocally({ hide = true, clearMedia = false } = {}) {
+        state.motion.playSeq += 1;
+        clearMotionYouTubeTimers();
+        if (hide) {
+          setStageMotionLayerVisible(false);
+        }
+        if (els.stageMotionVideo) {
+          try {
+            els.stageMotionVideo.pause();
+            if (clearMedia) {
+              els.stageMotionVideo.removeAttribute('src');
+              els.stageMotionVideo.load();
+            }
+          } catch (_) {}
+        }
+        if (clearMedia) {
+          releaseStageMotionLocalUrl({ clearSrc: true });
+        }
+        if (state.motion.ytPlayer && state.motion.ytReady) {
+          try {
+            state.motion.ytPlayer.pauseVideo();
+            if (clearMedia) {
+              state.motion.ytPlayer.stopVideo();
+            }
+          } catch (_) {}
+        }
+        if (hide) {
+          setActiveStageMotionElement('none');
+        }
+      }
+
+      function startMotionYouTubeLoopPolling() {
+        if (state.motion.ytLoopPollId !== null) {
+          window.clearInterval(state.motion.ytLoopPollId);
+          state.motion.ytLoopPollId = null;
+        }
+        state.motion.ytLoopPollId = window.setInterval(() => {
+          const m = state.motion;
+          if (m.source !== 'youtube_loop' || !m.ytPlayer || !m.ytReady || m.isPausedByForegroundVideo) {
+            return;
+          }
+          try {
+            m.ytPlayer.mute();
+            const cur = typeof m.ytPlayer.getCurrentTime === 'function' ? m.ytPlayer.getCurrentTime() : 0;
+            const dur = typeof m.ytPlayer.getDuration === 'function' ? m.ytPlayer.getDuration() : 0;
+            // Seamlessly loop before YouTube's end-screen recommended videos appear
+            if (Number.isFinite(dur) && dur > 4 && Number.isFinite(cur) && cur >= dur - 1.2) {
+              m.ytPlayer.seekTo(0, true);
+              m.ytPlayer.playVideo();
+            }
+          } catch (_) {}
+        }, 500);
+      }
+
+      function handleStageMotionYouTubeStateChange(event) {
+        const m = state.motion;
+        if (m.source !== 'youtube_loop' || !window.YT || !window.YT.PlayerState) return;
+        const YTState = window.YT.PlayerState;
+        const code = event.data;
+
+        if (code === YTState.PLAYING) {
+          if (m.ytPlayer && m.ytReady) {
+            try {
+              m.ytPlayer.mute();
+              m.ytPlayer.setVolume(0);
+            } catch (_) {}
+          }
+          if (m.isPausedByForegroundVideo) {
+            try { m.ytPlayer.pauseVideo(); } catch (_) {}
+            return;
+          }
+          startMotionYouTubeLoopPolling();
+          if (!m.isVisible && m.ytRevealTimerId === null) {
+            // Delay reveal slightly so YouTube's top title bar fades out cleanly over static fallback
+            const revealSeq = m.playSeq;
+            m.ytRevealTimerId = window.setTimeout(() => {
+              m.ytRevealTimerId = null;
+              if (revealSeq !== state.motion.playSeq || state.motion.source !== 'youtube_loop' || state.motion.isPausedByForegroundVideo) return;
+              setStageMotionLayerVisible(true);
+            }, MOTION_YT_REVEAL_DELAY_MS);
+          }
+        } else if (code === YTState.ENDED) {
+          if (m.ytPlayer && m.ytReady && !m.isPausedByForegroundVideo) {
+            try {
+              m.ytPlayer.mute();
+              m.ytPlayer.seekTo(0, true);
+              m.ytPlayer.playVideo();
+            } catch (_) {}
+          }
+        }
+      }
+
+      function handleStageMotionYouTubeError(event) {
+        const code = event ? event.data : 0;
+        clearMotionYouTubeTimers();
+        setStageMotionLayerVisible(false);
+        let msg = 'YouTube 動態背板無法播放，已維持靜態打底背板';
+        if (code === 101 || code === 150) {
+          msg = '此 YouTube 動態背板不允許嵌入播放，已維持靜態打底背板';
+        } else if (code === 100) {
+          msg = '找不到該 YouTube 動態背板影片（可能已刪除或設為私人）';
+        }
+        if (IS_STAGE_MODE) {
+          emitStageMotionEventToController('error', { message: msg });
+        } else {
+          showToast(msg, 'warning', { duration: 4800 });
+        }
+      }
+
+      function ensureStageMotionYouTubePlayer() {
+        if (state.motion.ytPlayer && state.motion.ytReady) {
+          return Promise.resolve(state.motion.ytPlayer);
+        }
+        if (state.motion.ytPromise) {
+          return state.motion.ytPromise;
+        }
+
+        state.motion.ytPromise = loadYouTubeIframeApi().then(() => new Promise((resolve, reject) => {
+          let settled = false;
+          const timeoutId = window.setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            state.motion.ytPromise = null;
+            reject(new Error('YouTube 動態背板播放器初始化逾時'));
+          }, 12000);
+
+          try {
+            const playerVars = {
+              autoplay: 1,
+              mute: 1,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              rel: 0,
+              modestbranding: 1,
+              iv_load_policy: 3,
+              playsinline: 1,
+              loop: 1,
+              enablejsapi: 1
+            };
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+              playerVars.origin = window.location.origin;
+            }
+
+            const player = new window.YT.Player('stageMotionYtHost', {
+              width: '100%',
+              height: '100%',
+              playerVars,
+              events: {
+                onReady: (ev) => {
+                  if (settled) return;
+                  settled = true;
+                  window.clearTimeout(timeoutId);
+                  state.motion.ytPlayer = ev.target;
+                  state.motion.ytReady = true;
+                  try {
+                    ev.target.mute();
+                    ev.target.setVolume(0);
+                  } catch (_) {}
+                  resolve(ev.target);
+                },
+                onStateChange: handleStageMotionYouTubeStateChange,
+                onError: handleStageMotionYouTubeError
+              }
+            });
+            state.motion.ytPlayer = player;
+          } catch (err) {
+            if (!settled) {
+              settled = true;
+              window.clearTimeout(timeoutId);
+              state.motion.ytPromise = null;
+              reject(err);
+            }
+          }
+        })).catch((err) => {
+          state.motion.ytPromise = null;
+          throw err;
+        });
+
+        return state.motion.ytPromise;
+      }
+
+      function bindStageMotionElementEvents() {
+        const videoEl = els.stageMotionVideo;
+        if (!videoEl || videoEl.dataset.bound === '1') return;
+        videoEl.dataset.bound = '1';
+        videoEl.muted = true;
+        videoEl.loop = true;
+
+        videoEl.addEventListener('playing', () => {
+          if (state.motion.source !== 'local_loop' || state.motion.isPausedByForegroundVideo) return;
+          setStageMotionLayerVisible(true);
+        });
+
+        videoEl.addEventListener('error', () => {
+          if (state.motion.source !== 'local_loop') return;
+          setStageMotionLayerVisible(false);
+          const msg = '本機循環動態影片解碼失敗，已維持靜態打底背板（建議轉檔為 MP4 H.264）';
+          if (IS_STAGE_MODE) {
+            emitStageMotionEventToController('error', { message: msg });
+          } else {
+            showToast(msg, 'warning', { duration: 4800 });
+          }
+        });
+      }
+
+      function pauseStageMotionForForegroundVideo() {
+        const m = state.motion;
+        if (m.source === 'none' || !m.activeId) return;
+        m.isPausedByForegroundVideo = true;
+        clearMotionYouTubeTimers();
+        if (m.source === 'local_loop' && els.stageMotionVideo) {
+          try { els.stageMotionVideo.pause(); } catch (_) {}
+        } else if (m.source === 'youtube_loop' && m.ytPlayer && m.ytReady) {
+          try { m.ytPlayer.pauseVideo(); } catch (_) {}
+        }
+      }
+
+      function resumeStageMotionAfterForegroundVideo() {
+        const m = state.motion;
+        if (!m.isPausedByForegroundVideo) return;
+        m.isPausedByForegroundVideo = false;
+        if (m.source === 'none' || !m.activeId) return;
+        if (!IS_STAGE_MODE && m.isRemote && isStageWindowConnected()) return;
+
+        if (m.source === 'local_loop' && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
+          els.stageMotionVideo.muted = true;
+          els.stageMotionVideo.loop = true;
+          const p = els.stageMotionVideo.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } else if (m.source === 'youtube_loop' && m.ytPlayer && m.ytReady) {
+          try {
+            m.ytPlayer.mute();
+            m.ytPlayer.playVideo();
+            startMotionYouTubeLoopPolling();
+          } catch (_) {}
+        }
+      }
+
+      async function executeStageMotionLocally(cmd) {
+        if (!cmd || !cmd.action) return;
+        const m = state.motion;
+        const seq = ++m.playSeq;
+
+        if (cmd.action === 'stop') {
+          stopMotionElementLocally({ hide: true, clearMedia: Boolean(cmd.clearMedia) });
+          m.activeId = '';
+          m.source = 'none';
+          m.label = '';
+          m.value = '';
+          m.videoId = '';
+          m.isPausedByForegroundVideo = false;
+          return;
+        }
+
+        if (cmd.action === 'pause') {
+          pauseStageMotionForForegroundVideo();
+          return;
+        }
+
+        if (cmd.action === 'resume') {
+          resumeStageMotionAfterForegroundVideo();
+          return;
+        }
+
+        if (cmd.action === 'start') {
+          m.activeId = cmd.motionId || '';
+          m.source = cmd.source || 'none';
+          m.label = cmd.label || '';
+          m.value = cmd.value || '';
+          m.videoId = cmd.videoId || '';
+          m.isPausedByForegroundVideo = Boolean(state.video.isVisible);
+
+          clearMotionYouTubeTimers();
+          setStageMotionLayerVisible(false);
+
+          if (m.source === 'local_loop') {
+            if (m.ytPlayer && m.ytReady) {
+              try { m.ytPlayer.pauseVideo(); } catch (_) {}
+            }
+            setActiveStageMotionElement('local_loop');
+            const videoEl = els.stageMotionVideo;
+            let srcReady = false;
+
+            if (IS_STAGE_MODE) {
+              if (cmd.mountToken && cmd.mountToken === m.stageLocalMountToken && videoEl.getAttribute('src')) {
+                srcReady = true;
+              } else if (cmd.file instanceof Blob) {
+                releaseStageMotionLocalUrl({ clearSrc: false });
+                const objUrl = URL.createObjectURL(cmd.file);
+                m.stageLocalObjectUrl = objUrl;
+                m.stageLocalMountToken = cmd.mountToken || createVideoMountToken();
+                videoEl.src = objUrl;
+                srcReady = true;
+              } else if (videoEl.getAttribute('src')) {
+                srcReady = true;
+              }
+            } else {
+              const mount = getLocalMotionMount(m.activeId);
+              if (mount && mount.objectUrl) {
+                if (videoEl.src !== mount.objectUrl) {
+                  videoEl.src = mount.objectUrl;
+                }
+                m.stageLocalMountToken = mount.mountToken;
+                srcReady = true;
+              }
+            }
+
+            if (!srcReady) {
+              setStageMotionLayerVisible(false);
+              return;
+            }
+
+            videoEl.muted = true;
+            videoEl.loop = true;
+            if (!m.isPausedByForegroundVideo) {
+              const playPromise = videoEl.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                  if (seq !== state.motion.playSeq) return;
+                  setStageMotionLayerVisible(false);
+                });
+              }
+            }
+          } else if (m.source === 'youtube_loop') {
+            if (els.stageMotionVideo) {
+              try { els.stageMotionVideo.pause(); } catch (_) {}
+            }
+            setActiveStageMotionElement('youtube_loop');
+
+            const parsed = parseYouTubeInput(cmd.videoId || cmd.value || m.value);
+            const targetId = (parsed && parsed.videoId) ? parsed.videoId : m.videoId;
+            if (!targetId) {
+              setStageMotionLayerVisible(false);
+              return;
+            }
+            m.ytVideoId = targetId;
+
+            try {
+              const player = await ensureStageMotionYouTubePlayer();
+              if (seq !== state.motion.playSeq) return;
+              player.mute();
+              player.setVolume(0);
+              player.loadVideoById({ videoId: targetId, startSeconds: 0 });
+              if (m.isPausedByForegroundVideo) {
+                player.pauseVideo();
+              } else {
+                player.playVideo();
+              }
+            } catch (err) {
+              if (seq !== state.motion.playSeq) return;
+              setStageMotionLayerVisible(false);
+              const msg = err && err.message ? err.message : '無法初始化 YouTube 動態背板播放器';
+              if (IS_STAGE_MODE) {
+                emitStageMotionEventToController('error', { message: msg });
+              } else {
+                showToast(msg, 'warning', { duration: 4800 });
+              }
+            }
+          }
+        }
+      }
+
+      function handleStageMotionCommand(msg) {
+        if (!IS_STAGE_MODE || !msg) return;
+        executeStageMotionLocally(msg);
+      }
+
+      async function displayFallbackBackdropForMotion(item) {
+        if (!item) return;
+        const fbName = item.fallbackBgFilename || '';
+
+        if (fbName === DEFAULT_BACKDROP_NAME) {
+          if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
+            await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true }).catch(() => {});
+          }
+          return;
+        }
+
+        if (fbName) {
+          const bgItem = state.historyItems.find((i) => i.name === fbName);
+          const cachedBg = getIndexedCacheEntry('bg', fbName);
+          if (bgItem || cachedBg) {
+            if (state.currentBackdropName !== fbName || !state.hasBackdrop) {
+              await displayBackdrop(bgItem ? bgItem.download_url : '', {
+                backdropName: fbName,
+                backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : ''),
+                preserveMotion: true
+              }).catch(() => {});
+            }
+            return;
+          }
+        }
+
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (mount && mount.thumbDataUrl) {
+            await displayBackdrop(mount.thumbDataUrl, { backdropName: '', preserveMotion: true }).catch(() => {});
+            return;
+          }
+        } else if (item.source === 'youtube_loop' && item.videoId) {
+          const ytThumb = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
+          await displayBackdrop(ytThumb, { backdropName: '', preserveMotion: true }).catch(() => {});
+          return;
+        }
+
+        if (!state.hasBackdrop) {
+          await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true }).catch(() => {});
+        }
+      }
+
+      function sendControllerMotionCommand(cmd) {
+        if (IS_STAGE_MODE) return;
+        if (isStageWindowConnected()) {
+          stopMotionElementLocally({ hide: true, clearMedia: false });
+          state.motion.isRemote = true;
+          updateMotionRemoteBadgeUI();
+          sendStageMessage(Object.assign({ type: 'MOTION_CMD' }, cmd));
+        } else {
+          state.motion.isRemote = false;
+          updateMotionRemoteBadgeUI();
+          executeStageMotionLocally(cmd);
+        }
+      }
+
+      function stopActiveMotionBackdrop({ broadcast = true, clearMedia = true } = {}) {
+        const m = state.motion;
+        const wasActive = Boolean(m.activeId || m.source !== 'none' || m.isVisible || m.isRemote);
+        if (!wasActive && !clearMedia) return;
+
+        if (broadcast && !IS_STAGE_MODE && isStageWindowConnected()) {
+          sendStageMessage({ type: 'MOTION_CMD', action: 'stop', clearMedia: Boolean(clearMedia) });
+        }
+        stopMotionElementLocally({ hide: true, clearMedia: Boolean(clearMedia) });
+
+        m.activeId = '';
+        m.source = 'none';
+        m.label = '';
+        m.value = '';
+        m.videoId = '';
+        m.fallbackBgFilename = '';
+        m.isRemote = false;
+        m.isPausedByForegroundVideo = false;
+        m.mountToken = '';
+        updateMotionRemoteBadgeUI();
+      }
+
+      async function activateMotionBackdrop(item, { notify = true } = {}) {
+        if (!item) return false;
+
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) {
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+            await displayFallbackBackdropForMotion(item);
+            showToast(`「${item.label}」尚未掛載本機循環影片，請點擊「📂 選擇影片」`, 'warning', { duration: 4200 });
+            if (state.isHistoryOpen) renderHistoryList();
+            return false;
+          }
+        }
+
+        const m = state.motion;
+        m.activeId = item.id;
+        m.source = item.source;
+        m.label = item.label;
+        m.value = item.value;
+        m.videoId = item.videoId || '';
+        m.fallbackBgFilename = item.fallbackBgFilename || '';
+        m.isPausedByForegroundVideo = false;
+
+        await displayFallbackBackdropForMotion(item);
+
+        const cmd = {
+          action: 'start',
+          motionId: item.id,
+          source: item.source,
+          label: item.label,
+          value: item.value,
+          videoId: item.videoId || ''
+        };
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) return false;
+          m.mountToken = mount.mountToken;
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        }
+
+        sendControllerMotionCommand(cmd);
+        updateMotionRemoteBadgeUI();
+
+        if (notify) {
+          const modeHint = isStageWindowConnected()
+            ? '（已送至延伸螢幕播放，主控台顯示靜態預覽）'
+            : (item.source === 'youtube_loop' ? '（靜音載入中，約 2 秒後淡入）' : '');
+          showToast(`已切換動態背板：${item.label}${modeHint}`, 'success', { duration: 2800 });
+        }
+
+        if (state.isHistoryOpen) renderHistoryList();
+        if (state.isProjectsOpen) renderProjectsDrawer();
+        updateLocalVideoControlCard();
+        return true;
+      }
+
+      function syncActiveMotionToConnectedStage() {
+        if (IS_STAGE_MODE || !isStageWindowConnected()) return;
+        const m = state.motion;
+        if (!m.activeId || m.source === 'none') {
+          sendStageMessage({ type: 'MOTION_CMD', action: 'stop', clearMedia: true });
+          updateMotionRemoteBadgeUI();
+          return;
+        }
+
+        // Stop local controller motion playback to save CPU & bandwidth while extended stage plays it
+        if (!m.isRemote) {
+          stopMotionElementLocally({ hide: true, clearMedia: false });
+        }
+        m.isRemote = true;
+        updateMotionRemoteBadgeUI();
+
+        const cmd = {
+          type: 'MOTION_CMD',
+          action: 'start',
+          motionId: m.activeId,
+          source: m.source,
+          label: m.label,
+          value: m.value,
+          videoId: m.videoId || ''
+        };
+        if (m.source === 'local_loop') {
+          const mount = getLocalMotionMount(m.activeId);
+          if (!mount) return;
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        }
+        sendStageMessage(cmd);
+      }
+
+      function handleStageWindowDisconnectedDuringMotion() {
+        const m = state.motion;
+        if (!m.isRemote) return;
+        m.isRemote = false;
+        updateMotionRemoteBadgeUI();
+
+        if (!m.activeId || m.source === 'none') return;
+        const item = getMotionBackdropById(m.activeId);
+        if (item) {
+          activateMotionBackdrop(item, { notify: false });
+          showToast('投影視窗已關閉，動態背板已自動接手於本視窗播放', 'warning', { duration: 3200 });
+        }
       }
 
       function toggleFitMode() {
@@ -7944,7 +9211,7 @@
       }
 
       function updateHistoryCountBadge() {
-        els.historyCount.textContent = String(state.historyItems.length);
+        els.historyCount.textContent = String(state.historyItems.length + (state.motionBackdrops ? state.motionBackdrops.length : 0));
       }
 
       async function fetchBgImagesList({ silent = false } = {}) {
@@ -8094,6 +9361,11 @@
           state.confirmDeleteTimerId = null;
         }
         state.confirmDeleteName = '';
+        if (state.motion.confirmDeleteTimerId !== null) {
+          window.clearTimeout(state.motion.confirmDeleteTimerId);
+          state.motion.confirmDeleteTimerId = null;
+        }
+        state.motion.confirmDeleteId = '';
       }
 
       function buildHistoryGroups() {
@@ -8138,6 +9410,7 @@
       function toggleAllHistoryGroups() {
         const groupsData = buildHistoryGroups();
         const keys = [];
+        if (state.motionBackdrops.length > 0) keys.push({ key: '__motion__', def: true });
         if (groupsData.unassigned.length > 0) keys.push({ key: '__unassigned__', def: true });
         groupsData.projectGroups.forEach((g) => keys.push({ key: g.key, def: g.isActiveProject }));
         if (keys.length === 0) return;
@@ -8155,6 +9428,7 @@
 
         // Validate active filter still exists
         const validFilters = new Set(['all']);
+        if (state.motionBackdrops.length > 0) validFilters.add('motion');
         if (groupsData.unassigned.length > 0) validFilters.add('unassigned');
         groupsData.projectGroups.forEach((g) => validFilters.add(g.key));
         groupsData.allTags.forEach((t) => validFilters.add(`tag:${t.tag}`));
@@ -8162,7 +9436,7 @@
           state.historyFilter = 'all';
         }
 
-        if (state.historyItems.length === 0) {
+        if (state.historyItems.length === 0 && state.motionBackdrops.length === 0) {
           bar.style.display = 'none';
           els.historyToggleAllBtn.style.display = 'none';
           return;
@@ -8188,7 +9462,10 @@
           bar.appendChild(btn);
         };
 
-        addChip('all', '全部', state.historyItems.length);
+        addChip('all', '全部', state.historyItems.length + state.motionBackdrops.length);
+        if (state.motionBackdrops.length > 0) {
+          addChip('motion', '動態背板', state.motionBackdrops.length, 'history-chip--motion');
+        }
         if (groupsData.unassigned.length > 0) {
           addChip('unassigned', '未歸屬', groupsData.unassigned.length);
         }
@@ -8201,6 +9478,7 @@
 
         // Update Expand/Collapse All button
         const groupEntries = [];
+        if (state.motionBackdrops.length > 0) groupEntries.push({ key: '__motion__', def: true });
         if (groupsData.unassigned.length > 0) groupEntries.push({ key: '__unassigned__', def: true });
         groupsData.projectGroups.forEach((g) => groupEntries.push({ key: g.key, def: g.isActiveProject }));
 
@@ -8211,6 +9489,672 @@
         } else {
           els.historyToggleAllBtn.style.display = 'none';
         }
+      }
+
+      // FR-15: Motion Backdrop Collection Editor & Cards in Backdrop Gallery
+      function openNewMotionBackdropForm() {
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          openSettingsModal(`新增動態背板收藏前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+        clearDeleteConfirmation();
+        state.editingBackdropName = '';
+        state.motion.formMode = 'new';
+        state.motion.editingId = '';
+        state.motion.formDraft = {
+          id: generateMotionBackdropId(),
+          label: '',
+          source: 'youtube_loop',
+          value: '',
+          videoId: '',
+          fallbackBgFilename: '',
+          tags: []
+        };
+        renderHistoryList();
+        els.historyList.scrollTop = 0;
+      }
+
+      function openEditMotionBackdropForm(item) {
+        if (!item) return;
+        clearDeleteConfirmation();
+        state.editingBackdropName = '';
+        state.motion.formMode = 'edit';
+        state.motion.editingId = item.id;
+        state.motion.formDraft = {
+          id: item.id,
+          label: item.label || '',
+          source: item.source || 'youtube_loop',
+          value: item.value || '',
+          videoId: item.videoId || '',
+          fallbackBgFilename: item.fallbackBgFilename || '',
+          tags: [...normalizeTagsArray(item.tags)]
+        };
+        renderHistoryList();
+        els.historyList.scrollTop = 0;
+      }
+
+      function closeMotionBackdropForm() {
+        state.motion.formMode = '';
+        state.motion.editingId = '';
+        state.motion.formDraft = null;
+      }
+
+      function createMotionBackdropFormElement() {
+        const draft = state.motion.formDraft;
+        if (!draft) return null;
+        const isEdit = state.motion.formMode === 'edit';
+        const allTags = getAllBackdropTags();
+
+        const box = document.createElement('form');
+        box.className = 'history-meta-editor';
+
+        const headTitle = document.createElement('div');
+        headTitle.className = 'history-meta-editor-title';
+        headTitle.textContent = isEdit ? '編輯動態背板收藏' : '收藏動態背板（靜音循環 · 可搭配音樂）';
+        box.appendChild(headTitle);
+
+        // Source Tabs (YouTube Loop vs Local Loop)
+        const srcTabs = document.createElement('div');
+        srcTabs.className = 'motion-form-tabs';
+        [
+          { key: 'youtube_loop', label: 'YouTube 靜音循環' },
+          { key: 'local_loop', label: '本機循環影片 (MP4)' }
+        ].forEach((s) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-tab-btn${draft.source === s.key ? ' is-active' : ''}`;
+          btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
+          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          btn.textContent = s.label;
+          btn.addEventListener('click', () => {
+            if (draft.source === s.key) return;
+            draft.source = s.key;
+            draft.value = '';
+            draft.videoId = '';
+            renderHistoryList();
+          });
+          srcTabs.appendChild(btn);
+        });
+        box.appendChild(srcTabs);
+
+        // Source-specific input
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.className = 'music-input';
+        labelInput.style.width = '100%';
+        labelInput.maxLength = 60;
+        labelInput.placeholder = '例如：星光粒子舞台背景、校慶緞帶動態';
+        labelInput.value = draft.label;
+        labelInput.addEventListener('input', (e) => {
+          draft.label = e.target.value;
+        });
+
+        if (draft.source === 'youtube_loop') {
+          const ytWrap = document.createElement('div');
+          const ytLbl = document.createElement('div');
+          ytLbl.className = 'cue-field-label';
+          const ytLblTxt = document.createElement('span');
+          ytLblTxt.textContent = 'YouTube 影片網址（將自動靜音循環播放）';
+          const fetchBtn = document.createElement('button');
+          fetchBtn.type = 'button';
+          fetchBtn.className = 'music-mini-btn';
+          fetchBtn.textContent = '抓標題';
+          ytLbl.appendChild(ytLblTxt);
+          ytLbl.appendChild(fetchBtn);
+
+          const ytInput = document.createElement('input');
+          ytInput.type = 'text';
+          ytInput.className = 'music-input';
+          ytInput.style.width = '100%';
+          ytInput.placeholder = '貼上 YouTube 影片網址（如 https://youtu.be/...）';
+          ytInput.value = draft.value;
+          ytInput.addEventListener('input', (e) => {
+            draft.value = e.target.value;
+          });
+
+          fetchBtn.addEventListener('click', async () => {
+            const parsed = parseYouTubeInput(ytInput.value);
+            if (!parsed || !parsed.videoId) {
+              showToast('請先輸入有效的 YouTube 單支影片網址', 'warning', { duration: 2600 });
+              return;
+            }
+            fetchBtn.disabled = true;
+            fetchBtn.textContent = '讀取中...';
+            const canonical = `https://www.youtube.com/watch?v=${parsed.videoId}`;
+            const title = await fetchYouTubeOEmbedTitle(canonical);
+            fetchBtn.disabled = false;
+            fetchBtn.textContent = '抓標題';
+            if (title) {
+              draft.label = title.slice(0, 60);
+              labelInput.value = draft.label;
+              showToast(`已擷取標題：${draft.label}`, 'success', { duration: 2000 });
+            } else {
+              showToast('無法自動取得標題，請手動輸入名稱', 'warning', { duration: 2400 });
+            }
+          });
+
+          ytWrap.appendChild(ytLbl);
+          ytWrap.appendChild(ytInput);
+          box.appendChild(ytWrap);
+        } else {
+          const localWrap = document.createElement('div');
+          const mount = getLocalMotionMount(draft.id);
+          const localBox = document.createElement('div');
+          localBox.className = 'cue-local-video-box';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'cue-local-video-row';
+
+          const metaText = document.createElement('div');
+          metaText.className = `cue-local-video-meta${mount ? ' is-ready' : ''}`;
+          metaText.textContent = mount
+            ? `已掛載：${mount.name}（${formatFileSize(mount.size)}）`
+            : '本機循環影片不上傳 GitHub（零廣告、100% 離線），可現在選檔或於現場再補掛。';
+
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'music-mini-btn music-mini-btn--primary';
+          pickBtn.textContent = mount ? '更換影片檔' : '📂 選擇 MP4/WebM';
+          pickBtn.addEventListener('click', () => openLocalMotionFilePicker(draft.id, { forForm: true }));
+
+          topRow.appendChild(metaText);
+          topRow.appendChild(pickBtn);
+          localBox.appendChild(topRow);
+          localWrap.appendChild(localBox);
+
+          const hintInput = document.createElement('input');
+          hintInput.type = 'text';
+          hintInput.className = 'music-input';
+          hintInput.style.width = '100%';
+          hintInput.placeholder = '檔名備註（選填，如：校慶光影循環.mp4）';
+          hintInput.value = draft.value;
+          hintInput.addEventListener('input', (e) => {
+            draft.value = e.target.value;
+          });
+          localWrap.appendChild(hintInput);
+          box.appendChild(localWrap);
+        }
+
+        // Display label
+        const labelWrap = document.createElement('div');
+        const labelLbl = document.createElement('div');
+        labelLbl.className = 'cue-field-label';
+        labelLbl.textContent = '顯示名稱';
+        labelWrap.appendChild(labelLbl);
+        labelWrap.appendChild(labelInput);
+        box.appendChild(labelWrap);
+
+        // Fallback static backdrop selector
+        const fbWrap = document.createElement('div');
+        const fbLbl = document.createElement('div');
+        fbLbl.className = 'cue-field-label';
+        fbLbl.textContent = '靜態打底圖（載入／防穿幫／延伸螢幕控台預覽用）';
+        const fbSel = document.createElement('select');
+        fbSel.className = 'projects-select';
+        fbSel.style.width = '100%';
+
+        const autoOpt = document.createElement('option');
+        autoOpt.value = '';
+        autoOpt.textContent = '自動（影片縮圖 ／ 內建待機背板）';
+        fbSel.appendChild(autoOpt);
+
+        const defOpt = document.createElement('option');
+        defOpt.value = DEFAULT_BACKDROP_NAME;
+        defOpt.textContent = '內建預設背板 (default-bg.jpg)';
+        if (draft.fallbackBgFilename === DEFAULT_BACKDROP_NAME) defOpt.selected = true;
+        fbSel.appendChild(defOpt);
+
+        state.historyItems.forEach((bg) => {
+          const meta = formatBackdropMeta(bg);
+          const opt = document.createElement('option');
+          opt.value = bg.name;
+          opt.textContent = `${meta.title} (${bg.name})`;
+          if (draft.fallbackBgFilename === bg.name) opt.selected = true;
+          fbSel.appendChild(opt);
+        });
+        fbSel.addEventListener('change', (e) => {
+          draft.fallbackBgFilename = e.target.value;
+        });
+        fbWrap.appendChild(fbLbl);
+        fbWrap.appendChild(fbSel);
+        box.appendChild(fbWrap);
+
+        // Tags
+        const tagsWrap = document.createElement('div');
+        const tagsLbl = document.createElement('div');
+        tagsLbl.className = 'cue-field-label';
+        tagsLbl.textContent = '自訂標籤（選填，以逗號或空白分隔）';
+        const tagsInput = document.createElement('input');
+        tagsInput.type = 'text';
+        tagsInput.className = 'music-input';
+        tagsInput.style.width = '100%';
+        tagsInput.placeholder = '例如：舞台, 頒獎, 校慶';
+        tagsInput.value = normalizeTagsArray(draft.tags).join(', ');
+        tagsInput.addEventListener('input', (e) => {
+          draft.tags = normalizeTagsArray(e.target.value);
+        });
+        tagsWrap.appendChild(tagsLbl);
+        tagsWrap.appendChild(tagsInput);
+
+        if (allTags.length > 0) {
+          const picks = document.createElement('div');
+          picks.className = 'history-meta-tag-picks';
+          const renderTagPicks = () => {
+            picks.innerHTML = '';
+            const currentTags = new Set(normalizeTagsArray(tagsInput.value));
+            allTags.forEach(({ tag }) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = `history-chip history-chip--tag${currentTags.has(tag) ? ' is-active' : ''}`;
+              chip.textContent = `#${tag}`;
+              chip.addEventListener('click', () => {
+                const next = normalizeTagsArray(tagsInput.value);
+                const idx = next.indexOf(tag);
+                if (idx >= 0) next.splice(idx, 1);
+                else next.push(tag);
+                tagsInput.value = next.join(', ');
+                draft.tags = next;
+                renderTagPicks();
+              });
+              picks.appendChild(chip);
+            });
+          };
+          tagsInput.addEventListener('input', renderTagPicks);
+          renderTagPicks();
+          tagsWrap.appendChild(picks);
+        }
+        box.appendChild(tagsWrap);
+
+        // Footer
+        const footer = document.createElement('div');
+        footer.className = 'cue-editor-footer';
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'music-mini-btn';
+        cancelBtn.textContent = '取消';
+        cancelBtn.disabled = state.savingBackdropMeta;
+        cancelBtn.addEventListener('click', () => {
+          closeMotionBackdropForm();
+          renderHistoryList();
+        });
+
+        const saveBtn = document.createElement('button');
+        saveBtn.type = 'submit';
+        saveBtn.className = 'btn btn-primary';
+        saveBtn.style.flex = '0 0 auto';
+        saveBtn.style.padding = '6px 14px';
+        saveBtn.style.fontSize = '12px';
+        saveBtn.disabled = state.savingBackdropMeta;
+        saveBtn.textContent = state.savingBackdropMeta ? '儲存中...' : '收藏並同步至雲端';
+
+        footer.appendChild(cancelBtn);
+        footer.appendChild(saveBtn);
+        box.appendChild(footer);
+
+        box.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (state.savingBackdropMeta) return;
+
+          let finalValue = (draft.value || '').trim();
+          let finalVideoId = '';
+          let finalLabel = (draft.label || '').trim().slice(0, 60);
+
+          if (draft.source === 'youtube_loop') {
+            const parsed = parseYouTubeInput(finalValue);
+            if (!parsed || !parsed.videoId) {
+              showToast('請輸入有效的 YouTube 單支影片網址', 'warning', { duration: 3200 });
+              return;
+            }
+            finalVideoId = parsed.videoId;
+            finalValue = `https://www.youtube.com/watch?v=${finalVideoId}`;
+            if (!finalLabel) {
+              const fetched = await fetchYouTubeOEmbedTitle(finalValue);
+              finalLabel = (fetched || `YouTube 動態背板 (${finalVideoId})`).slice(0, 60);
+            }
+          } else {
+            const mount = getLocalMotionMount(draft.id);
+            if (!finalValue && mount) finalValue = mount.name;
+            if (!finalLabel) {
+              finalLabel = (finalValue.replace(/\.[^.]+$/, '') || '本機循環動態背板').slice(0, 60);
+            }
+          }
+
+          const newItem = normalizeMotionBackdropItem({
+            id: draft.id,
+            label: finalLabel,
+            source: draft.source,
+            value: finalValue,
+            videoId: finalVideoId,
+            fallbackBgFilename: draft.fallbackBgFilename || '',
+            tags: normalizeTagsArray(tagsInput.value)
+          }, state.motionBackdrops.length);
+
+          if (!newItem) {
+            showToast('動態背板資料格式無效，請重新檢查', 'warning', { duration: 3000 });
+            return;
+          }
+
+          const prevList = state.motionBackdrops.map((x) => ({ ...x, tags: [...(x.tags || [])] }));
+          if (isEdit) {
+            const idx = state.motionBackdrops.findIndex((x) => x.id === newItem.id);
+            if (idx >= 0) state.motionBackdrops[idx] = newItem;
+            else state.motionBackdrops.unshift(newItem);
+          } else {
+            state.motionBackdrops.unshift(newItem);
+          }
+
+          const ok = await saveBackdropMetaToGitHub({
+            silent: false,
+            commitMessage: `${isEdit ? 'Update' : 'Add'} motion backdrop: ${newItem.label}`
+          });
+
+          if (ok) {
+            closeMotionBackdropForm();
+            updateHistoryCountBadge();
+            if (state.motion.activeId === newItem.id) {
+              activateMotionBackdrop(newItem, { notify: false });
+            }
+            renderHistoryList();
+            if (state.isProjectsOpen) renderProjectsDrawer();
+          } else {
+            state.motionBackdrops = prevList;
+            renderHistoryList();
+          }
+        });
+
+        return box;
+      }
+
+      function handleDeleteMotionBackdropClick(item) {
+        if (!item || state.savingBackdropMeta) return;
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          clearDeleteConfirmation();
+          openSettingsModal(`刪除動態背板收藏前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+
+        if (state.motion.confirmDeleteId !== item.id) {
+          clearDeleteConfirmation();
+          state.motion.confirmDeleteId = item.id;
+          renderHistoryList();
+          const usedProjects = getProjectsUsingMotionBackdrop(item.id);
+          const timeoutMs = usedProjects.length > 0 ? 6000 : 4000;
+          if (usedProjects.length > 0) {
+            const projNames = usedProjects.map((p) => `《${p.name}》`).join('、');
+            showToast(`注意：此動態背板正被專案 ${projNames} 使用中！若確定刪除，請再次點擊「確認刪除」`, 'warning', { duration: 5500 });
+          }
+          state.motion.confirmDeleteTimerId = window.setTimeout(() => {
+            if (state.motion.confirmDeleteId === item.id) {
+              state.motion.confirmDeleteId = '';
+              state.motion.confirmDeleteTimerId = null;
+              if (state.isHistoryOpen) renderHistoryList();
+            }
+          }, timeoutMs);
+          return;
+        }
+
+        clearDeleteConfirmation();
+        deleteMotionBackdropItem(item);
+      }
+
+      async function deleteMotionBackdropItem(item) {
+        const prevList = state.motionBackdrops.map((x) => ({ ...x, tags: [...(x.tags || [])] }));
+        state.motionBackdrops = state.motionBackdrops.filter((x) => x.id !== item.id);
+        const ok = await saveBackdropMetaToGitHub({
+          silent: false,
+          commitMessage: `Delete motion backdrop: ${item.label}`
+        });
+        if (!ok) {
+          state.motionBackdrops = prevList;
+          renderHistoryList();
+          return;
+        }
+
+        if (state.motion.activeId === item.id) {
+          stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+        }
+        clearLocalMotionMount(item.id);
+        if (state.motion.editingId === item.id) {
+          closeMotionBackdropForm();
+        }
+        updateHistoryCountBadge();
+        updateLocalVideoControlCard();
+        renderHistoryList();
+        if (state.isProjectsOpen) renderProjectsDrawer();
+      }
+
+      function createMotionBackdropCardElement(item) {
+        const isActive = state.motion.activeId === item.id;
+        const isConfirming = state.motion.confirmDeleteId === item.id;
+        const isLocal = item.source === 'local_loop';
+        const mount = isLocal ? getLocalMotionMount(item.id) : null;
+        const thumbUrl = getMotionBackdropThumbUrl(item);
+
+        const card = document.createElement('div');
+        card.className = `history-card${isActive ? ' is-active' : ''}`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-label', `切換至動態背板 ${item.label}`);
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.className = 'history-thumb-wrap';
+
+        if (thumbUrl) {
+          const thumb = document.createElement('img');
+          thumb.className = 'history-thumb';
+          thumb.src = thumbUrl;
+          thumb.alt = item.label;
+          thumb.loading = 'lazy';
+          thumb.decoding = 'async';
+          thumbWrap.appendChild(thumb);
+        } else {
+          const ph = document.createElement('div');
+          ph.className = 'motion-thumb-placeholder';
+          ph.innerHTML = `<div style="font-size:18px;line-height:1;">🎬</div><div>${isLocal ? '本機循環動態' : 'YouTube 動態'}</div>`;
+          thumbWrap.appendChild(ph);
+        }
+
+        const badges = document.createElement('div');
+        badges.className = 'history-badges';
+        if (isActive) {
+          const activeBadge = document.createElement('span');
+          activeBadge.className = 'history-badge history-badge--active';
+          activeBadge.textContent = '目前顯示';
+          badges.appendChild(activeBadge);
+        }
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'history-badge history-badge--motion';
+        typeBadge.textContent = isLocal ? '本機動態' : 'YT 動態';
+        badges.appendChild(typeBadge);
+        if (isLocal) {
+          const statusBadge = document.createElement('span');
+          statusBadge.className = `history-badge ${mount ? 'history-badge--ready' : 'history-badge--warn'}`;
+          statusBadge.textContent = mount ? '已就緒' : '未掛載';
+          badges.appendChild(statusBadge);
+        }
+        thumbWrap.appendChild(badges);
+
+        const actions = document.createElement('div');
+        actions.className = 'history-card-actions';
+
+        if (!isConfirming) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'history-card-icon-btn';
+          editBtn.title = '編輯動態背板設定';
+          editBtn.setAttribute('aria-label', `編輯動態背板 ${item.label}`);
+          editBtn.innerHTML = ICONS.edit;
+          editBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.motion.formMode === 'edit' && state.motion.editingId === item.id) {
+              closeMotionBackdropForm();
+              renderHistoryList();
+            } else {
+              openEditMotionBackdropForm(item);
+            }
+          });
+          actions.appendChild(editBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = `history-delete-btn${isConfirming ? ' is-confirming' : ''}`;
+        delBtn.title = isConfirming ? '再次點擊確認刪除此動態背板收藏' : '刪除此動態背板收藏';
+        delBtn.setAttribute('aria-label', isConfirming ? `確認刪除 ${item.label}` : `刪除 ${item.label}`);
+        if (isConfirming) {
+          delBtn.textContent = '確認刪除';
+        } else {
+          delBtn.innerHTML = ICONS.trash;
+        }
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handleDeleteMotionBackdropClick(item);
+        });
+        actions.appendChild(delBtn);
+        thumbWrap.appendChild(actions);
+
+        const info = document.createElement('div');
+        info.className = 'history-info';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'history-name';
+        titleEl.textContent = item.label;
+        titleEl.title = item.label;
+
+        const subEl = document.createElement('div');
+        subEl.className = 'history-sub';
+        if (isLocal) {
+          subEl.textContent = mount
+            ? `${mount.name} · ${formatFileSize(mount.size)}`
+            : (item.value ? `未掛載 · ${item.value}` : '未掛載本機影片檔');
+        } else {
+          subEl.textContent = `YouTube 靜音循環 · ${item.videoId}`;
+        }
+        subEl.title = subEl.textContent;
+
+        info.appendChild(titleEl);
+        info.appendChild(subEl);
+
+        const tags = normalizeTagsArray(item.tags);
+        if (tags.length > 0) {
+          const tagsRow = document.createElement('div');
+          tagsRow.className = 'history-tags-row';
+          tags.forEach((tag) => {
+            const pill = document.createElement('span');
+            pill.className = 'history-tag-pill';
+            pill.textContent = `#${tag}`;
+            tagsRow.appendChild(pill);
+          });
+          info.appendChild(tagsRow);
+        }
+
+        if (isLocal) {
+          const mountBtn = document.createElement('button');
+          mountBtn.type = 'button';
+          mountBtn.className = `music-mini-btn motion-card-mount-btn${mount ? '' : ' music-mini-btn--primary'}`;
+          mountBtn.textContent = mount ? '更換影片檔' : '📂 選擇影片';
+          mountBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLocalMotionFilePicker(item.id, { forForm: false });
+          });
+          info.appendChild(mountBtn);
+        }
+
+        card.appendChild(thumbWrap);
+        card.appendChild(info);
+
+        const selectMotionCard = () => {
+          clearDeleteConfirmation();
+          if (isLocal && !mount) {
+            openLocalMotionFilePicker(item.id, { forForm: false });
+            return;
+          }
+          activateMotionBackdrop(item, { notify: true });
+        };
+
+        card.addEventListener('click', selectMotionCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectMotionCard();
+          }
+        });
+
+        return card;
+      }
+
+      function createMotionAccordionGroup() {
+        const expanded = isHistoryGroupExpanded('__motion__', true);
+        const section = document.createElement('section');
+        section.className = `history-group${expanded ? '' : ' is-collapsed'}`;
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'history-group-header';
+        header.setAttribute('aria-expanded', String(expanded));
+
+        const titleWrap = document.createElement('span');
+        titleWrap.className = 'history-group-title';
+
+        const chev = document.createElement('span');
+        chev.className = 'history-group-chevron';
+        chev.innerHTML = ICONS.chevronDown;
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'history-group-name';
+        nameEl.textContent = '動態背板收藏';
+
+        titleWrap.appendChild(chev);
+        titleWrap.appendChild(nameEl);
+
+        const rightWrap = document.createElement('span');
+        rightWrap.style.display = 'inline-flex';
+        rightWrap.style.alignItems = 'center';
+        rightWrap.style.gap = '6px';
+        rightWrap.style.flexShrink = '0';
+
+        const badge = document.createElement('span');
+        badge.className = 'history-group-pill history-group-pill--accent';
+        badge.textContent = '靜音循環';
+        rightWrap.appendChild(badge);
+
+        const countPill = document.createElement('span');
+        countPill.className = 'history-group-pill';
+        countPill.textContent = `${state.motionBackdrops.length} 組`;
+        rightWrap.appendChild(countPill);
+
+        header.appendChild(titleWrap);
+        header.appendChild(rightWrap);
+
+        header.addEventListener('click', () => {
+          state.historyExpandedGroups.__motion__ = !expanded;
+          renderHistoryList();
+        });
+
+        const body = document.createElement('div');
+        body.className = 'history-group-body';
+
+        const grid = document.createElement('div');
+        grid.className = 'history-grid';
+        state.motionBackdrops.forEach((mItem) => {
+          grid.appendChild(createMotionBackdropCardElement(mItem));
+        });
+        body.appendChild(grid);
+
+        section.appendChild(header);
+        section.appendChild(body);
+        return section;
       }
 
       function createBackdropMetaEditorElement(item) {
@@ -8363,7 +10307,7 @@
       }
 
       function createHistoryCardElement(item, { isLatest = false } = {}) {
-        const isActive = item.name === state.currentBackdropName;
+        const isActive = item.name === state.currentBackdropName && !state.motion.activeId;
         const isConfirming = state.confirmDeleteName === item.name;
         const isDeleting = state.deletingName === item.name;
         const meta = formatBackdropMeta(item);
@@ -8492,7 +10436,7 @@
       }
 
       function createDefaultBackdropCardElement() {
-        const isDefaultActive = state.currentBackdropName === DEFAULT_BACKDROP_NAME;
+        const isDefaultActive = state.currentBackdropName === DEFAULT_BACKDROP_NAME && !state.motion.activeId;
         const defaultCard = document.createElement('div');
         defaultCard.className = `history-default-card${isDefaultActive ? ' is-active' : ''}`;
         defaultCard.setAttribute('role', 'button');
@@ -8654,6 +10598,12 @@
         const fragment = document.createDocumentFragment();
         const latestName = state.historyItems.length > 0 ? state.historyItems[0].name : '';
 
+        // Inline Motion Backdrop Editor (FR-15, when active)
+        if (state.motion.formMode && state.motion.formDraft) {
+          const motionForm = createMotionBackdropFormElement();
+          if (motionForm) fragment.appendChild(motionForm);
+        }
+
         // Inline Label & Tags Editor (when active)
         if (state.editingBackdropName) {
           const editItem = state.historyItems.find((i) => i.name === state.editingBackdropName);
@@ -8664,14 +10614,19 @@
           }
         }
 
-        if (state.historyItems.length === 0) {
+        if (state.historyItems.length === 0 && state.motionBackdrops.length === 0) {
           const emptyNote = document.createElement('div');
           emptyNote.className = 'history-subbar';
           emptyNote.style.borderRadius = '10px';
           emptyNote.style.border = '1px solid rgba(255,255,255,0.08)';
-          emptyNote.textContent = '目前雲端 bg/ 尚無上傳背板，點擊上方「＋ 上傳」即可批次新增；下方提供內建預設背板。';
+          emptyNote.textContent = '目前雲端尚無背板，點擊上方「＋ 上傳」或「＋ 動態」即可新增；下方提供內建預設背板。';
           fragment.appendChild(emptyNote);
         } else if (state.historyFilter === 'all') {
+          // Motion Backdrops Accordion first (FR-15)
+          if (state.motionBackdrops.length > 0) {
+            fragment.appendChild(createMotionAccordionGroup());
+          }
+
           // Grouped Accordion View (Unassigned first, then each Project)
           if (groupsData.unassigned.length > 0) {
             fragment.appendChild(createHistoryAccordionGroup({
@@ -8696,20 +10651,44 @@
               latestName
             }));
           });
+        } else if (state.historyFilter === 'motion') {
+          if (state.motionBackdrops.length === 0) {
+            const emptyNote = document.createElement('div');
+            emptyNote.className = 'history-subbar';
+            emptyNote.style.borderRadius = '10px';
+            emptyNote.style.border = '1px solid rgba(255,255,255,0.08)';
+            emptyNote.textContent = '尚未收藏動態背板，點擊上方「＋ 動態」即可新增 YouTube 或本機循環影片。';
+            fragment.appendChild(emptyNote);
+          } else {
+            const grid = document.createElement('div');
+            grid.className = 'history-grid';
+            state.motionBackdrops.forEach((mItem) => {
+              grid.appendChild(createMotionBackdropCardElement(mItem));
+            });
+            fragment.appendChild(grid);
+          }
         } else {
           // Filtered 2-Column Grid View (Unassigned / Specific Project / Specific Tag)
           let filteredItems = [];
+          let filteredMotions = [];
           if (state.historyFilter === 'unassigned') {
             filteredItems = groupsData.unassigned;
           } else if (state.historyFilter.startsWith('proj:')) {
             const grp = groupsData.projectGroups.find((g) => g.key === state.historyFilter);
             filteredItems = grp ? grp.items : [];
+            const projId = state.historyFilter.slice(5);
+            const targetProj = state.projects.items.find((p) => p.id === projId);
+            if (targetProj && Array.isArray(targetProj.cues)) {
+              const usedMotionIds = new Set(targetProj.cues.map((c) => c.motionBgId).filter(Boolean));
+              filteredMotions = state.motionBackdrops.filter((m) => usedMotionIds.has(m.id));
+            }
           } else if (state.historyFilter.startsWith('tag:')) {
             const targetTag = state.historyFilter.slice(4);
             filteredItems = state.historyItems.filter((img) => getBackdropMeta(img.name).tags.includes(targetTag));
+            filteredMotions = state.motionBackdrops.filter((m) => normalizeTagsArray(m.tags).includes(targetTag));
           }
 
-          if (filteredItems.length === 0) {
+          if (filteredItems.length === 0 && filteredMotions.length === 0) {
             const emptyNote = document.createElement('div');
             emptyNote.className = 'history-subbar';
             emptyNote.style.borderRadius = '10px';
@@ -8719,6 +10698,9 @@
           } else {
             const grid = document.createElement('div');
             grid.className = 'history-grid';
+            filteredMotions.forEach((mItem) => {
+              grid.appendChild(createMotionBackdropCardElement(mItem));
+            });
             filteredItems.forEach((item) => {
               grid.appendChild(createHistoryCardElement(item, { isLatest: item.name === latestName }));
             });
@@ -8736,9 +10718,19 @@
         if (state.deletingName === item.name) return;
         clearDeleteConfirmation();
 
-        if (state.currentBackdropName === item.name && state.hasBackdrop) {
+        const hasActiveMotion = Boolean(state.motion.activeId || state.motion.source !== 'none');
+        if (state.currentBackdropName === item.name && state.hasBackdrop && !hasActiveMotion) {
           showToast('目前已顯示此背板', 'success', { duration: 1500 });
           return;
+        }
+
+        if (hasActiveMotion) {
+          stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          if (state.currentBackdropName === item.name && state.hasBackdrop) {
+            if (state.isHistoryOpen) renderHistoryList();
+            showToast(`已切換回靜態背板：${label}`, 'success', { duration: 2200 });
+            return;
+          }
         }
 
         const loadingToast = showToast(`正在切換背板：${label}...`, 'loading', { sticky: true });
@@ -8886,6 +10878,7 @@
       function closeHistoryDrawer() {
         clearDeleteConfirmation();
         state.editingBackdropName = '';
+        closeMotionBackdropForm();
         state.isHistoryOpen = false;
         els.historyDrawerModal.classList.remove('is-open');
         resetCursorIdleTimer();
@@ -11268,6 +13261,7 @@
           id: rawCue && typeof rawCue.id === 'string' && rawCue.id ? rawCue.id : generateCueId(),
           title: rawCue && typeof rawCue.title === 'string' && rawCue.title.trim() ? rawCue.title.trim() : `步驟 ${idx + 1}`,
           bgFilename: rawCue && typeof rawCue.bgFilename === 'string' ? rawCue.bgFilename.trim() : '',
+          motionBgId: rawCue && typeof rawCue.motionBgId === 'string' ? rawCue.motionBgId.trim() : '',
           audio: {
             source,
             value,
@@ -11350,6 +13344,11 @@
             tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
           });
         });
+        (state.motionBackdrops || []).forEach((mItem) => {
+          normalizeTagsArray(mItem.tags).forEach((tag) => {
+            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+          });
+        });
         return Array.from(tagCounts.entries())
           .sort((a, b) => a[0].localeCompare(b[0], 'zh-Hant'))
           .map(([tag, count]) => ({ tag, count }));
@@ -11396,7 +13395,8 @@
 
         const remoteActiveId = raw && typeof raw.activeProjectId === 'string' ? raw.activeProjectId.trim() : '';
         const backdropMeta = normalizeBackdropMetaMap(raw && raw.backdropMeta);
-        return { projects, remoteActiveId, backdropMeta };
+        const motionBackdrops = normalizeMotionBackdropsArray(raw && raw.motionBackdrops);
+        return { projects, remoteActiveId, backdropMeta, motionBackdrops };
       }
 
       function getActiveProject() {
@@ -11609,7 +13609,9 @@
             state.projects.activeProjectId = '';
             state.projects.isDirty = false;
             state.backdropMeta = {};
-            saveOfflineMetaSnapshot('projects', { projects: [], remoteActiveId: '', backdropMeta: {} });
+            state.motionBackdrops = [];
+            updateHistoryCountBadge();
+            saveOfflineMetaSnapshot('projects', { projects: [], remoteActiveId: '', backdropMeta: {}, motionBackdrops: [] });
             return { status: 'empty' };
           }
 
@@ -11619,10 +13621,13 @@
               const normalized = normalizeProjectsPayload({
                 projects: fallbackProj.projects,
                 activeProjectId: fallbackProj.remoteActiveId || '',
-                backdropMeta: fallbackProj.backdropMeta || {}
+                backdropMeta: fallbackProj.backdropMeta || {},
+                motionBackdrops: fallbackProj.motionBackdrops || []
               });
               state.projects.items = normalized.projects;
               state.backdropMeta = normalized.backdropMeta;
+              state.motionBackdrops = normalized.motionBackdrops;
+              updateHistoryCountBadge();
               state.projects.isDirty = false;
               const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
               const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
@@ -11648,6 +13653,8 @@
 
           state.projects.items = normalized.projects;
           state.backdropMeta = normalized.backdropMeta;
+          state.motionBackdrops = normalized.motionBackdrops;
+          updateHistoryCountBadge();
           state.projects.isDirty = false;
           state.projects.editingCueId = null;
           state.projects.cueDraft = null;
@@ -11664,7 +13671,8 @@
           saveOfflineMetaSnapshot('projects', {
             projects: normalized.projects,
             remoteActiveId: normalized.remoteActiveId,
-            backdropMeta: normalized.backdropMeta
+            backdropMeta: normalized.backdropMeta,
+            motionBackdrops: normalized.motionBackdrops
           });
           return { status: 'ok' };
         } catch (err) {
@@ -11673,10 +13681,13 @@
             const normalized = normalizeProjectsPayload({
               projects: fallbackProj.projects,
               activeProjectId: fallbackProj.remoteActiveId || '',
-              backdropMeta: fallbackProj.backdropMeta || {}
+              backdropMeta: fallbackProj.backdropMeta || {},
+              motionBackdrops: fallbackProj.motionBackdrops || []
             });
             state.projects.items = normalized.projects;
             state.backdropMeta = normalized.backdropMeta;
+            state.motionBackdrops = normalized.motionBackdrops;
+            updateHistoryCountBadge();
             state.projects.isDirty = false;
             const savedLocalActiveId = storage.get(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID).trim();
             const preferredId = state.projects.items.some((p) => p.id === savedLocalActiveId)
@@ -11747,6 +13758,7 @@
             version: 1,
             activeProjectId: activeProj ? activeProj.id : '',
             backdropMeta: serializeBackdropMeta(),
+            motionBackdrops: serializeMotionBackdrops(),
             projects: state.projects.items.map((proj) => {
               const projSettings = normalizeProjectSettings(proj.settings);
               return {
@@ -11770,6 +13782,9 @@
                       loop: c.audio.loop || 'off'
                     }
                   };
+                  if (c.motionBgId) {
+                    item.motionBgId = c.motionBgId;
+                  }
                   if (c.video && c.video.source && c.video.source !== 'none') {
                     item.video = {
                       source: c.video.source,
@@ -11815,7 +13830,8 @@
           saveOfflineMetaSnapshot('projects', {
             projects: state.projects.items,
             remoteActiveId: activeProj ? activeProj.id : '',
-            backdropMeta: serializeBackdropMeta()
+            backdropMeta: serializeBackdropMeta(),
+            motionBackdrops: serializeMotionBackdrops()
           });
           updateProjectsChromeUI();
           if (state.isHistoryOpen) {
@@ -11906,6 +13922,9 @@
                       loop: c.audio.loop || 'off'
                     }
                   };
+                  if (c.motionBgId) {
+                    item.motionBgId = c.motionBgId;
+                  }
                   if (c.video && c.video.source && c.video.source !== 'none') {
                     item.video = {
                       source: c.video.source,
@@ -11925,6 +13944,7 @@
             version: 1,
             activeProjectId,
             backdropMeta: serializeBackdropMeta(),
+            motionBackdrops: serializeMotionBackdrops(),
             projects: projectsList
           };
 
@@ -11959,11 +13979,12 @@
           saveOfflineMetaSnapshot('projects', {
             projects: state.projects.items,
             remoteActiveId: activeProjectId,
-            backdropMeta: serializeBackdropMeta()
+            backdropMeta: serializeBackdropMeta(),
+            motionBackdrops: serializeMotionBackdrops()
           });
 
           if (!silent) {
-            showToast('背板名稱與標籤已同步至雲端', 'success', { duration: 2800 });
+            showToast('背板圖庫資訊已同步至雲端', 'success', { duration: 2800 });
           }
           return true;
         } catch (err) {
@@ -12165,14 +14186,29 @@
           showToast(`${prefix}${cue.title}${suffix}`, 'success', { duration: 2200 });
         }
 
-        // 1. Backdrop switching
-        if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+        // 1. Backdrop switching (FR-15 Motion Backdrop OR Static Backdrop OR Keep Previous)
+        if (cue.motionBgId) {
+          const motionItem = getMotionBackdropById(cue.motionBgId);
+          if (motionItem) {
+            if (state.motion.activeId !== motionItem.id || state.motion.source === 'none') {
+              activateMotionBackdrop(motionItem, { notify: false });
+            }
+          } else {
+            showToast('找不到此步驟綁定的動態背板收藏，可能已被移除', 'warning', { duration: 4000 });
+          }
+        } else if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+          if (state.motion.activeId || state.motion.source !== 'none') {
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          }
           if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
             displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {
               showToast('無法載入內建預設背板', 'error', { duration: 4000 });
             });
           }
         } else if (cue.bgFilename) {
+          if (state.motion.activeId || state.motion.source !== 'none') {
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          }
           if (state.historyItems.length === 0) {
             await fetchBgImagesList({ silent: true });
             if (seq !== state.projects.cueExecSeq) return;
@@ -12405,6 +14441,7 @@
           id: generateCueId(),
           title: '',
           bgFilename: '',
+          motionBgId: '',
           audio: {
             source: 'repo_audio',
             value: state.music.cloudTracks[0] ? state.music.cloudTracks[0].name : '',
@@ -12439,6 +14476,7 @@
           id: cue.id,
           title: cue.title,
           bgFilename: cue.bgFilename || '',
+          motionBgId: cue.motionBgId || '',
           audio: {
             source: cue.audio.source || 'none',
             value: cue.audio.value || '',
@@ -12544,7 +14582,8 @@
         const savedCue = normalizeCueObject({
           id: draft.id,
           title,
-          bgFilename: draft.bgFilename || '',
+          bgFilename: draft.motionBgId ? '' : (draft.bgFilename || ''),
+          motionBgId: draft.motionBgId || '',
           audio: draft.audio,
           video: videoDraft
         }, proj.cues.length);
@@ -12631,7 +14670,7 @@
         const bgLbl = document.createElement('div');
         bgLbl.className = 'cue-field-label';
         const bgLblText = document.createElement('span');
-        bgLblText.textContent = '綁定背板（bg/）';
+        bgLblText.textContent = '綁定背板（靜態圖 ／ 動態背板）';
         const bgRefreshBtn = document.createElement('button');
         bgRefreshBtn.type = 'button';
         bgRefreshBtn.className = 'music-mini-btn';
@@ -12644,7 +14683,7 @@
         bgLbl.appendChild(bgRefreshBtn);
         bgWrap.appendChild(bgLbl);
 
-        // Quick filter bar for Cue Editor backdrop picker (FR-05 / FR-08)
+        // Quick filter bar for Cue Editor backdrop picker (FR-05 / FR-08 / FR-15)
         const activeProjForPicker = getActiveProject();
         const activeProjBgSet = new Set(
           activeProjForPicker
@@ -12664,6 +14703,7 @@
         const pickerTags = getAllBackdropTags();
 
         const validPickerFilters = new Set(['all']);
+        if (state.motionBackdrops.length > 0) validPickerFilters.add('motion');
         if (unassignedItems.length > 0) validPickerFilters.add('unassigned');
         if (activeProjItems.length > 0) validPickerFilters.add('project');
         pickerTags.forEach((t) => validPickerFilters.add(`tag:${t.tag}`));
@@ -12671,7 +14711,7 @@
           state.projects.bgPickerFilter = 'all';
         }
 
-        if (state.historyItems.length > 0) {
+        if (state.historyItems.length > 0 || state.motionBackdrops.length > 0) {
           const pickerFilterBar = document.createElement('div');
           pickerFilterBar.className = 'bg-picker-filters';
 
@@ -12687,7 +14727,10 @@
             pickerFilterBar.appendChild(chip);
           };
 
-          addPickerChip('all', '全部', state.historyItems.length);
+          addPickerChip('all', '全部', state.historyItems.length + state.motionBackdrops.length);
+          if (state.motionBackdrops.length > 0) {
+            addPickerChip('motion', '動態背板', state.motionBackdrops.length, 'history-chip--motion');
+          }
           if (unassignedItems.length > 0) {
             addPickerChip('unassigned', '未歸屬', unassignedItems.length);
           }
@@ -12708,10 +14751,11 @@
           // Keep previous backdrop option
           const keepBtn = document.createElement('button');
           keepBtn.type = 'button';
-          keepBtn.className = `bg-picker-item${!draft.bgFilename ? ' is-selected' : ''}`;
+          keepBtn.className = `bg-picker-item${!draft.bgFilename && !draft.motionBgId ? ' is-selected' : ''}`;
           keepBtn.innerHTML = `<div class="bg-picker-thumb">沿用前一張<br>（不切換）</div><div class="bg-picker-caption">沿用目前背板</div>`;
           keepBtn.addEventListener('click', () => {
             draft.bgFilename = '';
+            draft.motionBgId = '';
             renderProjectsDrawer();
           });
           bgGrid.appendChild(keepBtn);
@@ -12719,7 +14763,7 @@
           // Built-in 1920x1080 default backdrop option
           const defaultBgBtn = document.createElement('button');
           defaultBgBtn.type = 'button';
-          defaultBgBtn.className = `bg-picker-item${draft.bgFilename === DEFAULT_BACKDROP_NAME ? ' is-selected' : ''}`;
+          defaultBgBtn.className = `bg-picker-item${!draft.motionBgId && draft.bgFilename === DEFAULT_BACKDROP_NAME ? ' is-selected' : ''}`;
           const defPickThumb = document.createElement('div');
           defPickThumb.className = 'bg-picker-thumb';
           const defPickImg = document.createElement('img');
@@ -12734,12 +14778,63 @@
           defaultBgBtn.appendChild(defPickCap);
           defaultBgBtn.addEventListener('click', () => {
             draft.bgFilename = DEFAULT_BACKDROP_NAME;
+            draft.motionBgId = '';
             renderProjectsDrawer();
           });
           bgGrid.appendChild(defaultBgBtn);
         }
 
-        let pickerList = state.historyItems;
+        // Motion Backdrop picker items (FR-15)
+        let motionPickerList = [];
+        if (state.projects.bgPickerFilter === 'all' || state.projects.bgPickerFilter === 'motion') {
+          motionPickerList = state.motionBackdrops;
+        } else if (state.projects.bgPickerFilter === 'project' && activeProjForPicker) {
+          const usedMotionIds = new Set(activeProjForPicker.cues.map((c) => c.motionBgId).filter(Boolean));
+          motionPickerList = state.motionBackdrops.filter((m) => usedMotionIds.has(m.id));
+        } else if (state.projects.bgPickerFilter.startsWith('tag:')) {
+          const targetTag = state.projects.bgPickerFilter.slice(4);
+          motionPickerList = state.motionBackdrops.filter((m) => normalizeTagsArray(m.tags).includes(targetTag));
+        }
+
+        motionPickerList.forEach((mItem) => {
+          const itemBtn = document.createElement('button');
+          itemBtn.type = 'button';
+          itemBtn.className = `bg-picker-item${draft.motionBgId === mItem.id ? ' is-selected' : ''}`;
+
+          const thumbDiv = document.createElement('div');
+          thumbDiv.className = 'bg-picker-thumb';
+          thumbDiv.style.position = 'relative';
+          const mThumbUrl = getMotionBackdropThumbUrl(mItem);
+          if (mThumbUrl) {
+            const img = document.createElement('img');
+            img.src = mThumbUrl;
+            img.alt = mItem.label;
+            img.loading = 'lazy';
+            thumbDiv.appendChild(img);
+          } else {
+            thumbDiv.textContent = mItem.source === 'local_loop' ? '🎬 本機動態' : '🎬 YT 動態';
+          }
+          const badge = document.createElement('span');
+          badge.className = 'bg-picker-badge-motion';
+          badge.textContent = mItem.source === 'local_loop' ? '本機動態' : 'YT 動態';
+          thumbDiv.appendChild(badge);
+
+          const capDiv = document.createElement('div');
+          capDiv.className = 'bg-picker-caption';
+          capDiv.textContent = mItem.label;
+          capDiv.title = `${mItem.label}（${mItem.source === 'local_loop' ? '本機循環影片' : 'YouTube 靜音循環'}）`;
+
+          itemBtn.appendChild(thumbDiv);
+          itemBtn.appendChild(capDiv);
+          itemBtn.addEventListener('click', () => {
+            draft.motionBgId = mItem.id;
+            draft.bgFilename = '';
+            renderProjectsDrawer();
+          });
+          bgGrid.appendChild(itemBtn);
+        });
+
+        let pickerList = state.projects.bgPickerFilter === 'motion' ? [] : state.historyItems;
         if (state.projects.bgPickerFilter === 'unassigned') {
           pickerList = unassignedItems;
         } else if (state.projects.bgPickerFilter === 'project') {
@@ -12753,7 +14848,7 @@
           const meta = formatBackdropMeta(imgItem);
           const itemBtn = document.createElement('button');
           itemBtn.type = 'button';
-          itemBtn.className = `bg-picker-item${draft.bgFilename === imgItem.name ? ' is-selected' : ''}`;
+          itemBtn.className = `bg-picker-item${!draft.motionBgId && draft.bgFilename === imgItem.name ? ' is-selected' : ''}`;
 
           const thumbDiv = document.createElement('div');
           thumbDiv.className = 'bg-picker-thumb';
@@ -12774,6 +14869,7 @@
           itemBtn.appendChild(capDiv);
           itemBtn.addEventListener('click', () => {
             draft.bgFilename = imgItem.name;
+            draft.motionBgId = '';
             renderProjectsDrawer();
           });
           bgGrid.appendChild(itemBtn);
@@ -13350,9 +15446,32 @@
         numEl.className = 'cue-num';
         numEl.textContent = String(idx + 1).padStart(2, '0');
 
+        const motionBgItem = cue.motionBgId ? getMotionBackdropById(cue.motionBgId) : null;
+        const motionBgLocalMount = (motionBgItem && motionBgItem.source === 'local_loop')
+          ? getLocalMotionMount(motionBgItem.id)
+          : null;
+
         const thumbEl = document.createElement('div');
         thumbEl.className = 'cue-thumb';
-        if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+        thumbEl.style.position = 'relative';
+        if (motionBgItem) {
+          const mThumb = getMotionBackdropThumbUrl(motionBgItem);
+          if (mThumb) {
+            const img = document.createElement('img');
+            img.src = mThumb;
+            img.alt = motionBgItem.label;
+            img.loading = 'lazy';
+            thumbEl.appendChild(img);
+          } else {
+            thumbEl.textContent = '動態背板';
+          }
+          const mTag = document.createElement('span');
+          mTag.className = 'bg-picker-badge-motion';
+          mTag.textContent = '動態';
+          thumbEl.appendChild(mTag);
+        } else if (cue.motionBgId) {
+          thumbEl.textContent = '找不到動態';
+        } else if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
           const img = document.createElement('img');
           img.src = DEFAULT_BACKDROP_URL;
           img.alt = '內建預設背板';
@@ -13414,7 +15533,15 @@
             ? `已掛載本機影片：${localVideoMount.name}（${formatFileSize(localVideoMount.size)}），完全離線零廣告`
             : '尚未選擇此步驟之本機影片檔，請點擊「選擇影片」';
           titleRow.appendChild(vBadge);
-        } else if (videoCfg.source === 'youtube_video' || cueAudioSource === 'youtube') {
+        } else if (motionBgItem && motionBgItem.source === 'local_loop') {
+          const mBadge = document.createElement('span');
+          mBadge.className = `cue-video-badge ${motionBgLocalMount ? 'is-ready' : 'is-missing'}`;
+          mBadge.textContent = motionBgLocalMount ? '動態就緒' : '未掛載動態';
+          mBadge.title = motionBgLocalMount
+            ? `已掛載本機循環動態背板：${motionBgLocalMount.name}（${formatFileSize(motionBgLocalMount.size)}）`
+            : '此步驟使用本機循環動態背板，請先點擊選擇影片檔';
+          titleRow.appendChild(mBadge);
+        } else if (videoCfg.source === 'youtube_video' || cueAudioSource === 'youtube' || (motionBgItem && motionBgItem.source === 'youtube_loop')) {
           const ytBadge = document.createElement('span');
           ytBadge.className = 'offline-online-badge';
           ytBadge.title = 'YouTube 內容受平台限制無法離線快取，現場播放仍需保持網路連線';
@@ -13457,6 +15584,17 @@
               openLocalVideoPickerForCue(cue.id, { forDraft: false });
             });
             rightActions.appendChild(mountBtn);
+          } else if (motionBgItem && motionBgItem.source === 'local_loop' && !motionBgLocalMount) {
+            const mMountBtn = document.createElement('button');
+            mMountBtn.type = 'button';
+            mMountBtn.className = 'cue-mount-btn is-missing';
+            mMountBtn.textContent = '📂 掛載動態';
+            mMountBtn.title = `選擇本機循環動態影片（${motionBgItem.label}）`;
+            mMountBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openLocalMotionFilePicker(motionBgItem.id, { forForm: false });
+            });
+            rightActions.appendChild(mMountBtn);
           } else if (isStandby) {
             if (isLocalVideoCue) {
               const changeBtn = document.createElement('button');
@@ -13978,13 +16116,44 @@
         applyUiFontScale(UI_FONT_SCALES[nextIdx].value, { persist: true, notify: true });
       }
 
+      async function isAnimatedWebP(file) {
+        if (!file) return false;
+        const isWebp = file.type === 'image/webp' || /\.webp$/i.test(file.name || '');
+        if (!isWebp) return false;
+        try {
+          const buf = await file.slice(0, 128).arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          if (bytes.length < 21) return false;
+          // Check RIFF....WEBP
+          if (
+            bytes[0] !== 0x52 || bytes[1] !== 0x49 || bytes[2] !== 0x46 || bytes[3] !== 0x46 ||
+            bytes[8] !== 0x57 || bytes[9] !== 0x45 || bytes[10] !== 0x42 || bytes[11] !== 0x50
+          ) {
+            return false;
+          }
+          // Check VP8X animation flag (bit 1 of byte 20)
+          if (bytes[12] === 0x56 && bytes[13] === 0x50 && bytes[14] === 0x38 && bytes[15] === 0x58) {
+            if ((bytes[20] & 0x02) !== 0) return true;
+          }
+          // Fallback scan for 'ANIM' chunk signature
+          for (let i = 12; i <= bytes.length - 4; i++) {
+            if (bytes[i] === 0x41 && bytes[i + 1] === 0x4E && bytes[i + 2] === 0x49 && bytes[i + 3] === 0x4D) {
+              return true;
+            }
+          }
+          return false;
+        } catch (_) {
+          return false;
+        }
+      }
+
       async function prepareAndUploadSingleBackdropFile(file, config, { now = new Date(), batchIndex = null, onProgress = null } = {}) {
         let payloadBlob = file;
         let ext = inferImageExtension(file);
 
         if (file.size > MAX_UPLOAD_BYTES) {
-          if (file.type === 'image/gif') {
-            throw new Error(`GIF 檔案超過 5 MB（${formatMB(file.size)}），請壓縮後再試`);
+          if (file.type === 'image/gif' || await isAnimatedWebP(file)) {
+            throw new Error(`動態圖檔（GIF / 動態 WebP）超過 5 MB（${formatMB(file.size)}），為保留動畫效果請先壓縮至 5 MB 以內再試`);
           }
           if (onProgress) onProgress(`圖片超過 5 MB（${formatMB(file.size)}），最佳化壓縮中...`);
           const compressed = await compressImageFile(file);
@@ -14062,6 +16231,10 @@
         // Single-file mode: preserve instant zero-latency local preview
         if (!isBatch) {
           const file = validFiles[0];
+          if (file.size > MAX_UPLOAD_BYTES && (file.type === 'image/gif' || await isAnimatedWebP(file))) {
+            showToast(`動態圖檔（GIF / 動態 WebP）超過 5 MB（${formatMB(file.size)}），為保留動畫效果請先壓縮至 5 MB 以內再試`, 'warning', { duration: 5500 });
+            return;
+          }
           const previewUrl = URL.createObjectURL(file);
           try {
             await displayBackdrop(previewUrl, { isObjectUrl: true });
@@ -14265,6 +16438,14 @@
 
         state.historyItems = [];
         state.backdropMeta = {};
+        state.motionBackdrops = [];
+        stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+        state.motion.localMounts.forEach((m) => {
+          if (m && m.objectUrl) {
+            try { URL.revokeObjectURL(m.objectUrl); } catch (_) {}
+          }
+        });
+        state.motion.localMounts.clear();
         state.historyFilter = 'all';
         state.historyExpandedGroups = {};
         state.editingBackdropName = '';
@@ -14583,10 +16764,17 @@
           });
         });
 
+        els.historyAddMotionBtn.addEventListener('click', openNewMotionBackdropForm);
         els.historyUploadBtn.addEventListener('click', handleUploadButtonClick);
+        els.motionBgFileInput.addEventListener('change', handleMotionBgFileSelected);
         els.historyToggleAllBtn.addEventListener('click', toggleAllHistoryGroups);
         els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
-        els.refreshHistoryBtn.addEventListener('click', () => fetchBgImagesList({ silent: false }));
+        els.refreshHistoryBtn.addEventListener('click', () => {
+          fetchBgImagesList({ silent: false });
+          if (!state.projects.isDirty) {
+            fetchProjectsFromGitHub({ silent: true });
+          }
+        });
         els.historyDrawerModal.addEventListener('click', (e) => {
           if (e.target === els.historyDrawerModal) {
             closeHistoryDrawer();
@@ -14724,6 +16912,7 @@
         });
         els.cueVideoFileInput.addEventListener('change', handleCueVideoFileSelected);
         bindStageVideoElementEvents();
+        bindStageMotionElementEvents();
 
         // Music Drawer Events
         els.ytTogglePreviewBtn.addEventListener('click', toggleYouTubePreview);
