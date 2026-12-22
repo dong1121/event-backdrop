@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -83,6 +83,16 @@
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
       "updatedAt": "2026-12-18T16:01:21+08:00",
+      "settings": {
+        "defaultAutoPlay": true,
+        "audioFade": true
+      },
+      "cues": []
+    },
+    {
+      "id": "proj_mxyfiw1k_p5vw",
+      "name": "115才藝發表會Day2",
+      "updatedAt": "2026-12-22T16:15:52+08:00",
       "settings": {
         "defaultAutoPlay": true,
         "audioFade": true
