@@ -3985,7 +3985,7 @@
   <!-- Hidden File Inputs & Native Audio Element -->
   <input type="file" id="fileInput" class="sr-only" accept="image/*" multiple aria-hidden="true">
   <input type="file" id="audioFileInput" class="sr-only" accept="audio/*" multiple aria-hidden="true">
-  <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" aria-hidden="true">
+  <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" multiple aria-hidden="true">
   <input type="file" id="cueVideoFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
   <input type="file" id="motionBgFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
@@ -4194,8 +4194,8 @@
         <!-- Cloud Audio Panel (FR-07: audio/ folder) -->
         <div class="music-panel is-active" id="musicPanelCloud" role="tabpanel" aria-labelledby="musicTabCloud">
           <div class="cloud-upload-bar">
-            <button type="button" class="music-pill-btn is-active cloud-upload-btn" id="uploadCloudAudioBtn">
-              <span id="uploadCloudAudioLabel">上傳音檔至雲端（上限 15 MB）</span>
+            <button type="button" class="music-pill-btn is-active cloud-upload-btn" id="uploadCloudAudioBtn" title="可一次選取多個音檔依序上傳至雲端 audio/">
+              <span id="uploadCloudAudioLabel">上傳音檔至雲端（支援多選，單檔 15 MB）</span>
             </button>
             <button type="button" class="icon-btn" id="refreshCloudAudioBtn" title="重新整理雲端音檔清單" aria-label="重新整理雲端音檔清單">
               <span id="refreshCloudAudioIcon" aria-hidden="true"></span>
@@ -12241,10 +12241,12 @@
         els.refreshCloudAudioIcon.innerHTML = loading ? ICONS.spinner : ICONS.refresh;
       }
 
-      function setCloudAudioUploading(uploading) {
+      function setCloudAudioUploading(uploading, statusText = '') {
         state.music.cloudUploading = uploading;
         els.uploadCloudAudioBtn.disabled = uploading;
-        els.uploadCloudAudioLabel.textContent = uploading ? '音檔上傳中...' : '上傳音檔至雲端（上限 15 MB）';
+        els.uploadCloudAudioLabel.textContent = uploading
+          ? (statusText || '音檔上傳中...')
+          : '上傳音檔至雲端（支援多選，單檔 15 MB）';
       }
 
       async function fetchAudioDirectory(owner, repo, branch, token) {
@@ -12485,24 +12487,9 @@
       }
 
       async function handleCloudAudioFileSelected(event) {
-        const file = event.target.files && event.target.files[0];
+        const pickedFiles = event.target.files ? Array.from(event.target.files) : [];
         event.target.value = '';
-        if (!file) return;
-
-        const isValidAudio = CLOUD_AUDIO_EXT_REGEX.test(file.name || '') || (file.type && file.type.startsWith('audio/'));
-        if (!isValidAudio) {
-          showToast('請選擇支援的音檔格式（MP3、M4A、WAV、OGG、FLAC）', 'warning', { duration: 4000 });
-          return;
-        }
-
-        if (file.size > MAX_CLOUD_AUDIO_BYTES) {
-          showToast(
-            `音檔超過 15 MB 上限（目前 ${formatMB(file.size)}），建議壓縮為 MP3 128–192kbps 後再上傳。`,
-            'warning',
-            { duration: 6000 }
-          );
-          return;
-        }
+        if (pickedFiles.length === 0) return;
 
         const config = getConfig();
         if (!config.owner || !config.repo || !config.token) {
@@ -12510,57 +12497,141 @@
           return;
         }
 
-        const safeName = sanitizeAudioFilename(file.name);
-
         // Ensure latest cloud list before duplicate check
         if (!state.music.cloudLoaded) {
           await fetchCloudAudioList({ silent: true });
         }
 
-        const duplicate = state.music.cloudTracks.some((t) => t.name.toLowerCase() === safeName.toLowerCase());
-        if (duplicate) {
-          showToast(`雲端已有同名音檔「${safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
+        const isBatch = pickedFiles.length > 1;
+        const existingNames = new Set(state.music.cloudTracks.map((t) => t.name.toLowerCase()));
+        const queue = [];
+        const skippedReasons = [];
+
+        pickedFiles.forEach((file) => {
+          const isValidAudio = CLOUD_AUDIO_EXT_REGEX.test(file.name || '') || (file.type && file.type.startsWith('audio/'));
+          if (!isValidAudio) {
+            skippedReasons.push(`${file.name || '未知檔案'}（格式不支援）`);
+            return;
+          }
+          if (file.size > MAX_CLOUD_AUDIO_BYTES) {
+            skippedReasons.push(`${file.name}（超過 15 MB，目前 ${formatMB(file.size)}）`);
+            return;
+          }
+          const safeName = sanitizeAudioFilename(file.name);
+          const lower = safeName.toLowerCase();
+          if (existingNames.has(lower)) {
+            skippedReasons.push(`${safeName}（已有同名音檔）`);
+            return;
+          }
+          existingNames.add(lower);
+          queue.push({ file, safeName });
+        });
+
+        if (queue.length === 0) {
+          if (!isBatch && skippedReasons.length === 1) {
+            const singleFile = pickedFiles[0];
+            const isValidAudio = CLOUD_AUDIO_EXT_REGEX.test(singleFile.name || '') || (singleFile.type && singleFile.type.startsWith('audio/'));
+            if (!isValidAudio) {
+              showToast('請選擇支援的音檔格式（MP3、M4A、WAV、OGG、FLAC）', 'warning', { duration: 4000 });
+            } else if (singleFile.size > MAX_CLOUD_AUDIO_BYTES) {
+              showToast(
+                `音檔超過 15 MB 上限（目前 ${formatMB(singleFile.size)}），建議壓縮為 MP3 128–192kbps 後再上傳。`,
+                'warning',
+                { duration: 6000 }
+              );
+            } else {
+              showToast(`雲端已有同名音檔「${sanitizeAudioFilename(singleFile.name)}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
+            }
+          } else {
+            showToast(`所選 ${pickedFiles.length} 個檔案皆無法上傳：${skippedReasons.slice(0, 3).join('、')}${skippedReasons.length > 3 ? '…' : ''}`, 'warning', { duration: 6000 });
+          }
           return;
         }
 
-        setCloudAudioUploading(true);
-        const loadingToast = showToast(`正在上傳音檔「${safeName}」至 GitHub audio/...`, 'loading', { sticky: true });
+        const total = queue.length;
+        setCloudAudioUploading(true, total > 1 ? `上傳中 (0 / ${total})...` : '音檔上傳中...');
+        const loadingToast = showToast(
+          total > 1
+            ? `準備批次上傳 ${total} 首音檔至 GitHub audio/...`
+            : `正在上傳音檔「${queue[0].safeName}」至 GitHub audio/...`,
+          'loading',
+          { sticky: true }
+        );
+
+        let successCount = 0;
+        const failedNames = [];
+        let duplicateCount = 0;
 
         try {
-          const base64Content = await blobToBase64(file);
-          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/audio/${encodeURIComponent(safeName)}`;
-          const response = await fetch(endpoint, {
-            method: 'PUT',
-            headers: {
-              'Authorization': `Bearer ${config.token}`,
-              'Accept': 'application/vnd.github+json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              message: `Upload audio: ${safeName}`,
-              content: base64Content,
-              branch: config.branch
-            })
-          });
-
-          loadingToast.dismiss();
-
-          if (!response.ok) {
-            if (response.status === 422) {
-              showToast(`雲端已有同名音檔「${safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
-              fetchCloudAudioList({ silent: true });
-              return;
+          for (let i = 0; i < total; i++) {
+            const { file, safeName } = queue[i];
+            if (total > 1) {
+              const progressLabel = `(${i + 1} / ${total})`;
+              setCloudAudioUploading(true, `上傳中 ${progressLabel}...`);
+              loadingToast.update(`正在上傳音檔 ${progressLabel}：${safeName}`);
             }
-            const errMsg = await extractGitHubErrorMessage(response);
-            showToast(`音檔上傳失敗 (${response.status})：${errMsg}`, 'error', { duration: 6500 });
-            return;
+
+            try {
+              const base64Content = await blobToBase64(file);
+              const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/audio/${encodeURIComponent(safeName)}`;
+              const response = await fetch(endpoint, {
+                method: 'PUT',
+                headers: {
+                  'Authorization': `Bearer ${config.token}`,
+                  'Accept': 'application/vnd.github+json',
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  message: `Upload audio: ${safeName}`,
+                  content: base64Content,
+                  branch: config.branch
+                })
+              });
+
+              if (!response.ok) {
+                if (response.status === 422) {
+                  duplicateCount += 1;
+                  skippedReasons.push(`${safeName}（雲端已有同名）`);
+                } else {
+                  const errMsg = await extractGitHubErrorMessage(response);
+                  failedNames.push(`${safeName} (${response.status}: ${errMsg})`);
+                }
+                continue;
+              }
+              successCount += 1;
+            } catch (err) {
+              failedNames.push(`${safeName} (${err.message || '網路異常'})`);
+            }
           }
 
-          showToast(`雲端音檔已上傳：${safeName}`, 'success', { duration: 3500 });
-          await fetchCloudAudioList({ silent: true });
-        } catch (err) {
           loadingToast.dismiss();
-          showToast(`音檔上傳失敗：${err.message || '網路連線異常'}`, 'error', { duration: 6000 });
+
+          if (successCount > 0) {
+            await fetchCloudAudioList({ silent: true });
+            if (state.isProjectsOpen) {
+              renderProjectsDrawer();
+            }
+          } else if (duplicateCount > 0) {
+            fetchCloudAudioList({ silent: true });
+          }
+
+          if (!isBatch) {
+            if (successCount === 1) {
+              showToast(`雲端音檔已上傳：${queue[0].safeName}`, 'success', { duration: 3500 });
+            } else if (duplicateCount === 1) {
+              showToast(`雲端已有同名音檔「${queue[0].safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5500 });
+            } else {
+              showToast(`音檔上傳失敗：${failedNames[0] || '未知錯誤'}`, 'error', { duration: 6500 });
+            }
+          } else {
+            const parts = [];
+            if (successCount > 0) parts.push(`成功 ${successCount} 首`);
+            if (skippedReasons.length > 0) parts.push(`略過 ${skippedReasons.length} 首`);
+            if (failedNames.length > 0) parts.push(`失敗 ${failedNames.length} 首`);
+            const tone = failedNames.length > 0 ? (successCount > 0 ? 'warning' : 'error') : (skippedReasons.length > 0 ? 'warning' : 'success');
+            const detail = skippedReasons.length > 0 ? `（略過：${skippedReasons.slice(0, 2).join('、')}${skippedReasons.length > 2 ? '…' : ''}）` : '';
+            showToast(`批次音檔上傳完成：${parts.join('，')}${detail}`, tone, { duration: 5500 });
+          }
         } finally {
           setCloudAudioUploading(false);
         }
