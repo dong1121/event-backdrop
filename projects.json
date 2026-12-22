@@ -9,11 +9,26 @@
       ]
     }
   },
+  "motionBackdrops": [
+    {
+      "id": "mbg_mxyffz95_6z3b",
+      "label": "Vibrant OLED Screensaver",
+      "source": "youtube_loop",
+      "value": "https://www.youtube.com/watch?v=dVEHsupeh3U",
+      "videoId": "dVEHsupeh3U",
+      "fallbackBgFilename": "",
+      "tags": []
+    }
+  ],
   "projects": [
     {
       "id": "proj_mxkk65ls_bgmy",
       "name": "會長就職餐會",
       "updatedAt": "2026-12-18T15:48:57+08:00",
+      "settings": {
+        "defaultAutoPlay": true,
+        "audioFade": true
+      },
       "cues": [
         {
           "id": "cue_mxkk671i_ym2k",
@@ -45,6 +60,10 @@
       "id": "proj_mxkked5a_m42d",
       "name": "兒童朝會",
       "updatedAt": "2026-12-12T23:23:46+08:00",
+      "settings": {
+        "defaultAutoPlay": true,
+        "audioFade": true
+      },
       "cues": [
         {
           "id": "cue_mxkkeeap_p4k6",
@@ -64,6 +83,10 @@
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
       "updatedAt": "2026-12-18T16:01:21+08:00",
+      "settings": {
+        "defaultAutoPlay": true,
+        "audioFade": true
+      },
       "cues": []
     }
   ]
