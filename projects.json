@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxyfiw1k_p5vw",
+  "activeProjectId": "proj_mxsp8t66_jp74",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -82,12 +82,25 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-18T16:01:21+08:00",
+      "updatedAt": "2026-12-22T16:18:26+08:00",
       "settings": {
-        "defaultAutoPlay": true,
-        "audioFade": true
+        "defaultAutoPlay": false,
+        "audioFade": false
       },
-      "cues": []
+      "cues": [
+        {
+          "id": "cue_mxyfjcgw_7k4q",
+          "title": "01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red",
+          "bgFilename": "bg_20261211_222835.jpg",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        }
+      ]
     },
     {
       "id": "proj_mxyfiw1k_p5vw",
