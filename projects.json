@@ -39,7 +39,8 @@
       "updatedAt": "2026-12-18T15:48:57+08:00",
       "settings": {
         "defaultAutoPlay": true,
-        "audioFade": true
+        "audioFade": true,
+        "startIndex": 1
       },
       "textStyle": {
         "x": 50,
@@ -85,7 +86,8 @@
       "updatedAt": "2026-12-12T23:23:46+08:00",
       "settings": {
         "defaultAutoPlay": true,
-        "audioFade": true
+        "audioFade": true,
+        "startIndex": 1
       },
       "textStyle": {
         "x": 50,
@@ -116,10 +118,11 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T11:59:21+08:00",
+      "updatedAt": "2026-12-23T12:39:53+08:00",
       "settings": {
         "defaultAutoPlay": false,
-        "audioFade": false
+        "audioFade": false,
+        "startIndex": 0
       },
       "textStyle": {
         "x": 50,
@@ -187,7 +190,8 @@
       "updatedAt": "2026-12-22T16:15:52+08:00",
       "settings": {
         "defaultAutoPlay": true,
-        "audioFade": true
+        "audioFade": true,
+        "startIndex": 1
       },
       "textStyle": {
         "x": 50,
