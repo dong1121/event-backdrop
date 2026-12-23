@@ -230,11 +230,315 @@
       50% { opacity: 0.45; transform: scale(0.85); }
     }
 
+    /* Fullscreen Stage Text Overlay Layer (FR-17: Shared Backdrop Performer/Title Text) */
+    .stage-text-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .stage-text-box {
+      position: absolute;
+      left: 50%;
+      top: 78%;
+      width: 80%;
+      max-width: 96%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.34s ease;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-text-box.is-visible {
+      opacity: 1;
+    }
+
+    .stage-text-box.is-dragging {
+      transition: none;
+    }
+
+    .stage-text-box.is-draggable {
+      pointer-events: auto;
+      cursor: move;
+      outline: 2px dashed rgba(96, 165, 250, 0.92);
+      outline-offset: 6px;
+      border-radius: 10px;
+    }
+
+    .stage-text-box.backdrop-shadow {
+      padding: 0.15em 0.35em;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85), 0 1px 4px rgba(0, 0, 0, 0.94);
+    }
+
+    .stage-text-box.backdrop-glass {
+      padding: 0.42em 0.72em;
+      border-radius: 0.42em;
+      background: rgba(12, 16, 26, 0.64);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+
+    .stage-text-box.backdrop-band {
+      padding: 0.38em 0.85em;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.7) 14%, rgba(0, 0, 0, 0.7) 86%, rgba(0, 0, 0, 0) 100%);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.78);
+    }
+
+    .stage-text-box.backdrop-outline {
+      padding: 0.15em 0.35em;
+      -webkit-text-stroke: 0.045em rgba(0, 0, 0, 0.85);
+      paint-order: stroke fill;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .stage-text-line {
+      line-height: 1.3;
+    }
+
+    .stage-text-line.is-hero {
+      font-size: 1em;
+      font-weight: 700;
+      line-height: 1.24;
+    }
+
+    .stage-text-line.is-sub {
+      font-size: 0.62em;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-top: 0.28em;
+      line-height: 1.38;
+    }
+
+    .stage-text-line.is-uniform {
+      font-size: 1em;
+      font-weight: 600;
+      line-height: 1.32;
+    }
+
+    .stage-text-handle {
+      display: none;
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 44px;
+      max-height: 80%;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: rgba(96, 165, 250, 0.95);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+      cursor: ew-resize;
+      touch-action: none;
+    }
+
+    .stage-text-box.is-draggable .stage-text-handle {
+      display: block;
+    }
+
+    .stage-text-handle--left {
+      left: -13px;
+    }
+
+    .stage-text-handle--right {
+      right: -13px;
+    }
+
+    .stage-text-center-guide {
+      display: none;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: rgba(96, 165, 250, 0.6);
+      box-shadow: 0 0 8px rgba(96, 165, 250, 0.7);
+      pointer-events: none;
+    }
+
+    .stage-text-center-guide.is-visible {
+      display: block;
+    }
+
+    /* WYSIWYG Positioning Mode Top Bar & Drawer Hide */
+    body.is-text-positioning .projects-backdrop,
+    body.is-text-positioning .dock-hotzone {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    .text-drag-toolbar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 20, 32, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(96, 165, 250, 0.55);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+      color: #eff6ff;
+      font-size: 12.5px;
+    }
+
+    body.is-text-positioning .text-drag-toolbar {
+      display: flex;
+    }
+
+    body.is-stage-mode .text-drag-toolbar,
+    body.is-stage-mode .stage-text-handle,
+    body.is-stage-mode .stage-text-center-guide {
+      display: none !important;
+    }
+
+    .text-drag-coords {
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+      color: #93c5fd;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    /* FR-17 Text Style Editor Controls inside Projects Edit Tab */
+    .text-style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .text-style-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: calc(11.5px * var(--drawer-scale, 1));
+      color: var(--text-secondary);
+    }
+
+    .text-style-slider-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: #60a5fa;
+      cursor: pointer;
+    }
+
+    .text-style-slider-val {
+      min-width: 38px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      font-size: calc(11px * var(--drawer-scale, 1));
+    }
+
+    .text-color-swatches {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .text-color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .text-color-swatch:hover {
+      transform: scale(1.1);
+    }
+
+    .text-color-swatch.is-active {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+
+    .text-color-picker {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .cloud-fonts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .cloud-font-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: calc(11px * var(--drawer-scale, 1));
+      color: var(--text-secondary);
+    }
+
+    .cloud-font-name {
+      min-width: 0;
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text-primary);
+    }
+
+    .cue-textarea {
+      width: 100%;
+      min-height: 68px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: calc(12.5px * var(--drawer-scale, 1));
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    .cue-textarea:focus {
+      border-color: rgba(59, 130, 246, 0.72);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
     /* Fullscreen Stage Video Layer (FR-14: Local Video & YouTube Video) */
     .stage-video-layer {
       position: absolute;
       inset: 0;
-      z-index: 4;
+      z-index: 5;
       background-color: #000000;
       opacity: 0;
       pointer-events: none;
@@ -296,7 +600,7 @@
     .stage-blackout {
       position: absolute;
       inset: 0;
-      z-index: 5;
+      z-index: 6;
       background-color: #000000;
       opacity: 0;
       pointer-events: none;
@@ -681,7 +985,7 @@
       pointer-events: none;
       opacity: 1;
       transition: opacity 0.3s ease;
-      z-index: 6;
+      z-index: 7;
     }
 
     .empty-state.is-hidden {
@@ -4268,6 +4572,14 @@
         <div class="stage-motion-yt-shield" id="stageMotionYtShield" aria-hidden="true"></div>
       </div>
     </div>
+    <div class="stage-text-layer" id="stageTextLayer" aria-hidden="true">
+      <div class="stage-text-center-guide" id="stageTextCenterGuide" aria-hidden="true"></div>
+      <div class="stage-text-box backdrop-shadow" id="stageTextBox">
+        <div class="stage-text-content" id="stageTextContent"></div>
+        <div class="stage-text-handle stage-text-handle--left" id="stageTextHandleLeft" title="拖曳調整文字框寬度"></div>
+        <div class="stage-text-handle stage-text-handle--right" id="stageTextHandleRight" title="拖曳調整文字框寬度"></div>
+      </div>
+    </div>
     <div class="stage-video-layer" id="stageVideoLayer" aria-hidden="true">
       <video class="stage-video-el" id="stageVideoPlayer" playsinline preload="auto"></video>
       <div class="stage-yt-wrap" id="stageYtWrap">
@@ -4282,6 +4594,16 @@
   <div class="motion-remote-badge" id="motionRemoteBadge" aria-hidden="true">
     <span class="motion-remote-dot" aria-hidden="true"></span>
     <span class="motion-remote-badge-text" id="motionRemoteBadgeText">動態背板於投影視窗播放中</span>
+  </div>
+
+  <!-- WYSIWYG Stage Text Positioning Toolbar (FR-17) -->
+  <div class="text-drag-toolbar" id="textDragToolbar" role="region" aria-label="文字框拖曳定位工具列">
+    <span id="textDragToolbarTitle">拖曳移動文字框 · 拉藍條調寬度</span>
+    <span class="text-drag-coords" id="textDragCoords">X:50% Y:78% 寬:80% 字:5.5</span>
+    <button type="button" class="share-bar-btn share-bar-btn--icon" id="textDragSizeDownBtn" title="縮小字體">A-</button>
+    <button type="button" class="share-bar-btn share-bar-btn--icon" id="textDragSizeUpBtn" title="放大字體">A+</button>
+    <button type="button" class="share-bar-btn" id="textDragCenterXBtn" title="水平置中 (X=50%)">水平置中</button>
+    <button type="button" class="share-bar-btn share-bar-btn--primary" id="textDragDoneBtn">✓ 完成定位</button>
   </div>
 
   <!-- Minimalist Share / Presenter Control Bar (FR-16) -->
@@ -4353,6 +4675,7 @@
   <input type="file" id="cloudAudioFileInput" class="sr-only" accept=".mp3,.m4a,.wav,.ogg,.flac,audio/*" multiple aria-hidden="true">
   <input type="file" id="cueVideoFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
   <input type="file" id="motionBgFileInput" class="sr-only" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" aria-hidden="true">
+  <input type="file" id="cloudFontFileInput" class="sr-only" accept=".woff2,.ttf,.otf,.woff,font/*" aria-hidden="true">
   <audio id="localAudioPlayer" preload="metadata"></audio>
 
   <!-- Toast Container -->
@@ -4961,6 +5284,63 @@
       const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac|aac|webm|opus)$/i;
       const CLOUD_AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac)$/i;
       const MAX_CLOUD_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
+      const FONT_EXT_REGEX = /\.(woff2|ttf|otf|woff)$/i;
+      const MAX_CLOUD_FONT_BYTES = 20 * 1024 * 1024; // 20 MB
+
+      // Built-in Text Overlay Fonts (FR-17: Lazy-loaded Google Fonts + System Fallback)
+      const BUILTIN_TEXT_FONTS = [
+        {
+          id: 'noto_sans',
+          label: '思源黑體（Noto Sans TC）',
+          cssFamily: '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif',
+          googleHref: 'https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700&display=swap'
+        },
+        {
+          id: 'noto_serif',
+          label: '思源宋體（典雅明體）',
+          cssFamily: '"Noto Serif TC", "PMingLiU", "PingFang TC", Georgia, serif',
+          googleHref: 'https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700&display=swap'
+        },
+        {
+          id: 'lxgw_wenkai',
+          label: '霞鶩文楷（溫潤手寫）',
+          cssFamily: '"LXGW WenKai TC", "DFKai-SB", "BiauKai", "Kaiti TC", serif',
+          googleHref: 'https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap'
+        },
+        {
+          id: 'zen_maru',
+          label: '圓體（活潑可愛）',
+          cssFamily: '"Zen Maru Gothic", "Microsoft JhengHei", "PingFang TC", sans-serif',
+          googleHref: 'https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap'
+        },
+        {
+          id: 'system',
+          label: '系統預設黑體（純離線）',
+          cssFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif',
+          googleHref: ''
+        }
+      ];
+
+      const DEFAULT_TEXT_STYLE = {
+        x: 50,
+        y: 78,
+        width: 80,
+        fontFamily: 'noto_sans',
+        fontSize: 5.5,
+        color: '#ffffff',
+        align: 'center',
+        backdrop: 'shadow', // 'shadow' | 'glass' | 'band' | 'outline'
+        firstLineHero: true
+      };
+
+      const TEXT_COLOR_PRESETS = [
+        { hex: '#ffffff', label: '純白' },
+        { hex: '#fde047', label: '暖金' },
+        { hex: '#fed7aa', label: '柔橘' },
+        { hex: '#fbcfe8', label: '櫻花粉' },
+        { hex: '#bae6fd', label: '天藍' },
+        { hex: '#111827', label: '深黑' }
+      ];
       const FADE_DURATION_MS = 1800;
       const FADE_STEP_MS = 40;
 
@@ -5134,6 +5514,19 @@
         stageMotionYtBox: document.getElementById('stageMotionYtBox'),
         stageMotionYtHost: document.getElementById('stageMotionYtHost'),
         stageMotionYtShield: document.getElementById('stageMotionYtShield'),
+        stageTextLayer: document.getElementById('stageTextLayer'),
+        stageTextCenterGuide: document.getElementById('stageTextCenterGuide'),
+        stageTextBox: document.getElementById('stageTextBox'),
+        stageTextContent: document.getElementById('stageTextContent'),
+        stageTextHandleLeft: document.getElementById('stageTextHandleLeft'),
+        stageTextHandleRight: document.getElementById('stageTextHandleRight'),
+        textDragToolbar: document.getElementById('textDragToolbar'),
+        textDragToolbarTitle: document.getElementById('textDragToolbarTitle'),
+        textDragCoords: document.getElementById('textDragCoords'),
+        textDragSizeDownBtn: document.getElementById('textDragSizeDownBtn'),
+        textDragSizeUpBtn: document.getElementById('textDragSizeUpBtn'),
+        textDragCenterXBtn: document.getElementById('textDragCenterXBtn'),
+        textDragDoneBtn: document.getElementById('textDragDoneBtn'),
         motionRemoteBadge: document.getElementById('motionRemoteBadge'),
         motionRemoteBadgeText: document.getElementById('motionRemoteBadgeText'),
         shareBarWrap: document.getElementById('shareBarWrap'),
@@ -5178,6 +5571,7 @@
         cloudAudioFileInput: document.getElementById('cloudAudioFileInput'),
         cueVideoFileInput: document.getElementById('cueVideoFileInput'),
         motionBgFileInput: document.getElementById('motionBgFileInput'),
+        cloudFontFileInput: document.getElementById('cloudFontFileInput'),
         localAudioPlayer: document.getElementById('localAudioPlayer'),
         toastContainer: document.getElementById('toastContainer'),
         dockHotzone: document.getElementById('dockHotzone'),
@@ -5370,6 +5764,38 @@
         historyItems: [],
         backdropMeta: {}, // { [filename]: { label: string, tags: string[] } }
         motionBackdrops: [], // FR-15: [{ id, label, source: 'youtube_loop'|'local_loop', value, videoId, fallbackBgFilename, tags }]
+        fonts: {
+          items: [], // [{ name, label, ext, size, sha, download_url }]
+          loaded: false,
+          loading: false,
+          uploading: false,
+          googleLoadedSet: new Set(),
+          customCssMap: new Map(), // filename -> safe CSS family name
+          customLoadingMap: new Map(), // filename -> Promise<string>
+          pendingUploadCallback: null,
+          confirmDeleteName: '',
+          confirmDeleteTimerId: null,
+          deletingName: ''
+        },
+        textOverlay: {
+          visible: false,
+          text: '',
+          style: { ...DEFAULT_TEXT_STYLE },
+          fadeTimerId: null,
+          positioning: {
+            active: false,
+            target: '', // 'project' | 'cue'
+            styleRef: null,
+            previewText: '',
+            prevSnapshot: null,
+            dragMode: '', // '' | 'move' | 'resize-left' | 'resize-right'
+            startClientX: 0,
+            startClientY: 0,
+            startX: 50,
+            startY: 78,
+            startWidth: 80
+          }
+        },
         share: {
           active: false, // FR-16: Share / Minimalist Presenter View
           mode: '', // '' | 'project' | 'scene'
@@ -6105,6 +6531,37 @@
           }
         });
 
+        // FR-17: Collect custom cloud fonts used by project textStyle or cue overrides
+        const fontMap = new Map((state.fonts.items || []).map((f) => [f.name, f]));
+        const addFontAsset = (fontFamilyVal) => {
+          if (typeof fontFamilyVal !== 'string' || !fontFamilyVal.startsWith('custom:')) return;
+          const fname = fontFamilyVal.slice(7).trim();
+          if (!fname) return;
+          const token = `font:${fname}`;
+          if (seen.has(token)) return;
+          seen.add(token);
+          const remote = fontMap.get(fname);
+          const key = buildOfflineMediaKey('font', fname);
+          result.assets.push({
+            kind: 'font',
+            filename: fname,
+            key,
+            sha: remote ? (remote.sha || '') : '',
+            size: remote ? (remote.size || 0) : 0,
+            download_url: remote ? remote.download_url : '',
+            label: `字型：${fname.replace(/\.[^.]+$/, '')}`,
+            missingRemote: !remote
+          });
+        };
+        if (project.textStyle && project.textStyle.fontFamily) {
+          addFontAsset(project.textStyle.fontFamily);
+        }
+        project.cues.forEach((cue) => {
+          if (cue && cue.overlay && cue.overlay.useCustomStyle && cue.overlay.style && cue.overlay.style.fontFamily) {
+            addFontAsset(cue.overlay.style.fontFamily);
+          }
+        });
+
         result.assets.forEach((asset) => {
           if (asset.missingRemote) result.missingRemoteCount += 1;
           const entry = asset.key ? state.offlineCache.index.get(asset.key) : null;
@@ -6343,7 +6800,8 @@
           if (navigator.onLine !== false) {
             await Promise.all([
               fetchBgImagesList({ silent: true }),
-              fetchCloudAudioList({ silent: true })
+              fetchCloudAudioList({ silent: true }),
+              fetchCloudFontsList({ silent: true })
             ]);
           }
           if (oc.preloadCancelled) {
@@ -6360,7 +6818,8 @@
               motionBackdrops: serializeMotionBackdrops()
             }),
             saveOfflineMetaSnapshot('bg', state.historyItems),
-            saveOfflineMetaSnapshot('audio', state.music.cloudTracks)
+            saveOfflineMetaSnapshot('audio', state.music.cloudTracks),
+            saveOfflineMetaSnapshot('fonts', state.fonts.items)
           ]);
 
           const stats = collectProjectOfflineStats(activeProj);
@@ -6887,6 +7346,20 @@
             safeImageUrl = state.currentBackdropUrl || DEFAULT_BACKDROP_URL;
           }
         }
+        const currentFontFamily = state.textOverlay.style && state.textOverlay.style.fontFamily
+          ? state.textOverlay.style.fontFamily
+          : 'noto_sans';
+        let customFontInfo = null;
+        if (currentFontFamily.startsWith('custom:')) {
+          const fname = currentFontFamily.slice(7);
+          const fItem = (state.fonts.items || []).find((f) => f.name === fname);
+          customFontInfo = {
+            filename: fname,
+            sha: fItem ? (fItem.sha || '') : '',
+            download_url: fItem ? (fItem.download_url || '') : ''
+          };
+        }
+
         return {
           channel: STAGE_SYNC_CHANNEL,
           type: 'SYNC_STATE',
@@ -6896,7 +7369,13 @@
           backdropSha: state.currentBackdropSha || '',
           repoScope: (cfg.owner && cfg.repo) ? { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch || 'main' } : null,
           fitMode: els.stage.classList.contains('fit-contain') ? 'contain' : 'cover',
-          blackout: state.isBlackout
+          blackout: state.isBlackout,
+          textOverlay: {
+            visible: Boolean(state.textOverlay.visible && state.textOverlay.text.trim()),
+            text: state.textOverlay.text || '',
+            style: normalizeTextStyle(state.textOverlay.style),
+            customFont: customFontInfo
+          }
         };
       }
 
@@ -7003,6 +7482,18 @@
               applyFitMode(msg.fitMode, false);
             }
             applyBlackout(Boolean(msg.blackout), { broadcast: false });
+            if (msg.textOverlay && typeof msg.textOverlay === 'object') {
+              applyStageTextOverlay(
+                msg.textOverlay.visible ? (msg.textOverlay.text || '') : '',
+                msg.textOverlay.style || DEFAULT_TEXT_STYLE,
+                {
+                  broadcast: false,
+                  instant: false,
+                  customFontInfo: msg.textOverlay.customFont || null,
+                  cacheScope: msg.repoScope || null
+                }
+              );
+            }
             const incomingName = msg.backdropName || '';
             const incomingUrl = msg.imageUrl || '';
             const incomingSha = msg.backdropSha || '';
@@ -9584,6 +10075,697 @@
         }
       }
 
+      // =====================================================================
+      // FR-17: Stage Text Overlay, Cloud Fonts (fonts/) & WYSIWYG Positioning
+      // =====================================================================
+
+      function clampNumber(val, min, max, fallback) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return fallback;
+        return Math.max(min, Math.min(max, num));
+      }
+
+      function normalizeTextStyle(raw, baseStyle = DEFAULT_TEXT_STYLE) {
+        const base = baseStyle || DEFAULT_TEXT_STYLE;
+        const s = raw && typeof raw === 'object' ? raw : {};
+        const validBackdrops = ['shadow', 'glass', 'band', 'outline'];
+        const validAligns = ['left', 'center', 'right'];
+        const rawColor = typeof s.color === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(s.color.trim())
+          ? s.color.trim()
+          : base.color;
+        const rawFont = typeof s.fontFamily === 'string' && s.fontFamily.trim()
+          ? s.fontFamily.trim()
+          : base.fontFamily;
+
+        return {
+          x: Math.round(clampNumber(s.x, 5, 95, base.x) * 10) / 10,
+          y: Math.round(clampNumber(s.y, 6, 94, base.y) * 10) / 10,
+          width: Math.round(clampNumber(s.width, 20, 95, base.width) * 10) / 10,
+          fontFamily: rawFont,
+          fontSize: Math.round(clampNumber(s.fontSize, 2.0, 12.0, base.fontSize) * 10) / 10,
+          color: rawColor,
+          align: validAligns.includes(s.align) ? s.align : base.align,
+          backdrop: validBackdrops.includes(s.backdrop) ? s.backdrop : base.backdrop,
+          firstLineHero: typeof s.firstLineHero === 'boolean' ? s.firstLineHero : base.firstLineHero
+        };
+      }
+
+      function normalizeCueOverlay(rawOverlay, projectTextStyle = DEFAULT_TEXT_STYLE) {
+        const o = rawOverlay && typeof rawOverlay === 'object' ? rawOverlay : {};
+        const mode = ['none', 'title', 'custom'].includes(o.mode) ? o.mode : 'none';
+        const text = typeof o.text === 'string' ? o.text.slice(0, 400) : '';
+        const useCustomStyle = Boolean(o.useCustomStyle);
+        const out = {
+          mode,
+          text,
+          useCustomStyle
+        };
+        if (useCustomStyle && o.style && typeof o.style === 'object') {
+          out.style = normalizeTextStyle(o.style, projectTextStyle);
+        }
+        return out;
+      }
+
+      function sanitizeFontFilename(rawName) {
+        const cleaned = String(rawName || 'custom_font.woff2')
+          .replace(/[\\/?#%*:|"<>]/g, '_')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!cleaned) return 'custom_font.woff2';
+        return FONT_EXT_REGEX.test(cleaned) ? cleaned : `${cleaned}.woff2`;
+      }
+
+      function ensureBuiltinGoogleFontLoaded(fontId) {
+        const preset = BUILTIN_TEXT_FONTS.find((f) => f.id === fontId);
+        if (!preset || !preset.googleHref) return;
+        if (state.fonts.googleLoadedSet.has(preset.id)) return;
+        state.fonts.googleLoadedSet.add(preset.id);
+
+        if (document.querySelector(`link[data-stagecue-gfont="${preset.id}"]`)) return;
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = preset.googleHref;
+        link.dataset.stagecueGfont = preset.id;
+        document.head.appendChild(link);
+      }
+
+      function getSafeCustomFontCssName(filename) {
+        if (!filename) return '';
+        if (state.fonts.customCssMap.has(filename)) {
+          return state.fonts.customCssMap.get(filename);
+        }
+        const cssName = `StageCueCustomFont_${state.fonts.customCssMap.size + 1}`;
+        state.fonts.customCssMap.set(filename, cssName);
+        return cssName;
+      }
+
+      async function ensureCustomCloudFontLoaded(filename, { downloadUrl = '', sha = '', cacheScope = null } = {}) {
+        if (!filename || typeof window.FontFace !== 'function') return '';
+        const cssName = getSafeCustomFontCssName(filename);
+
+        // Already registered in document.fonts?
+        let alreadyAdded = false;
+        try {
+          document.fonts.forEach((f) => {
+            if (f.family === cssName && f.status === 'loaded') alreadyAdded = true;
+          });
+        } catch (_) {}
+        if (alreadyAdded) return cssName;
+
+        if (state.fonts.customLoadingMap.has(filename)) {
+          return state.fonts.customLoadingMap.get(filename);
+        }
+
+        const promise = (async () => {
+          try {
+            let remoteUrl = downloadUrl || '';
+            let expectedSha = sha || '';
+            if (!remoteUrl || !expectedSha) {
+              const found = (state.fonts.items || []).find((f) => f.name === filename);
+              if (found) {
+                if (!remoteUrl) remoteUrl = found.download_url || '';
+                if (!expectedSha) expectedSha = found.sha || '';
+              }
+            }
+
+            // Offline-first via IndexedDB (FR-12)
+            const cached = await getCachedMediaRecord('font', filename, {
+              expectedSha,
+              scope: cacheScope
+            });
+            let fontFace = null;
+            if (cached && cached.blob) {
+              const buf = await cached.blob.arrayBuffer();
+              fontFace = new window.FontFace(cssName, buf);
+            } else if (remoteUrl) {
+              fontFace = new window.FontFace(cssName, `url(${JSON.stringify(remoteUrl)})`);
+            } else {
+              return '';
+            }
+
+            const loadedFace = await fontFace.load();
+            document.fonts.add(loadedFace);
+            return cssName;
+          } catch (_) {
+            return '';
+          } finally {
+            state.fonts.customLoadingMap.delete(filename);
+          }
+        })();
+
+        state.fonts.customLoadingMap.set(filename, promise);
+        return promise;
+      }
+
+      function resolveFontFamilyCss(fontFamilyVal, { customFontInfo = null, cacheScope = null } = {}) {
+        const val = typeof fontFamilyVal === 'string' && fontFamilyVal.trim() ? fontFamilyVal.trim() : 'noto_sans';
+        const fallbackStack = '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", -apple-system, sans-serif';
+
+        if (val.startsWith('custom:')) {
+          const fname = val.slice(7).trim();
+          const cssName = getSafeCustomFontCssName(fname);
+          ensureCustomCloudFontLoaded(fname, {
+            downloadUrl: customFontInfo ? (customFontInfo.download_url || '') : '',
+            sha: customFontInfo ? (customFontInfo.sha || '') : '',
+            cacheScope
+          });
+          return `"${cssName}", ${fallbackStack}`;
+        }
+
+        const preset = BUILTIN_TEXT_FONTS.find((f) => f.id === val) || BUILTIN_TEXT_FONTS[0];
+        if (preset.googleHref) {
+          ensureBuiltinGoogleFontLoaded(preset.id);
+        }
+        return preset.cssFamily;
+      }
+
+      async function fetchFontsDirectory(owner, repo, branch, token) {
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/fonts?ref=${encodeURIComponent(branch)}`;
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(endpoint, { method: 'GET', headers, cache: 'no-store' });
+      }
+
+      async function fetchCloudFontsList({ silent = true } = {}) {
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          state.fonts.items = [];
+          state.fonts.loaded = true;
+          return { status: 'unconfigured', items: [] };
+        }
+
+        state.fonts.loading = true;
+        try {
+          let response = await fetchFontsDirectory(config.owner, config.repo, config.branch, config.token);
+          if (response.status === 401 && config.token) {
+            response = await fetchFontsDirectory(config.owner, config.repo, config.branch, '');
+          }
+          if (response.status === 404) {
+            state.fonts.items = [];
+            state.fonts.loaded = true;
+            saveOfflineMetaSnapshot('fonts', []);
+            return { status: 'empty', items: [] };
+          }
+          if (!response.ok) {
+            const cachedList = state.fonts.items.length === 0 ? await loadOfflineMetaSnapshot('fonts') : null;
+            if (Array.isArray(cachedList)) {
+              state.fonts.items = cachedList;
+              state.fonts.loaded = true;
+              return { status: 'offline_cache', items: cachedList };
+            }
+            return { status: 'error', items: [] };
+          }
+
+          const rawList = await response.json();
+          const items = (Array.isArray(rawList) ? rawList : [])
+            .filter((entry) => entry && entry.type === 'file' && FONT_EXT_REGEX.test(entry.name || ''))
+            .map((entry) => {
+              const extMatch = (entry.name || '').match(/\.([a-z0-9]+)$/i);
+              return {
+                name: entry.name,
+                label: entry.name.replace(/\.[^.]+$/, ''),
+                ext: extMatch ? extMatch[1].toUpperCase() : 'FONT',
+                size: entry.size || 0,
+                sha: entry.sha || '',
+                download_url: entry.download_url || ''
+              };
+            })
+            .sort((a, b) => a.label.localeCompare(b.label, 'zh-Hant'));
+
+          state.fonts.items = items;
+          state.fonts.loaded = true;
+          saveOfflineMetaSnapshot('fonts', items);
+          return { status: 'ok', items };
+        } catch (_) {
+          const cachedList = state.fonts.items.length === 0 ? await loadOfflineMetaSnapshot('fonts') : null;
+          if (Array.isArray(cachedList)) {
+            state.fonts.items = cachedList;
+            state.fonts.loaded = true;
+            return { status: 'offline_cache', items: cachedList };
+          }
+          return { status: 'error', items: [] };
+        } finally {
+          state.fonts.loading = false;
+          if (state.isProjectsOpen && state.projects.mode === 'edit') {
+            renderProjectsDrawer();
+          }
+        }
+      }
+
+      function openCloudFontUploadPicker(onUploadedCallback = null) {
+        if (state.fonts.uploading) return;
+        const config = getConfig();
+        const missing = [];
+        if (!config.owner) missing.push('GitHub Owner');
+        if (!config.repo) missing.push('Repository Name');
+        if (!config.token) missing.push('Personal Access Token');
+        if (missing.length > 0) {
+          openSettingsModal(`上傳自訂字型至雲端前，請先填寫以下欄位：${missing.join('、')}`);
+          return;
+        }
+        state.fonts.pendingUploadCallback = typeof onUploadedCallback === 'function' ? onUploadedCallback : null;
+        els.cloudFontFileInput.value = '';
+        els.cloudFontFileInput.click();
+      }
+
+      async function handleCloudFontFileSelected(event) {
+        const file = event.target && event.target.files ? event.target.files[0] : null;
+        const cb = state.fonts.pendingUploadCallback;
+        state.fonts.pendingUploadCallback = null;
+        if (event.target) event.target.value = '';
+        if (!file) return;
+
+        if (!FONT_EXT_REGEX.test(file.name || '')) {
+          showToast('請選擇支援的字型格式（.woff2、.ttf、.otf、.woff）', 'warning', { duration: 4200 });
+          return;
+        }
+        if (file.size > MAX_CLOUD_FONT_BYTES) {
+          showToast(`字型檔案超過 20 MB 上限（目前 ${formatMB(file.size)}），建議轉為 .woff2 格式縮小體積`, 'warning', { duration: 5500 });
+          return;
+        }
+
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          openSettingsModal('上傳自訂字型前，請先補齊 GitHub 設定與 Token。');
+          return;
+        }
+
+        if (!state.fonts.loaded) {
+          await fetchCloudFontsList({ silent: true });
+        }
+
+        const safeName = sanitizeFontFilename(file.name);
+        if (state.fonts.items.some((f) => f.name.toLowerCase() === safeName.toLowerCase())) {
+          showToast(`雲端 fonts/ 已有同名字型「${safeName}」，請重新命名或先刪除舊檔`, 'warning', { duration: 5000 });
+          return;
+        }
+
+        state.fonts.uploading = true;
+        if (state.isProjectsOpen) renderProjectsDrawer();
+        const loadingToast = showToast(`正在上傳自訂字型「${safeName}」至 GitHub fonts/...`, 'loading', { sticky: true });
+
+        try {
+          const base64Content = await blobToBase64(file);
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/fonts/${encodeURIComponent(safeName)}`;
+          const response = await fetch(endpoint, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Upload font: ${safeName}`,
+              content: base64Content,
+              branch: config.branch
+            })
+          });
+          loadingToast.dismiss();
+
+          if (!response.ok) {
+            if (response.status === 422) {
+              showToast(`雲端 fonts/ 已有同名字型「${safeName}」`, 'warning', { duration: 4800 });
+              fetchCloudFontsList({ silent: true });
+              return;
+            }
+            const errMsg = await extractGitHubErrorMessage(response);
+            showToast(`字型上傳失敗 (${response.status})：${errMsg}`, 'error', { duration: 6000 });
+            return;
+          }
+
+          await fetchCloudFontsList({ silent: true });
+          const uploadedItem = state.fonts.items.find((f) => f.name === safeName);
+          if (uploadedItem) {
+            ensureCustomCloudFontLoaded(uploadedItem.name, {
+              downloadUrl: uploadedItem.download_url,
+              sha: uploadedItem.sha
+            });
+          }
+          if (cb) {
+            cb(`custom:${safeName}`);
+          }
+          showToast(`自訂字型已上傳：${safeName}`, 'success', { duration: 3200 });
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`字型上傳失敗：${err.message || '網路異常'}`, 'error', { duration: 5500 });
+        } finally {
+          state.fonts.uploading = false;
+          if (state.isProjectsOpen) renderProjectsDrawer();
+        }
+      }
+
+      function handleDeleteCloudFontClick(fontItem) {
+        if (!fontItem || state.fonts.deletingName) return;
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          openSettingsModal('刪除雲端字型前，請先填寫 GitHub 設定與 Token。');
+          return;
+        }
+        if (state.fonts.confirmDeleteName !== fontItem.name) {
+          if (state.fonts.confirmDeleteTimerId !== null) window.clearTimeout(state.fonts.confirmDeleteTimerId);
+          state.fonts.confirmDeleteName = fontItem.name;
+          renderProjectsDrawer();
+          state.fonts.confirmDeleteTimerId = window.setTimeout(() => {
+            if (state.fonts.confirmDeleteName === fontItem.name) {
+              state.fonts.confirmDeleteName = '';
+              state.fonts.confirmDeleteTimerId = null;
+              if (state.isProjectsOpen) renderProjectsDrawer();
+            }
+          }, 4000);
+          return;
+        }
+        if (state.fonts.confirmDeleteTimerId !== null) {
+          window.clearTimeout(state.fonts.confirmDeleteTimerId);
+          state.fonts.confirmDeleteTimerId = null;
+        }
+        state.fonts.confirmDeleteName = '';
+        deleteCloudFontItem(fontItem);
+      }
+
+      async function deleteCloudFontItem(fontItem) {
+        const config = getConfig();
+        if (!fontItem.sha) {
+          showToast('缺少字型檔案 SHA，請先重新整理後再試', 'warning', { duration: 3600 });
+          return;
+        }
+        state.fonts.deletingName = fontItem.name;
+        renderProjectsDrawer();
+        const loadingToast = showToast(`正在刪除雲端字型「${fontItem.name}」...`, 'loading', { sticky: true });
+        try {
+          const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/fonts/${encodeURIComponent(fontItem.name)}`;
+          const res = await fetch(endpoint, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${config.token}`,
+              'Accept': 'application/vnd.github+json',
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: `Delete font: ${fontItem.name}`,
+              sha: fontItem.sha,
+              branch: config.branch
+            })
+          });
+          loadingToast.dismiss();
+          if (!res.ok) {
+            const errMsg = await extractGitHubErrorMessage(res);
+            showToast(`刪除字型失敗 (${res.status})：${errMsg}`, 'error', { duration: 5500 });
+            return;
+          }
+          state.fonts.items = state.fonts.items.filter((f) => f.name !== fontItem.name);
+          deleteCachedMedia('font', fontItem.name);
+          saveOfflineMetaSnapshot('fonts', state.fonts.items);
+          showToast(`已刪除雲端字型：${fontItem.name}`, 'success', { duration: 2800 });
+        } catch (err) {
+          loadingToast.dismiss();
+          showToast(`刪除字型失敗：${err.message || '網路異常'}`, 'error', { duration: 5000 });
+        } finally {
+          state.fonts.deletingName = '';
+          if (state.isProjectsOpen) renderProjectsDrawer();
+        }
+      }
+
+      function renderStageTextBoxDom(text, style, { customFontInfo = null, cacheScope = null } = {}) {
+        const box = els.stageTextBox;
+        const content = els.stageTextContent;
+        if (!box || !content) return;
+
+        const normStyle = normalizeTextStyle(style);
+        box.style.left = `${normStyle.x}%`;
+        box.style.top = `${normStyle.y}%`;
+        box.style.width = `${normStyle.width}%`;
+        box.style.fontSize = `clamp(14px, ${normStyle.fontSize}vw, 220px)`;
+        box.style.color = normStyle.color;
+        box.style.textAlign = normStyle.align;
+        box.style.fontFamily = resolveFontFamilyCss(normStyle.fontFamily, { customFontInfo, cacheScope });
+
+        box.classList.remove('backdrop-shadow', 'backdrop-glass', 'backdrop-band', 'backdrop-outline');
+        box.classList.add(`backdrop-${normStyle.backdrop}`);
+
+        content.innerHTML = '';
+        const rawLines = String(text || '').split(/\r?\n/);
+        const nonEmptyCount = rawLines.filter((l) => l.trim().length > 0).length;
+        const useHeroHierarchy = normStyle.firstLineHero && nonEmptyCount >= 2;
+
+        let firstRendered = false;
+        rawLines.forEach((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return;
+          const div = document.createElement('div');
+          if (useHeroHierarchy) {
+            div.className = `stage-text-line ${!firstRendered ? 'is-hero' : 'is-sub'}`;
+          } else {
+            div.className = 'stage-text-line is-uniform';
+          }
+          div.textContent = trimmed;
+          content.appendChild(div);
+          firstRendered = true;
+        });
+      }
+
+      function applyStageTextOverlay(text, style = DEFAULT_TEXT_STYLE, { broadcast = true, instant = false, customFontInfo = null, cacheScope = null } = {}) {
+        const t = state.textOverlay;
+        if (t.fadeTimerId !== null) {
+          window.clearTimeout(t.fadeTimerId);
+          t.fadeTimerId = null;
+        }
+
+        const cleanText = String(text || '').trim();
+        const normStyle = normalizeTextStyle(style);
+        const wasVisible = t.visible;
+        const sameText = t.text === cleanText;
+
+        t.text = cleanText;
+        t.style = normStyle;
+        t.visible = cleanText.length > 0;
+
+        if (!cleanText) {
+          if (els.stageTextBox) {
+            els.stageTextBox.classList.remove('is-visible');
+          }
+          if (els.stageTextLayer) {
+            els.stageTextLayer.setAttribute('aria-hidden', 'true');
+          }
+          if (!IS_STAGE_MODE && broadcast) {
+            broadcastStageSync();
+          }
+          return;
+        }
+
+        if (els.stageTextLayer) {
+          els.stageTextLayer.setAttribute('aria-hidden', 'false');
+        }
+
+        if (instant || !wasVisible || sameText) {
+          renderStageTextBoxDom(cleanText, normStyle, { customFontInfo, cacheScope });
+          if (els.stageTextBox) {
+            void els.stageTextBox.offsetWidth;
+            els.stageTextBox.classList.add('is-visible');
+          }
+        } else {
+          // Smooth crossfade when transitioning to different performer text on shared backdrop
+          if (els.stageTextBox) {
+            els.stageTextBox.classList.remove('is-visible');
+          }
+          t.fadeTimerId = window.setTimeout(() => {
+            t.fadeTimerId = null;
+            if (!state.textOverlay.visible || state.textOverlay.text !== cleanText) return;
+            renderStageTextBoxDom(cleanText, normStyle, { customFontInfo, cacheScope });
+            if (els.stageTextBox) {
+              void els.stageTextBox.offsetWidth;
+              els.stageTextBox.classList.add('is-visible');
+            }
+          }, 180);
+        }
+
+        if (!IS_STAGE_MODE && broadcast) {
+          broadcastStageSync();
+        }
+      }
+
+      function clearStageTextOverlay({ broadcast = true } = {}) {
+        applyStageTextOverlay('', state.textOverlay.style || DEFAULT_TEXT_STYLE, { broadcast, instant: true });
+      }
+
+      function resolveCueTextOverlay(cue, project = null) {
+        const proj = project || getActiveProject();
+        const projStyle = normalizeTextStyle(proj && proj.textStyle);
+        const ov = normalizeCueOverlay(cue && cue.overlay, projStyle);
+        if (ov.mode === 'none') {
+          return { visible: false, text: '', style: projStyle };
+        }
+        const text = ov.mode === 'title'
+          ? ((cue && cue.title) || '').trim()
+          : (ov.text || '').trim();
+        const style = ov.useCustomStyle && ov.style
+          ? normalizeTextStyle(ov.style, projStyle)
+          : projStyle;
+        return { visible: text.length > 0, text, style };
+      }
+
+      function updateTextDragToolbarUI() {
+        const pos = state.textOverlay.positioning;
+        if (!pos.active || !pos.styleRef) return;
+        const s = pos.styleRef;
+        if (els.textDragCoords) {
+          els.textDragCoords.textContent = `X:${Math.round(s.x)}%  Y:${Math.round(s.y)}%  寬:${Math.round(s.width)}%  字:${s.fontSize.toFixed(1)}`;
+        }
+      }
+
+      function enterTextPositioningMode({ target = 'project', styleRef, previewText = '' }) {
+        if (IS_STAGE_MODE || !styleRef) return;
+        const pos = state.textOverlay.positioning;
+        pos.active = true;
+        pos.target = target;
+        pos.styleRef = styleRef;
+        pos.previewText = (previewText || '').trim() || '五年甲班 王小明\n《夢中的婚禮》鋼琴獨奏';
+        pos.prevSnapshot = {
+          visible: state.textOverlay.visible,
+          text: state.textOverlay.text,
+          style: { ...state.textOverlay.style }
+        };
+
+        document.body.classList.add('is-text-positioning');
+        document.body.classList.remove('cursor-hidden');
+        clearCursorIdleTimer();
+
+        if (els.textDragToolbarTitle) {
+          els.textDragToolbarTitle.textContent = target === 'cue'
+            ? '單步自訂定位 · 拖曳文字框或拉兩側藍條'
+            : '專案主版定位 · 拖曳文字框或拉兩側藍條';
+        }
+        if (els.stageTextBox) {
+          els.stageTextBox.classList.add('is-draggable');
+        }
+        applyStageTextOverlay(pos.previewText, styleRef, { broadcast: true, instant: true });
+        updateTextDragToolbarUI();
+      }
+
+      function exitTextPositioningMode({ commit = true } = {}) {
+        const pos = state.textOverlay.positioning;
+        if (!pos.active) return;
+
+        pos.active = false;
+        pos.dragMode = '';
+        document.body.classList.remove('is-text-positioning');
+        if (els.stageTextBox) {
+          els.stageTextBox.classList.remove('is-draggable', 'is-dragging');
+        }
+        if (els.stageTextCenterGuide) {
+          els.stageTextCenterGuide.classList.remove('is-visible');
+        }
+
+        if (commit && pos.target === 'project') {
+          markProjectsDirty(true);
+        }
+
+        // Restore live stage overlay (or keep updated preview if current active cue uses it)
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        if (activeCue) {
+          const resolved = resolveCueTextOverlay(activeCue, proj);
+          applyStageTextOverlay(resolved.visible ? resolved.text : '', resolved.style, { broadcast: true, instant: true });
+        } else if (pos.prevSnapshot) {
+          applyStageTextOverlay(
+            pos.prevSnapshot.visible ? pos.prevSnapshot.text : '',
+            pos.prevSnapshot.style,
+            { broadcast: true, instant: true }
+          );
+        }
+
+        pos.styleRef = null;
+        pos.prevSnapshot = null;
+        if (state.isProjectsOpen) {
+          renderProjectsDrawer();
+        }
+      }
+
+      function bindStageTextPositioningEvents() {
+        if (IS_STAGE_MODE || !els.stageTextBox) return;
+        const pos = state.textOverlay.positioning;
+
+        const beginDrag = (mode, e) => {
+          if (!pos.active || !pos.styleRef) return;
+          e.preventDefault();
+          e.stopPropagation();
+          pos.dragMode = mode;
+          pos.startClientX = e.clientX;
+          pos.startClientY = e.clientY;
+          pos.startX = pos.styleRef.x;
+          pos.startY = pos.styleRef.y;
+          pos.startWidth = pos.styleRef.width;
+          els.stageTextBox.classList.add('is-dragging');
+          if (typeof e.target.setPointerCapture === 'function' && e.pointerId !== undefined) {
+            try { e.target.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        };
+
+        els.stageTextBox.addEventListener('pointerdown', (e) => {
+          if (e.target === els.stageTextHandleLeft || e.target === els.stageTextHandleRight) return;
+          beginDrag('move', e);
+        });
+        els.stageTextHandleLeft.addEventListener('pointerdown', (e) => beginDrag('resize-left', e));
+        els.stageTextHandleRight.addEventListener('pointerdown', (e) => beginDrag('resize-right', e));
+
+        window.addEventListener('pointermove', (e) => {
+          if (!pos.active || !pos.dragMode || !pos.styleRef) return;
+          const stageRect = els.stage.getBoundingClientRect();
+          const sw = stageRect.width || window.innerWidth || 1280;
+          const sh = stageRect.height || window.innerHeight || 720;
+          const dxPct = ((e.clientX - pos.startClientX) / sw) * 100;
+          const dyPct = ((e.clientY - pos.startClientY) / sh) * 100;
+
+          if (pos.dragMode === 'move') {
+            let nextX = clampNumber(pos.startX + dxPct, 5, 95, 50);
+            const snappedCenter = Math.abs(nextX - 50) <= 1.2;
+            if (snappedCenter) nextX = 50;
+            if (els.stageTextCenterGuide) {
+              els.stageTextCenterGuide.classList.toggle('is-visible', snappedCenter);
+            }
+            pos.styleRef.x = Math.round(nextX * 10) / 10;
+            pos.styleRef.y = Math.round(clampNumber(pos.startY + dyPct, 6, 94, 78) * 10) / 10;
+          } else if (pos.dragMode === 'resize-right') {
+            pos.styleRef.width = Math.round(clampNumber(pos.startWidth + dxPct * 2, 20, 95, 80) * 10) / 10;
+          } else if (pos.dragMode === 'resize-left') {
+            pos.styleRef.width = Math.round(clampNumber(pos.startWidth - dxPct * 2, 20, 95, 80) * 10) / 10;
+          }
+
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          updateTextDragToolbarUI();
+        });
+
+        const endDrag = () => {
+          if (!pos.dragMode) return;
+          pos.dragMode = '';
+          els.stageTextBox.classList.remove('is-dragging');
+          if (els.stageTextCenterGuide) {
+            els.stageTextCenterGuide.classList.remove('is-visible');
+          }
+        };
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        els.textDragSizeDownBtn.addEventListener('click', () => {
+          if (!pos.active || !pos.styleRef) return;
+          pos.styleRef.fontSize = Math.round(clampNumber(pos.styleRef.fontSize - 0.5, 2.0, 12.0, 5.5) * 10) / 10;
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          updateTextDragToolbarUI();
+        });
+        els.textDragSizeUpBtn.addEventListener('click', () => {
+          if (!pos.active || !pos.styleRef) return;
+          pos.styleRef.fontSize = Math.round(clampNumber(pos.styleRef.fontSize + 0.5, 2.0, 12.0, 5.5) * 10) / 10;
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          updateTextDragToolbarUI();
+        });
+        els.textDragCenterXBtn.addEventListener('click', () => {
+          if (!pos.active || !pos.styleRef) return;
+          pos.styleRef.x = 50;
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          updateTextDragToolbarUI();
+        });
+        els.textDragDoneBtn.addEventListener('click', () => exitTextPositioningMode({ commit: true }));
+      }
+
       function toggleFitMode() {
         const isContain = els.stage.classList.contains('fit-contain');
         const nextMode = isContain ? 'cover' : 'contain';
@@ -10523,6 +11705,7 @@
             openLocalMotionFilePicker(item.id, { forForm: false });
             return;
           }
+          clearStageTextOverlay({ broadcast: true });
           activateMotionBackdrop(item, { notify: true });
         };
 
@@ -11160,6 +12343,7 @@
       async function handleSelectHistoryBackdrop(item, label) {
         if (state.deletingName === item.name) return;
         clearDeleteConfirmation();
+        clearStageTextOverlay({ broadcast: true });
 
         const hasActiveMotion = Boolean(state.motion.activeId || state.motion.source !== 'none');
         if (state.currentBackdropName === item.name && state.hasBackdrop && !hasActiveMotion) {
@@ -13754,7 +14938,7 @@
         return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}${sign}${pad(Math.floor(absMin / 60))}:${pad(absMin % 60)}`;
       }
 
-      function normalizeCueObject(rawCue, idx = 0) {
+      function normalizeCueObject(rawCue, idx = 0, projectTextStyle = DEFAULT_TEXT_STYLE) {
         const rawAudio = rawCue && typeof rawCue.audio === 'object' && rawCue.audio ? rawCue.audio : {};
         const rawVideo = rawCue && typeof rawCue.video === 'object' && rawCue.video ? rawCue.video : {};
 
@@ -13786,6 +14970,7 @@
           title: rawCue && typeof rawCue.title === 'string' && rawCue.title.trim() ? rawCue.title.trim() : `步驟 ${idx + 1}`,
           bgFilename: rawCue && typeof rawCue.bgFilename === 'string' ? rawCue.bgFilename.trim() : '',
           motionBgId: rawCue && typeof rawCue.motionBgId === 'string' ? rawCue.motionBgId.trim() : '',
+          overlay: normalizeCueOverlay(rawCue && rawCue.overlay, projectTextStyle),
           audio: {
             source,
             value,
@@ -13909,13 +15094,17 @@
         const rawProjects = raw && Array.isArray(raw.projects) ? raw.projects : [];
         const projects = rawProjects
           .filter((p) => p && typeof p === 'object')
-          .map((p, idx) => ({
-            id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : generateProjectId(),
-            name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `未命名專案 ${idx + 1}`,
-            updatedAt: typeof p.updatedAt === 'string' && p.updatedAt ? p.updatedAt : getCurrentIsoWithOffset(),
-            settings: normalizeProjectSettings(p.settings),
-            cues: Array.isArray(p.cues) ? p.cues.map((c, cIdx) => normalizeCueObject(c, cIdx)) : []
-          }));
+          .map((p, idx) => {
+            const textStyle = normalizeTextStyle(p.textStyle);
+            return {
+              id: typeof p.id === 'string' && p.id.trim() ? p.id.trim() : generateProjectId(),
+              name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `未命名專案 ${idx + 1}`,
+              updatedAt: typeof p.updatedAt === 'string' && p.updatedAt ? p.updatedAt : getCurrentIsoWithOffset(),
+              settings: normalizeProjectSettings(p.settings),
+              textStyle,
+              cues: Array.isArray(p.cues) ? p.cues.map((c, cIdx) => normalizeCueObject(c, cIdx, textStyle)) : []
+            };
+          });
 
         const remoteActiveId = raw && typeof raw.activeProjectId === 'string' ? raw.activeProjectId.trim() : '';
         const backdropMeta = normalizeBackdropMetaMap(raw && raw.backdropMeta);
@@ -13959,8 +15148,11 @@
       function setActiveProjectId(projectId, { persist = true } = {}) {
         const found = state.projects.items.find((item) => item.id === projectId);
         const nextId = found ? found.id : (state.projects.items[0] ? state.projects.items[0].id : '');
-        if (state.projects.activeProjectId !== nextId && (state.video.source !== 'none' || state.video.isVisible)) {
-          stopStageVideo({ broadcast: true, clearMedia: true });
+        if (state.projects.activeProjectId !== nextId) {
+          if (state.video.source !== 'none' || state.video.isVisible) {
+            stopStageVideo({ broadcast: true, clearMedia: true });
+          }
+          clearStageTextOverlay({ broadcast: true });
         }
         state.projects.activeProjectId = nextId;
         state.projects.activeCueId = '';
@@ -14288,6 +15480,7 @@
             motionBackdrops: serializeMotionBackdrops(),
             projects: state.projects.items.map((proj) => {
               const projSettings = normalizeProjectSettings(proj.settings);
+              const projTextStyle = normalizeTextStyle(proj.textStyle);
               return {
                 id: proj.id,
                 name: proj.name,
@@ -14296,6 +15489,7 @@
                   defaultAutoPlay: projSettings.defaultAutoPlay,
                   audioFade: projSettings.audioFade
                 },
+                textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
                   const item = {
                     id: c.id,
@@ -14311,6 +15505,10 @@
                   };
                   if (c.motionBgId) {
                     item.motionBgId = c.motionBgId;
+                  }
+                  const ov = normalizeCueOverlay(c.overlay, projTextStyle);
+                  if (ov.mode !== 'none' || ov.useCustomStyle) {
+                    item.overlay = ov;
                   }
                   if (c.video && c.video.source && c.video.source !== 'none') {
                     item.video = {
@@ -14428,6 +15626,7 @@
             activeProjectId = activeProj ? activeProj.id : '';
             projectsList = state.projects.items.map((proj) => {
               const projSettings = normalizeProjectSettings(proj.settings);
+              const projTextStyle = normalizeTextStyle(proj.textStyle);
               return {
                 id: proj.id,
                 name: proj.name,
@@ -14436,6 +15635,7 @@
                   defaultAutoPlay: projSettings.defaultAutoPlay,
                   audioFade: projSettings.audioFade
                 },
+                textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
                   const item = {
                     id: c.id,
@@ -14451,6 +15651,10 @@
                   };
                   if (c.motionBgId) {
                     item.motionBgId = c.motionBgId;
+                  }
+                  const ov = normalizeCueOverlay(c.overlay, projTextStyle);
+                  if (ov.mode !== 'none' || ov.useCustomStyle) {
+                    item.overlay = ov;
                   }
                   if (c.video && c.video.source && c.video.source !== 'none') {
                     item.video = {
@@ -14756,6 +15960,13 @@
           }
         }
 
+        // 1.5. Stage Text Overlay (FR-17: Shared Backdrop Performer/Title Text)
+        const resolvedOverlay = resolveCueTextOverlay(cue, getActiveProject());
+        applyStageTextOverlay(resolvedOverlay.visible ? resolvedOverlay.text : '', resolvedOverlay.style, {
+          broadcast: true,
+          instant: false
+        });
+
         // 2. Media coordination (FR-14 Fullscreen Video OR Audio)
         const projSettings = getActiveProjectSettings();
         const useFade = projSettings.audioFade;
@@ -14908,6 +16119,7 @@
             name,
             updatedAt: getCurrentIsoWithOffset(),
             settings: normalizeProjectSettings(),
+            textStyle: { ...DEFAULT_TEXT_STYLE },
             cues: []
           };
           state.projects.items.push(newProj);
@@ -14964,11 +16176,18 @@
         }
         const defaultAutoPlay = getActiveProjectSettings().defaultAutoPlay;
         state.projects.editingCueId = '__new__';
+        const projTextStyle = normalizeTextStyle(activeProj.textStyle);
         state.projects.cueDraft = {
           id: generateCueId(),
           title: '',
           bgFilename: '',
           motionBgId: '',
+          overlay: {
+            mode: 'none',
+            text: '',
+            useCustomStyle: false,
+            style: { ...projTextStyle }
+          },
           audio: {
             source: 'repo_audio',
             value: state.music.cloudTracks[0] ? state.music.cloudTracks[0].name : '',
@@ -14999,11 +16218,20 @@
         if (!cue) return;
         const vid = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
         state.projects.editingCueId = cue.id;
+        const activeProj = getActiveProject();
+        const projTextStyle = normalizeTextStyle(activeProj && activeProj.textStyle);
+        const normOv = normalizeCueOverlay(cue.overlay, projTextStyle);
         state.projects.cueDraft = {
           id: cue.id,
           title: cue.title,
           bgFilename: cue.bgFilename || '',
           motionBgId: cue.motionBgId || '',
+          overlay: {
+            mode: normOv.mode,
+            text: normOv.text,
+            useCustomStyle: normOv.useCustomStyle,
+            style: normOv.style ? { ...normOv.style } : { ...projTextStyle }
+          },
           audio: {
             source: cue.audio.source || 'none',
             value: cue.audio.value || '',
@@ -15106,14 +16334,16 @@
           }
         }
 
+        const projTextStyle = normalizeTextStyle(proj.textStyle);
         const savedCue = normalizeCueObject({
           id: draft.id,
           title,
           bgFilename: draft.motionBgId ? '' : (draft.bgFilename || ''),
           motionBgId: draft.motionBgId || '',
+          overlay: draft.overlay,
           audio: draft.audio,
           video: videoDraft
-        }, proj.cues.length);
+        }, proj.cues.length, projTextStyle);
 
         if (state.projects.editingCueId === '__new__') {
           proj.cues.push(savedCue);
@@ -15404,6 +16634,95 @@
 
         bgWrap.appendChild(bgGrid);
         box.appendChild(bgWrap);
+
+        // 2.5. Stage Text Overlay Section (FR-17)
+        const projForOv = getActiveProject();
+        const projTextStyleForOv = normalizeTextStyle(projForOv && projForOv.textStyle);
+        if (!draft.overlay) {
+          draft.overlay = { mode: 'none', text: '', useCustomStyle: false, style: { ...projTextStyleForOv } };
+        }
+        if (!draft.overlay.style) {
+          draft.overlay.style = { ...projTextStyleForOv };
+        }
+
+        const ovWrap = document.createElement('div');
+        const ovLbl = document.createElement('div');
+        ovLbl.className = 'cue-field-label';
+        ovLbl.textContent = '背板文字覆蓋（共用背板節目字樣）';
+        ovWrap.appendChild(ovLbl);
+
+        const ovModeTabs = document.createElement('div');
+        ovModeTabs.className = 'cue-source-tabs';
+        [
+          { key: 'none', label: '不顯示文字' },
+          { key: 'title', label: '套用步驟標題' },
+          { key: 'custom', label: '自訂多行文字' }
+        ].forEach((m) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `music-tab-btn${draft.overlay.mode === m.key ? ' is-active' : ''}`;
+          btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
+          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          btn.textContent = m.label;
+          btn.addEventListener('click', () => {
+            draft.overlay.mode = m.key;
+            renderProjectsDrawer();
+          });
+          ovModeTabs.appendChild(btn);
+        });
+        ovWrap.appendChild(ovModeTabs);
+
+        if (draft.overlay.mode === 'custom') {
+          const ovTextarea = document.createElement('textarea');
+          ovTextarea.className = 'cue-textarea';
+          ovTextarea.maxLength = 400;
+          ovTextarea.placeholder = '輸入要顯示於背板上的文字（支援換行）\n例如：\n夢中的婚禮\n五年甲班 王小明';
+          ovTextarea.value = draft.overlay.text || '';
+          ovTextarea.addEventListener('input', (e) => {
+            draft.overlay.text = e.target.value;
+          });
+          ovWrap.appendChild(ovTextarea);
+        }
+
+        if (draft.overlay.mode !== 'none') {
+          const overrideLbl = document.createElement('label');
+          overrideLbl.className = 'projects-check-label';
+          overrideLbl.style.marginTop = '6px';
+          const overrideChk = document.createElement('input');
+          overrideChk.type = 'checkbox';
+          overrideChk.checked = Boolean(draft.overlay.useCustomStyle);
+          overrideChk.addEventListener('change', (e) => {
+            draft.overlay.useCustomStyle = e.target.checked;
+            if (e.target.checked && !draft.overlay.style) {
+              draft.overlay.style = { ...projTextStyleForOv };
+            }
+            renderProjectsDrawer();
+          });
+          const overrideSpan = document.createElement('span');
+          overrideSpan.textContent = '覆寫此步驟的文字位置／字型／樣式（未勾選則套用專案主版）';
+          overrideLbl.appendChild(overrideChk);
+          overrideLbl.appendChild(overrideSpan);
+          ovWrap.appendChild(overrideLbl);
+
+          if (draft.overlay.useCustomStyle) {
+            const previewSample = draft.overlay.mode === 'custom'
+              ? ((draft.overlay.text || '').trim() || draft.title || '自訂節目字樣預覽')
+              : (draft.title || '步驟標題字樣預覽');
+            ovWrap.appendChild(buildTextStyleControls({
+              styleObj: draft.overlay.style,
+              target: 'cue',
+              previewText: previewSample,
+              showFontManager: false,
+              onChange: () => {
+                if (state.projects.activeCueId === draft.id) {
+                  applyStageTextOverlay(previewSample, draft.overlay.style, { broadcast: true, instant: true });
+                }
+              }
+            }));
+          }
+        }
+
+        box.appendChild(ovWrap);
 
         // 3. Media Source Selector (Audio OR FR-14 Fullscreen Video)
         if (!draft.video) {
@@ -15840,9 +17159,351 @@
         showToast(`已將本專案 ${updatedCount} 個音樂步驟套用為「${modeText}」（請記得儲存至雲端）`, 'success', { duration: 3000 });
       }
 
+      function applyTitleOverlayToAllCues(modeValue) {
+        const proj = getActiveProject();
+        if (!proj) return;
+        const projTextStyle = normalizeTextStyle(proj.textStyle);
+        let updated = 0;
+        proj.cues.forEach((cue) => {
+          cue.overlay = normalizeCueOverlay(cue.overlay, projTextStyle);
+          if (modeValue === 'title') {
+            if (cue.overlay.mode === 'none') {
+              cue.overlay.mode = 'title';
+              updated += 1;
+            }
+          } else if (modeValue === 'none') {
+            if (cue.overlay.mode !== 'none') {
+              cue.overlay.mode = 'none';
+              updated += 1;
+            }
+          }
+        });
+        if (state.projects.cueDraft && state.projects.cueDraft.overlay) {
+          if (modeValue === 'title' && state.projects.cueDraft.overlay.mode === 'none') {
+            state.projects.cueDraft.overlay.mode = 'title';
+          } else if (modeValue === 'none') {
+            state.projects.cueDraft.overlay.mode = 'none';
+          }
+        }
+        markProjectsDirty(true);
+        renderProjectsDrawer();
+        const label = modeValue === 'title' ? `已為 ${updated} 個步驟開啟「套用步驟標題」文字覆蓋` : `已關閉 ${updated} 個步驟的背板文字覆蓋`;
+        showToast(`${label}（請記得儲存至雲端）`, 'success', { duration: 3000 });
+      }
+
+      function buildTextStyleControls({ styleObj, target = 'project', previewText = '', onChange = null, showFontManager = false }) {
+        const wrap = document.createElement('div');
+        wrap.style.display = 'flex';
+        wrap.style.flexDirection = 'column';
+        wrap.style.gap = '8px';
+        wrap.style.marginTop = '6px';
+        wrap.style.padding = '9px';
+        wrap.style.borderRadius = '10px';
+        wrap.style.background = 'rgba(255, 255, 255, 0.03)';
+        wrap.style.border = '1px solid rgba(255, 255, 255, 0.08)';
+
+        const triggerChange = () => {
+          if (typeof onChange === 'function') onChange();
+        };
+
+        // Top Row: WYSIWYG Drag Positioning Button
+        const topActionRow = document.createElement('div');
+        topActionRow.style.display = 'flex';
+        topActionRow.style.alignItems = 'center';
+        topActionRow.style.justifyContent = 'space-between';
+        topActionRow.style.gap = '6px';
+        topActionRow.style.flexWrap = 'wrap';
+
+        const posHint = document.createElement('span');
+        posHint.style.fontSize = 'calc(11px * var(--drawer-scale, 1))';
+        posHint.style.color = 'var(--text-secondary)';
+        posHint.textContent = `目前位置：X ${Math.round(styleObj.x)}% · Y ${Math.round(styleObj.y)}% · 寬 ${Math.round(styleObj.width)}%`;
+
+        const dragBtn = document.createElement('button');
+        dragBtn.type = 'button';
+        dragBtn.className = 'music-mini-btn music-mini-btn--primary';
+        dragBtn.textContent = '📍 畫面上拖曳定位';
+        dragBtn.title = '暫時收起側邊欄，直接在背板畫面上拖曳文字框位置與調整寬度';
+        dragBtn.addEventListener('click', () => {
+          enterTextPositioningMode({ target, styleRef: styleObj, previewText });
+        });
+
+        topActionRow.appendChild(posHint);
+        topActionRow.appendChild(dragBtn);
+        wrap.appendChild(topActionRow);
+
+        // Font selector + Upload Cloud Font button
+        const fontBlock = document.createElement('div');
+        const fontLbl = document.createElement('div');
+        fontLbl.className = 'cue-field-label';
+        const fontLblTxt = document.createElement('span');
+        fontLblTxt.textContent = '字型';
+        const uploadFontBtn = document.createElement('button');
+        uploadFontBtn.type = 'button';
+        uploadFontBtn.className = 'music-mini-btn';
+        uploadFontBtn.disabled = state.fonts.uploading;
+        uploadFontBtn.textContent = state.fonts.uploading ? '字型上傳中...' : '＋ 上傳字型';
+        uploadFontBtn.title = '上傳自訂開源字型（.woff2 / .ttf / .otf / .woff，上限 20 MB，存於 fonts/）';
+        uploadFontBtn.addEventListener('click', () => {
+          openCloudFontUploadPicker((newFontVal) => {
+            if (target === 'project') {
+              const curProj = getActiveProject();
+              if (curProj) {
+                curProj.textStyle = Object.assign(curProj.textStyle || {}, normalizeTextStyle(curProj.textStyle), { fontFamily: newFontVal });
+              }
+            } else if (target === 'cue' && state.projects.cueDraft && state.projects.cueDraft.overlay && state.projects.cueDraft.overlay.style) {
+              state.projects.cueDraft.overlay.style.fontFamily = newFontVal;
+            }
+            styleObj.fontFamily = newFontVal;
+            triggerChange();
+          });
+        });
+        fontLbl.appendChild(fontLblTxt);
+        fontLbl.appendChild(uploadFontBtn);
+
+        const fontSel = document.createElement('select');
+        fontSel.className = 'projects-select';
+        fontSel.style.width = '100%';
+
+        const builtinGroup = document.createElement('optgroup');
+        builtinGroup.label = '內建精品繁中字型（自動離線退回系統字）';
+        BUILTIN_TEXT_FONTS.forEach((f) => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = f.label;
+          if (styleObj.fontFamily === f.id) opt.selected = true;
+          builtinGroup.appendChild(opt);
+        });
+        fontSel.appendChild(builtinGroup);
+
+        if (state.fonts.items.length > 0) {
+          const customGroup = document.createElement('optgroup');
+          customGroup.label = `已上傳雲端字型（fonts/ · 共 ${state.fonts.items.length} 套）`;
+          state.fonts.items.forEach((f) => {
+            const val = `custom:${f.name}`;
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = `${f.label} (${f.ext} · ${formatFileSize(f.size)})`;
+            if (styleObj.fontFamily === val) opt.selected = true;
+            customGroup.appendChild(opt);
+          });
+          fontSel.appendChild(customGroup);
+        }
+
+        // Preserve unknown custom font value if remote list not yet loaded
+        if (styleObj.fontFamily.startsWith('custom:') && !state.fonts.items.some((f) => `custom:${f.name}` === styleObj.fontFamily)) {
+          const opt = document.createElement('option');
+          opt.value = styleObj.fontFamily;
+          opt.textContent = `${styleObj.fontFamily.slice(7)}（雲端字型）`;
+          opt.selected = true;
+          fontSel.appendChild(opt);
+        }
+
+        fontSel.addEventListener('change', (e) => {
+          styleObj.fontFamily = e.target.value;
+          resolveFontFamilyCss(styleObj.fontFamily);
+          triggerChange();
+        });
+
+        fontBlock.appendChild(fontLbl);
+        fontBlock.appendChild(fontSel);
+
+        if (showFontManager) {
+          const fontNote = document.createElement('div');
+          fontNote.style.marginTop = '4px';
+          fontNote.style.fontSize = 'calc(10.5px * var(--drawer-scale, 1))';
+          fontNote.style.color = 'var(--text-secondary)';
+          fontNote.style.lineHeight = '1.4';
+          fontNote.textContent = '支援 .woff2 / .ttf / .otf（上限 20 MB，公開 Repo 建議上傳開源字型如粉圓體、清松手寫體，優先推薦 .woff2）。';
+          fontBlock.appendChild(fontNote);
+
+          if (state.fonts.items.length > 0) {
+            const listEl = document.createElement('div');
+            listEl.className = 'cloud-fonts-list';
+            state.fonts.items.forEach((fItem) => {
+              const row = document.createElement('div');
+              row.className = 'cloud-font-row';
+              const nameSpan = document.createElement('span');
+              nameSpan.className = 'cloud-font-name';
+              nameSpan.textContent = `${fItem.label} (${fItem.ext} · ${formatFileSize(fItem.size)})`;
+              nameSpan.title = fItem.name;
+
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              const isConfirming = state.fonts.confirmDeleteName === fItem.name;
+              delBtn.className = `music-mini-btn${isConfirming ? ' music-mini-btn--danger' : ''}`;
+              delBtn.disabled = state.fonts.deletingName === fItem.name;
+              delBtn.textContent = state.fonts.deletingName === fItem.name
+                ? '刪除中...'
+                : (isConfirming ? '確認刪除' : '刪除');
+              delBtn.addEventListener('click', () => handleDeleteCloudFontClick(fItem));
+
+              row.appendChild(nameSpan);
+              row.appendChild(delBtn);
+              listEl.appendChild(row);
+            });
+            fontBlock.appendChild(listEl);
+          }
+        }
+        wrap.appendChild(fontBlock);
+
+        // Sliders: Font Size, Width, X, Y
+        const addSlider = (labelText, key, min, max, step, unit) => {
+          const row = document.createElement('div');
+          row.className = 'text-style-slider-row';
+          const lbl = document.createElement('span');
+          lbl.style.minWidth = '42px';
+          lbl.textContent = labelText;
+          const inp = document.createElement('input');
+          inp.type = 'range';
+          inp.min = String(min);
+          inp.max = String(max);
+          inp.step = String(step);
+          inp.value = String(styleObj[key]);
+          const valSpan = document.createElement('span');
+          valSpan.className = 'text-style-slider-val';
+          valSpan.textContent = `${step < 1 ? Number(styleObj[key]).toFixed(1) : Math.round(styleObj[key])}${unit}`;
+          inp.addEventListener('input', (e) => {
+            const v = Number(e.target.value);
+            styleObj[key] = v;
+            valSpan.textContent = `${step < 1 ? v.toFixed(1) : Math.round(v)}${unit}`;
+            posHint.textContent = `目前位置：X ${Math.round(styleObj.x)}% · Y ${Math.round(styleObj.y)}% · 寬 ${Math.round(styleObj.width)}%`;
+            triggerChange();
+          });
+          row.appendChild(lbl);
+          row.appendChild(inp);
+          row.appendChild(valSpan);
+          return row;
+        };
+
+        const slidersGrid = document.createElement('div');
+        slidersGrid.className = 'text-style-grid';
+        slidersGrid.appendChild(addSlider('字級', 'fontSize', 2.0, 12.0, 0.5, ''));
+        slidersGrid.appendChild(addSlider('框寬', 'width', 20, 95, 1, '%'));
+        slidersGrid.appendChild(addSlider('水平 X', 'x', 5, 95, 1, '%'));
+        slidersGrid.appendChild(addSlider('垂直 Y', 'y', 6, 94, 1, '%'));
+        wrap.appendChild(slidersGrid);
+
+        // Color Swatches + Custom Color Picker
+        const colorRow = document.createElement('div');
+        colorRow.style.display = 'flex';
+        colorRow.style.alignItems = 'center';
+        colorRow.style.justifyContent = 'space-between';
+        colorRow.style.gap = '8px';
+        colorRow.style.flexWrap = 'wrap';
+
+        const colorLbl = document.createElement('span');
+        colorLbl.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+        colorLbl.style.color = 'var(--text-secondary)';
+        colorLbl.textContent = '文字顏色';
+
+        const swatches = document.createElement('div');
+        swatches.className = 'text-color-swatches';
+        const colorPicker = document.createElement('input');
+        colorPicker.type = 'color';
+        colorPicker.className = 'text-color-picker';
+        colorPicker.value = /^#[0-9a-fA-F]{6}$/.test(styleObj.color) ? styleObj.color : '#ffffff';
+        colorPicker.title = '自訂文字顏色';
+
+        const swatchBtns = [];
+        TEXT_COLOR_PRESETS.forEach((preset) => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = `text-color-swatch${styleObj.color.toLowerCase() === preset.hex.toLowerCase() ? ' is-active' : ''}`;
+          sw.style.backgroundColor = preset.hex;
+          sw.title = preset.label;
+          sw.setAttribute('aria-label', `文字顏色：${preset.label}`);
+          sw.addEventListener('click', () => {
+            styleObj.color = preset.hex;
+            colorPicker.value = preset.hex;
+            swatchBtns.forEach((b) => b.classList.toggle('is-active', b === sw));
+            triggerChange();
+          });
+          swatchBtns.push(sw);
+          swatches.appendChild(sw);
+        });
+
+        colorPicker.addEventListener('input', (e) => {
+          styleObj.color = e.target.value;
+          swatchBtns.forEach((b) => b.classList.remove('is-active'));
+          triggerChange();
+        });
+        swatches.appendChild(colorPicker);
+        colorRow.appendChild(colorLbl);
+        colorRow.appendChild(swatches);
+        wrap.appendChild(colorRow);
+
+        // Alignment + Backdrop Protection
+        const alignRow = document.createElement('div');
+        alignRow.className = 'projects-seg-group';
+        alignRow.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
+        [
+          { key: 'left', label: '靠左對齊' },
+          { key: 'center', label: '置中對齊' },
+          { key: 'right', label: '靠右對齊' }
+        ].forEach((al) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `projects-seg-btn${styleObj.align === al.key ? ' is-active' : ''}`;
+          b.textContent = al.label;
+          b.addEventListener('click', () => {
+            styleObj.align = al.key;
+            alignRow.querySelectorAll('.projects-seg-btn').forEach((el) => el.classList.toggle('is-active', el === b));
+            triggerChange();
+          });
+          alignRow.appendChild(b);
+        });
+        wrap.appendChild(alignRow);
+
+        const bgModeRow = document.createElement('div');
+        bgModeRow.className = 'projects-seg-group';
+        bgModeRow.style.gridTemplateColumns = 'repeat(4, minmax(0, 1fr))';
+        [
+          { key: 'shadow', label: '立體陰影' },
+          { key: 'glass', label: '毛玻璃卡' },
+          { key: 'band', label: '漸層橫帶' },
+          { key: 'outline', label: '高對比描邊' }
+        ].forEach((bm) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `projects-seg-btn${styleObj.backdrop === bm.key ? ' is-active' : ''}`;
+          b.textContent = bm.label;
+          b.addEventListener('click', () => {
+            styleObj.backdrop = bm.key;
+            bgModeRow.querySelectorAll('.projects-seg-btn').forEach((el) => el.classList.toggle('is-active', el === b));
+            triggerChange();
+          });
+          bgModeRow.appendChild(b);
+        });
+        wrap.appendChild(bgModeRow);
+
+        // Multi-line First-Line Hero Switch
+        const heroLbl = document.createElement('label');
+        heroLbl.className = 'projects-check-label';
+        const heroChk = document.createElement('input');
+        heroChk.type = 'checkbox';
+        heroChk.checked = styleObj.firstLineHero !== false;
+        heroChk.addEventListener('change', (e) => {
+          styleObj.firstLineHero = e.target.checked;
+          triggerChange();
+        });
+        const heroSpan = document.createElement('span');
+        heroSpan.textContent = '多行文字時：第一行放大為主標題、第二行起為副標題（取消則全行統一字級）';
+        heroLbl.appendChild(heroChk);
+        heroLbl.appendChild(heroSpan);
+        wrap.appendChild(heroLbl);
+
+        return wrap;
+      }
+
       function buildProjectSettingsCard(activeProj) {
         const settings = normalizeProjectSettings(activeProj.settings);
         activeProj.settings = settings;
+        if (!activeProj.textStyle || typeof activeProj.textStyle !== 'object') {
+          activeProj.textStyle = normalizeTextStyle(null);
+        } else {
+          Object.assign(activeProj.textStyle, normalizeTextStyle(activeProj.textStyle));
+        }
 
         const card = document.createElement('div');
         card.className = 'projects-settings-card';
@@ -15941,6 +17602,52 @@
         fadeBlock.appendChild(fadeLabelRow);
         fadeBlock.appendChild(fadeSeg);
         card.appendChild(fadeBlock);
+
+        // 3. Project Master Stage Text Style (FR-17)
+        const textMasterBlock = document.createElement('div');
+        textMasterBlock.className = 'projects-setting-block';
+        const textMasterRow = document.createElement('div');
+        textMasterRow.className = 'projects-setting-label-row';
+        const textMasterLbl = document.createElement('span');
+        textMasterLbl.textContent = '共用背板文字主版（才藝發表／節目字樣）';
+
+        const batchTextActions = document.createElement('div');
+        batchTextActions.className = 'music-toolbar-actions';
+        const applyTitleAllBtn = document.createElement('button');
+        applyTitleAllBtn.type = 'button';
+        applyTitleAllBtn.className = 'music-mini-btn';
+        applyTitleAllBtn.textContent = '全部套用標題';
+        applyTitleAllBtn.title = '將本專案目前「不顯示文字」的步驟批次開啟為顯示「步驟標題」';
+        applyTitleAllBtn.disabled = activeProj.cues.length === 0;
+        applyTitleAllBtn.addEventListener('click', () => applyTitleOverlayToAllCues('title'));
+        batchTextActions.appendChild(applyTitleAllBtn);
+
+        textMasterRow.appendChild(textMasterLbl);
+        textMasterRow.appendChild(batchTextActions);
+        textMasterBlock.appendChild(textMasterRow);
+
+        const activeCueForPreview = activeProj.cues.find((c) => c.id === state.projects.activeCueId) || activeProj.cues[0];
+        const sampleText = activeCueForPreview
+          ? (resolveCueTextOverlay(activeCueForPreview, activeProj).text || activeCueForPreview.title)
+          : '五年甲班 王小明\n《夢中的婚禮》鋼琴獨奏';
+
+        textMasterBlock.appendChild(buildTextStyleControls({
+          styleObj: activeProj.textStyle,
+          target: 'project',
+          previewText: sampleText,
+          showFontManager: true,
+          onChange: () => {
+            markProjectsDirty(true);
+            const currCue = activeProj.cues.find((c) => c.id === state.projects.activeCueId);
+            if (currCue) {
+              const resolved = resolveCueTextOverlay(currCue, activeProj);
+              if (resolved.visible) {
+                applyStageTextOverlay(resolved.text, resolved.style, { broadcast: true, instant: true });
+              }
+            }
+          }
+        }));
+        card.appendChild(textMasterBlock);
 
         return card;
       }
@@ -16088,6 +17795,16 @@
         pill.className = `cue-audio-pill ${audioDesc.cls}`;
         pill.textContent = audioDesc.text;
         metaRow.appendChild(pill);
+
+        if (cue.overlay && cue.overlay.mode && cue.overlay.mode !== 'none') {
+          const textPill = document.createElement('span');
+          textPill.className = 'cue-audio-pill';
+          textPill.style.borderColor = 'rgba(96, 165, 250, 0.35)';
+          textPill.style.color = '#bfdbfe';
+          textPill.style.background = 'rgba(59, 130, 246, 0.14)';
+          textPill.textContent = cue.overlay.mode === 'title' ? 'Aa 標題字' : 'Aa 自訂字';
+          metaRow.appendChild(textPill);
+        }
 
         bodyEl.appendChild(titleRow);
         bodyEl.appendChild(metaRow);
@@ -16966,6 +18683,9 @@
         state.historyItems = [];
         state.backdropMeta = {};
         state.motionBackdrops = [];
+        state.fonts.items = [];
+        state.fonts.loaded = false;
+        clearStageTextOverlay({ broadcast: true });
         stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
         state.motion.localMounts.forEach((m) => {
           if (m && m.objectUrl) {
@@ -17516,6 +19236,7 @@
         await Promise.all([
           fetchBgImagesList({ silent: true }),
           fetchCloudAudioList({ silent: true }),
+          fetchCloudFontsList({ silent: true }),
           fetchProjectsFromGitHub({ silent: true })
         ]);
         state.share.initialLoadDone = true;
@@ -17988,6 +19709,8 @@
         els.historyAddMotionBtn.addEventListener('click', openNewMotionBackdropForm);
         els.historyUploadBtn.addEventListener('click', handleUploadButtonClick);
         els.motionBgFileInput.addEventListener('change', handleMotionBgFileSelected);
+        els.cloudFontFileInput.addEventListener('change', handleCloudFontFileSelected);
+        bindStageTextPositioningEvents();
         els.historyToggleAllBtn.addEventListener('click', toggleAllHistoryGroups);
         els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
         els.refreshHistoryBtn.addEventListener('click', () => {
@@ -18022,6 +19745,7 @@
           fetchProjectsFromGitHub({ silent: false });
           fetchBgImagesList({ silent: true });
           fetchCloudAudioList({ silent: true });
+          fetchCloudFontsList({ silent: true });
         });
         els.projectSelect.addEventListener('change', (e) => {
           const nextProjectId = e.target.value;
@@ -18297,6 +20021,13 @@
         });
 
         document.addEventListener('keydown', (e) => {
+          if (state.textOverlay.positioning.active) {
+            if (e.key === 'Escape' || e.key === 'Enter') {
+              e.preventDefault();
+              exitTextPositioningMode({ commit: true });
+            }
+            return;
+          }
           if (e.key === 'Escape') {
             if (state.share.active && state.share.cuePopoverOpen) {
               setShareCuePopoverOpen(false);
@@ -18449,6 +20180,7 @@
         loadDefaultBackdrop();
         fetchBgImagesList({ silent: true });
         fetchCloudAudioList({ silent: true });
+        fetchCloudFontsList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
       }
