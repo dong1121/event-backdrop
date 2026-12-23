@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T12:46:34+08:00",
+      "updatedAt": "2026-12-23T12:47:25+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -212,8 +212,8 @@
               "x": 50,
               "y": 43,
               "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 6.5,
+              "fontFamily": "zen_maru",
+              "fontSize": 8,
               "color": "#ffffff",
               "align": "center",
               "backdrop": "shadow",
