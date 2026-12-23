@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T12:48:28+08:00",
+      "updatedAt": "2026-12-23T12:50:10+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -214,6 +214,34 @@
               "width": 80,
               "fontFamily": "noto_sans",
               "fontSize": 7,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
+          }
+        },
+        {
+          "id": "cue_mxznk5ee_riyt",
+          "title": "04-505周子琁",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-04-505周子琁-跳舞tweak-.mp3",
+            "label": "1-04-505周子琁-跳舞tweak-",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "tweak\n-跳舞-\n505周子琁",
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "noto_sans",
+              "fontSize": 8,
               "color": "#ffffff",
               "align": "center",
               "backdrop": "shadow",
