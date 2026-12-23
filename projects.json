@@ -497,7 +497,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-23T16:32:51+08:00",
+      "updatedAt": "2026-12-23T20:29:12+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -640,9 +640,9 @@
           "title": "10-102林衍瑭",
           "bgFilename": "bg_20261223_155336_10.png",
           "audio": {
-            "source": "none",
-            "value": "",
-            "label": "",
+            "source": "repo_audio",
+            "value": "2-10-102林衍瑭.mp3",
+            "label": "2-10-102林衍瑭",
             "autoPlay": false,
             "loop": "off"
           }
