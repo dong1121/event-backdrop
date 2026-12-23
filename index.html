@@ -5130,9 +5130,9 @@
         <div class="projects-control-card">
           <div class="projects-control-card-title">現場盲操與快捷鍵設定</div>
           <div class="projects-control-toggles">
-            <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PgDn、← / PgUp）或數字鍵 1-9 切換步驟">
+            <label class="projects-check-label" title="勾選後即使關閉抽屜，也可使用簡報筆（→ / PgDn、← / PgUp）或數字鍵 0–9 及兩位數連按切換步驟">
               <input type="checkbox" id="presenterRemoteCheckbox">
-              <span>簡報筆 / 數字鍵 1–9（背景持續生效）</span>
+              <span>簡報筆 / 數字鍵直跳（支援 0–9 與兩位數）</span>
             </label>
             <div class="projects-sub-check">
               <label class="projects-check-label" title="才藝發表會模式 C：目前步驟音樂待命時，按 → / PgDn 或 iPad 左滑會先下音樂，開播後再按才切下一組">
@@ -5996,7 +5996,9 @@
           editPreviewActive: false,
           editPeekActive: false,
           editSavedLiveSnapshot: null,
-          editPreviewSeq: 0
+          editPreviewSeq: 0,
+          digitJumpBuffer: '',
+          digitJumpTimerId: null
         },
         offlineCache: {
           supported: typeof window.indexedDB !== 'undefined',
@@ -15358,8 +15360,110 @@
         const s = rawSettings && typeof rawSettings === 'object' ? rawSettings : {};
         return {
           defaultAutoPlay: s.defaultAutoPlay !== false,
-          audioFade: s.audioFade !== false
+          audioFade: s.audioFade !== false,
+          startIndex: Number(s.startIndex) === 0 ? 0 : 1
         };
+      }
+
+      function getCueDisplayNumber(idx, projOrSettings = null) {
+        let startIndex = 1;
+        if (projOrSettings && typeof projOrSettings === 'object') {
+          if (typeof projOrSettings.startIndex === 'number') {
+            startIndex = projOrSettings.startIndex === 0 ? 0 : 1;
+          } else if (projOrSettings.settings) {
+            startIndex = normalizeProjectSettings(projOrSettings.settings).startIndex;
+          }
+        } else {
+          startIndex = getActiveProjectSettings().startIndex;
+        }
+        return startIndex + idx;
+      }
+
+      function formatCueDisplayNumber(idx, projOrSettings = null) {
+        return String(getCueDisplayNumber(idx, projOrSettings)).padStart(2, '0');
+      }
+
+      const DIGIT_JUMP_WAIT_MS = 450;
+
+      function clearPresenterDigitBuffer() {
+        if (state.projects.digitJumpTimerId !== null) {
+          window.clearTimeout(state.projects.digitJumpTimerId);
+          state.projects.digitJumpTimerId = null;
+        }
+        state.projects.digitJumpBuffer = '';
+      }
+
+      function jumpToCueByDisplayNumber(displayNum, { fromPresenter = true } = {}) {
+        const proj = getActiveProject();
+        if (!proj || !Array.isArray(proj.cues) || proj.cues.length === 0) return false;
+        const projSettings = normalizeProjectSettings(proj.settings);
+        const startIndex = projSettings.startIndex;
+        const maxNum = startIndex + proj.cues.length - 1;
+        const targetIdx = displayNum - startIndex;
+
+        if (targetIdx < 0 || targetIdx >= proj.cues.length) {
+          const rangeText = `${String(startIndex).padStart(2, '0')}–${String(maxNum).padStart(2, '0')}`;
+          showToast(`沒有編號 ${String(displayNum).padStart(2, '0')} 的步驟（目前範圍：${rangeText}）`, 'warning', { duration: 2000 });
+          return false;
+        }
+
+        executeCue(proj.cues[targetIdx], {
+          fromPresenter,
+          stepNumber: displayNum,
+          totalSteps: maxNum
+        });
+        return true;
+      }
+
+      function commitPresenterDigitBuffer() {
+        const raw = state.projects.digitJumpBuffer;
+        clearPresenterDigitBuffer();
+        if (!raw) return false;
+        const num = parseInt(raw, 10);
+        if (Number.isNaN(num)) return false;
+        return jumpToCueByDisplayNumber(num, { fromPresenter: true });
+      }
+
+      function handlePresenterDigitKey(digitChar) {
+        const proj = getActiveProject();
+        if (!proj || !Array.isArray(proj.cues) || proj.cues.length === 0) return;
+
+        const projSettings = normalizeProjectSettings(proj.settings);
+        const startIndex = projSettings.startIndex;
+        const maxNum = startIndex + proj.cues.length - 1;
+
+        // Second digit in an active 2-digit sequence (e.g. '1' + '0' -> 10, '1' + '2' -> 12)
+        if (state.projects.digitJumpBuffer) {
+          const combined = parseInt(state.projects.digitJumpBuffer + digitChar, 10);
+          clearPresenterDigitBuffer();
+          jumpToCueByDisplayNumber(combined, { fromPresenter: true });
+          return;
+        }
+
+        const digit = parseInt(digitChar, 10);
+        if (digit === 0) {
+          if (startIndex === 0) {
+            jumpToCueByDisplayNumber(0, { fromPresenter: true });
+          } else {
+            showToast('本專案編號從 01 開始（若需以 0 對應開場，可於編輯頁切換「從 0 開始」）', 'warning', { duration: 2600 });
+          }
+          return;
+        }
+
+        // Smart 2-digit lookahead: only buffer if (digit * 10) is within the project's max display number
+        const canStartTwoDigit = (digit * 10) <= maxNum;
+        if (!canStartTwoDigit) {
+          jumpToCueByDisplayNumber(digit, { fromPresenter: true });
+          return;
+        }
+
+        state.projects.digitJumpBuffer = digitChar;
+        if (!state.silentMode) {
+          showToast(`直跳編號：${digitChar}_（可再按第二碼如 ${digitChar}0，或按 Enter 立即跳）`, 'success', { duration: DIGIT_JUMP_WAIT_MS + 120 });
+        }
+        state.projects.digitJumpTimerId = window.setTimeout(() => {
+          commitPresenterDigitBuffer();
+        }, DIGIT_JUMP_WAIT_MS);
       }
 
       function normalizeProjectsPayload(raw) {
@@ -15431,6 +15535,7 @@
         state.projects.standbyCueId = '';
         state.projects.editingCueId = null;
         state.projects.cueDraft = null;
+        clearPresenterDigitBuffer();
         if (persist) {
           if (nextId) storage.set(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID, nextId);
           else storage.remove(PROJECT_STORAGE_KEYS.ACTIVE_PROJECT_ID);
@@ -15504,8 +15609,9 @@
 
         // Compact Project Mode Badge in Run Tab
         if (els.runProjectModeChip) {
-          if (activeProj && (!projSettings.defaultAutoPlay || !projSettings.audioFade)) {
+          if (activeProj && (!projSettings.defaultAutoPlay || !projSettings.audioFade || projSettings.startIndex === 0)) {
             const parts = [];
+            if (projSettings.startIndex === 0) parts.push('00開場');
             if (!projSettings.defaultAutoPlay) parts.push('待命下音樂');
             if (!projSettings.audioFade) parts.push('無淡出');
             els.runProjectModeChip.textContent = parts.join(' · ');
@@ -15759,7 +15865,8 @@
                 updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
                 settings: {
                   defaultAutoPlay: projSettings.defaultAutoPlay,
-                  audioFade: projSettings.audioFade
+                  audioFade: projSettings.audioFade,
+                  startIndex: projSettings.startIndex
                 },
                 textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
@@ -15905,7 +16012,8 @@
                 updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
                 settings: {
                   defaultAutoPlay: projSettings.defaultAutoPlay,
-                  audioFade: projSettings.audioFade
+                  audioFade: projSettings.audioFade,
+                  startIndex: projSettings.startIndex
                 },
                 textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
@@ -16184,7 +16292,13 @@
           : (audioCfg.source !== 'none' && !audioCfg.autoPlay);
 
         if (fromPresenter && !state.isProjectsOpen) {
-          const prefix = totalSteps > 0 ? `步驟 ${stepNumber}/${totalSteps}：` : '切換步驟：';
+          const stepDisplay = typeof stepNumber === 'number' && stepNumber >= 0
+            ? String(stepNumber).padStart(2, '0')
+            : '';
+          const maxDisplay = typeof totalSteps === 'number' && totalSteps >= 0
+            ? String(totalSteps).padStart(2, '0')
+            : '';
+          const prefix = stepDisplay ? (maxDisplay ? `編號 ${stepDisplay}/${maxDisplay}：` : `編號 ${stepDisplay}：`) : '切換步驟：';
           const suffix = willBeStandby ? (isVideoCue ? '（背板已出 · 影片待命）' : '（背板已出 · 音樂待命）') : '';
           showToast(`${prefix}${cue.title}${suffix}`, 'success', { duration: 2200 });
         }
@@ -16351,10 +16465,13 @@
           if (nextIdx === currentIdx) return;
         }
 
+        const projSettings = normalizeProjectSettings(proj.settings);
+        const targetDisplayNum = getCueDisplayNumber(nextIdx, projSettings);
+        const maxDisplayNum = getCueDisplayNumber(proj.cues.length - 1, projSettings);
         executeCue(proj.cues[nextIdx], {
           fromPresenter,
-          stepNumber: nextIdx + 1,
-          totalSteps: proj.cues.length
+          stepNumber: targetDisplayNum,
+          totalSteps: maxDisplayNum
         });
       }
 
@@ -17886,6 +18003,48 @@
         fadeBlock.appendChild(fadeSeg);
         card.appendChild(fadeBlock);
 
+        // 2.5. Step Numbering Start Index (00 Opening vs 01 Standard)
+        const numStartBlock = document.createElement('div');
+        numStartBlock.className = 'projects-setting-block';
+        const numStartLabelRow = document.createElement('div');
+        numStartLabelRow.className = 'projects-setting-label-row';
+        const numStartLabel = document.createElement('span');
+        numStartLabel.textContent = '步驟編號與鍵盤數字起始（支援兩位數連按如 10）';
+        numStartLabelRow.appendChild(numStartLabel);
+
+        const numStartSeg = document.createElement('div');
+        numStartSeg.className = 'projects-seg-group';
+
+        const btnStart1 = document.createElement('button');
+        btnStart1.type = 'button';
+        btnStart1.className = `projects-seg-btn${settings.startIndex === 1 ? ' is-active' : ''}`;
+        btnStart1.textContent = '從 1 開始（01, 02, 03…）';
+        btnStart1.addEventListener('click', () => {
+          if (activeProj.settings.startIndex === 1) return;
+          activeProj.settings.startIndex = 1;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+          updateShareBarUI();
+        });
+
+        const btnStart0 = document.createElement('button');
+        btnStart0.type = 'button';
+        btnStart0.className = `projects-seg-btn${settings.startIndex === 0 ? ' is-active is-amber' : ''}`;
+        btnStart0.textContent = '從 0 開始（00 開場, 01, 02…）';
+        btnStart0.addEventListener('click', () => {
+          if (activeProj.settings.startIndex === 0) return;
+          activeProj.settings.startIndex = 0;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+          updateShareBarUI();
+        });
+
+        numStartSeg.appendChild(btnStart1);
+        numStartSeg.appendChild(btnStart0);
+        numStartBlock.appendChild(numStartLabelRow);
+        numStartBlock.appendChild(numStartSeg);
+        card.appendChild(numStartBlock);
+
         // 3. Project Master Stage Text Style (FR-17)
         const textMasterBlock = document.createElement('div');
         textMasterBlock.className = 'projects-setting-block';
@@ -17965,7 +18124,7 @@
 
         const numEl = document.createElement('span');
         numEl.className = 'cue-num';
-        numEl.textContent = String(idx + 1).padStart(2, '0');
+        numEl.textContent = formatCueDisplayNumber(idx, projSettings);
 
         const motionBgItem = cue.motionBgId ? getMotionBackdropById(cue.motionBgId) : null;
         const motionBgLocalMount = (motionBgItem && motionBgItem.source === 'local_loop')
@@ -19382,7 +19541,7 @@
 
           const num = document.createElement('span');
           num.className = 'share-cue-item-num';
-          num.textContent = String(idx + 1).padStart(2, '0');
+          num.textContent = formatCueDisplayNumber(idx, projSettings);
 
           const body = document.createElement('span');
           body.className = 'share-cue-item-body';
@@ -19428,7 +19587,7 @@
           const activeIdx = cues.findIndex((c) => c.id === state.projects.activeCueId);
           const activeCue = activeIdx >= 0 ? cues[activeIdx] : null;
           if (activeCue) {
-            const numPrefix = `${String(activeIdx + 1).padStart(2, '0')}/${String(cues.length).padStart(2, '0')}`;
+            const numPrefix = `${formatCueDisplayNumber(activeIdx, proj)}/${formatCueDisplayNumber(cues.length - 1, proj)}`;
             els.shareCueLabel.textContent = `${numPrefix} ${activeCue.title}`;
           } else if (proj) {
             els.shareCueLabel.textContent = `${proj.name}（${cues.length} 步）`;
@@ -20350,6 +20509,10 @@
             return;
           }
           if (e.key === 'Escape') {
+            if (state.projects.digitJumpBuffer) {
+              clearPresenterDigitBuffer();
+              return;
+            }
             if (state.share.active && state.share.cuePopoverOpen) {
               setShareCuePopoverOpen(false);
               return;
@@ -20388,18 +20551,15 @@
               stepProjectCue(-1, { fromPresenter: true });
               return;
             }
-            if (e.key >= '1' && e.key <= '9') {
-              const proj = getActiveProject();
-              const targetIdx = parseInt(e.key, 10) - 1;
-              if (proj && proj.cues[targetIdx]) {
-                e.preventDefault();
-                executeCue(proj.cues[targetIdx], {
-                  fromPresenter: true,
-                  stepNumber: targetIdx + 1,
-                  totalSteps: proj.cues.length
-                });
-                return;
-              }
+            if (e.key === 'Enter' && state.projects.digitJumpBuffer) {
+              e.preventDefault();
+              commitPresenterDigitBuffer();
+              return;
+            }
+            if (e.key >= '0' && e.key <= '9') {
+              e.preventDefault();
+              handlePresenterDigitKey(e.key);
+              return;
             }
           }
 
