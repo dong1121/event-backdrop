@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T12:50:10+08:00",
+      "updatedAt": "2026-12-23T13:02:03+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -235,6 +235,79 @@
           "overlay": {
             "mode": "custom",
             "text": "tweak\n-跳舞-\n505周子琁",
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "noto_sans",
+              "fontSize": 8,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
+          }
+        },
+        {
+          "id": "cue_mxznqmu7_yvoj",
+          "title": "05-402張展中",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-05-402張展中-斗六國小校歌（範唱）.m4a",
+            "label": "1-05-402張展中-斗六國小校歌（範唱）",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "斗六國小校歌\n-歌唱-\n402張展中",
+            "useCustomStyle": false
+          }
+        },
+        {
+          "id": "cue_mxznu8jy_2yv4",
+          "title": "07-105陳盈煊",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-07-105陳盈煊 - 爵士鼓-女兒殿下.m4a",
+            "label": "1-07-105陳盈煊 - 爵士鼓-女兒殿下",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "女兒殿下\n-爵士鼓-\n105陳盈煊 ",
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "noto_sans",
+              "fontSize": 8,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
+          }
+        },
+        {
+          "id": "cue_mxznzioq_sa2g",
+          "title": "08-202楊庭瑀",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-08-202楊庭瑀-天后.m4a",
+            "label": "1-08-202楊庭瑀-天后",
+            "autoPlay": true,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "天后\n202楊庭瑀",
             "useCustomStyle": true,
             "style": {
               "x": 50,
