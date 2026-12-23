@@ -369,11 +369,41 @@
       display: block;
     }
 
-    /* WYSIWYG Positioning Mode Top Bar & Drawer Hide */
+    /* WYSIWYG Positioning Mode & Edit Fullscreen Peek Mode */
     body.is-text-positioning .projects-backdrop,
-    body.is-text-positioning .dock-hotzone {
+    body.is-text-positioning .dock-hotzone,
+    body.is-edit-peeking .projects-backdrop,
+    body.is-edit-peeking .dock-hotzone {
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    .edit-peek-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(16, 20, 32, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(96, 165, 250, 0.5);
+      color: #eff6ff;
+      font-size: 12.5px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    body.is-edit-peeking .edit-peek-banner {
+      display: inline-flex;
+    }
+
+    body.is-stage-mode .edit-peek-banner {
+      display: none !important;
     }
 
     .text-drag-toolbar {
@@ -4606,6 +4636,12 @@
     <button type="button" class="share-bar-btn share-bar-btn--primary" id="textDragDoneBtn">✓ 完成定位</button>
   </div>
 
+  <!-- Edit Mode Fullscreen Preview Peek Banner -->
+  <div class="edit-peek-banner" id="editPeekBanner" role="region" aria-label="編輯全畫面預覽提示">
+    <span id="editPeekBannerText">編輯預覽模式（僅本機顯示、不影響延伸螢幕）· 點擊畫面返回</span>
+    <button type="button" class="share-bar-btn share-bar-btn--primary" id="editPeekExitBtn">✕ 返回編輯</button>
+  </div>
+
   <!-- Minimalist Share / Presenter Control Bar (FR-16) -->
   <div class="share-bar-wrap" id="shareBarWrap" aria-label="極簡簡報控制列">
     <button type="button" class="share-autoplay-prompt" id="shareAutoplayPrompt">▶ 點擊開始播放配樂</button>
@@ -5006,6 +5042,12 @@
           <button type="button" class="music-mini-btn" id="newProjectBtn">＋ 新增專案</button>
           <button type="button" class="music-mini-btn" id="renameProjectBtn">重新命名</button>
           <button type="button" class="music-mini-btn music-mini-btn--danger" id="deleteProjectBtn">刪除專案</button>
+          <span style="flex:1;"></span>
+          <label class="projects-check-label" style="font-size:calc(11.5px * var(--drawer-scale, 1));" title="編輯步驟或文字時，即時於主舞台預覽（不出聲、不推播至延伸螢幕投影視窗）">
+            <input type="checkbox" id="editLivePreviewCheckbox" checked>
+            <span>👁 即時預覽</span>
+          </label>
+          <button type="button" class="music-mini-btn" id="editPeekStageBtn" title="暫時隱藏編輯面板，檢視完整背板與文字效果">看全畫面</button>
         </div>
 
         <!-- Inline Project Name Input (Create / Rename without window.prompt) -->
@@ -5527,6 +5569,11 @@
         textDragSizeUpBtn: document.getElementById('textDragSizeUpBtn'),
         textDragCenterXBtn: document.getElementById('textDragCenterXBtn'),
         textDragDoneBtn: document.getElementById('textDragDoneBtn'),
+        editPeekBanner: document.getElementById('editPeekBanner'),
+        editPeekBannerText: document.getElementById('editPeekBannerText'),
+        editPeekExitBtn: document.getElementById('editPeekExitBtn'),
+        editLivePreviewCheckbox: document.getElementById('editLivePreviewCheckbox'),
+        editPeekStageBtn: document.getElementById('editPeekStageBtn'),
         motionRemoteBadge: document.getElementById('motionRemoteBadge'),
         motionRemoteBadgeText: document.getElementById('motionRemoteBadgeText'),
         shareBarWrap: document.getElementById('shareBarWrap'),
@@ -5944,7 +5991,12 @@
           editingCueId: null, // null | '__new__' | cue.id
           cueDraft: null,
           bgPickerFilter: 'all', // 'all' | 'unassigned' | 'project' | 'tag:<tag>'
-          cueExecSeq: 0
+          cueExecSeq: 0,
+          editLivePreviewEnabled: true,
+          editPreviewActive: false,
+          editPeekActive: false,
+          editSavedLiveSnapshot: null,
+          editPreviewSeq: 0
         },
         offlineCache: {
           supported: typeof window.indexedDB !== 'undefined',
@@ -7127,9 +7179,15 @@
       }
 
       // Backdrop Display with Dual-Layer Crossfade (Offline-First via IndexedDB, FR-12)
-      async function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '', backdropSha = '', remoteUrl = '', cacheScope = null, preserveMotion = false } = {}) {
+      async function displayBackdrop(imageUrl, { isObjectUrl = false, backdropName = '', backdropSha = '', remoteUrl = '', cacheScope = null, preserveMotion = false, broadcast = true } = {}) {
         if (!IS_STAGE_MODE && !preserveMotion && state.motion && (state.motion.activeId || state.motion.source !== 'none' || state.motion.isVisible)) {
-          stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          if (broadcast) {
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          } else if (!isStageWindowConnected()) {
+            stopActiveMotionBackdrop({ broadcast: false, clearMedia: true });
+          } else {
+            stopMotionElementLocally({ hide: true, clearMedia: false });
+          }
         }
         const seq = ++state.loadSequence;
         let resolvedUrl = imageUrl;
@@ -7211,7 +7269,7 @@
               state.currentBackdropSha = expectedSha;
               state.hasBackdrop = true;
               setEmptyState(false);
-              if (!IS_STAGE_MODE) {
+              if (!IS_STAGE_MODE && broadcast) {
                 broadcastStageSync();
               }
               if (state.isHistoryOpen) {
@@ -9891,13 +9949,13 @@
         executeStageMotionLocally(msg);
       }
 
-      async function displayFallbackBackdropForMotion(item) {
+      async function displayFallbackBackdropForMotion(item, { broadcast = true } = {}) {
         if (!item) return;
         const fbName = item.fallbackBgFilename || '';
 
         if (fbName === DEFAULT_BACKDROP_NAME) {
           if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
-            await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true }).catch(() => {});
+            await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true, broadcast }).catch(() => {});
           }
           return;
         }
@@ -9910,7 +9968,8 @@
               await displayBackdrop(bgItem ? bgItem.download_url : '', {
                 backdropName: fbName,
                 backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : ''),
-                preserveMotion: true
+                preserveMotion: true,
+                broadcast
               }).catch(() => {});
             }
             return;
@@ -9920,17 +9979,17 @@
         if (item.source === 'local_loop') {
           const mount = getLocalMotionMount(item.id);
           if (mount && mount.thumbDataUrl) {
-            await displayBackdrop(mount.thumbDataUrl, { backdropName: '', preserveMotion: true }).catch(() => {});
+            await displayBackdrop(mount.thumbDataUrl, { backdropName: '', preserveMotion: true, broadcast }).catch(() => {});
             return;
           }
         } else if (item.source === 'youtube_loop' && item.videoId) {
           const ytThumb = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
-          await displayBackdrop(ytThumb, { backdropName: '', preserveMotion: true }).catch(() => {});
+          await displayBackdrop(ytThumb, { backdropName: '', preserveMotion: true, broadcast }).catch(() => {});
           return;
         }
 
         if (!state.hasBackdrop) {
-          await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true }).catch(() => {});
+          await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, preserveMotion: true, broadcast }).catch(() => {});
         }
       }
 
@@ -9970,15 +10029,24 @@
         updateMotionRemoteBadgeUI();
       }
 
-      async function activateMotionBackdrop(item, { notify = true } = {}) {
+      async function activateMotionBackdrop(item, { notify = true, broadcast = true } = {}) {
         if (!item) return false;
+
+        // When previewing locally while extended stage is connected, never disturb the live stage window
+        if (!broadcast && isStageWindowConnected()) {
+          stopMotionElementLocally({ hide: true, clearMedia: false });
+          await displayFallbackBackdropForMotion(item, { broadcast: false });
+          return true;
+        }
 
         if (item.source === 'local_loop') {
           const mount = getLocalMotionMount(item.id);
           if (!mount) {
-            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
-            await displayFallbackBackdropForMotion(item);
-            showToast(`「${item.label}」尚未掛載本機循環影片，請點擊「📂 選擇影片」`, 'warning', { duration: 4200 });
+            stopActiveMotionBackdrop({ broadcast, clearMedia: true });
+            await displayFallbackBackdropForMotion(item, { broadcast });
+            if (notify) {
+              showToast(`「${item.label}」尚未掛載本機循環影片，請點擊「📂 選擇影片」`, 'warning', { duration: 4200 });
+            }
             if (state.isHistoryOpen) renderHistoryList();
             return false;
           }
@@ -9993,7 +10061,7 @@
         m.fallbackBgFilename = item.fallbackBgFilename || '';
         m.isPausedByForegroundVideo = false;
 
-        await displayFallbackBackdropForMotion(item);
+        await displayFallbackBackdropForMotion(item, { broadcast });
 
         const cmd = {
           action: 'start',
@@ -10011,7 +10079,13 @@
           cmd.mountToken = mount.mountToken;
         }
 
-        sendControllerMotionCommand(cmd);
+        if (broadcast) {
+          sendControllerMotionCommand(cmd);
+        } else {
+          state.motion.isRemote = false;
+          updateMotionRemoteBadgeUI();
+          executeStageMotionLocally(cmd);
+        }
         updateMotionRemoteBadgeUI();
 
         if (notify) {
@@ -10625,6 +10699,19 @@
           style: { ...state.textOverlay.style }
         };
 
+        // Ensure the underlying stage shows this cue's / project's actual backdrop (locally, without disturbing stage window)
+        const proj = getActiveProject();
+        if (proj) {
+          if (target === 'cue' && state.projects.cueDraft) {
+            previewCueInEditMode(state.projects.cueDraft, { force: true, skipText: true });
+          } else {
+            const refCue = proj.cues.find((c) => c.id === state.projects.activeCueId) || proj.cues[0] || null;
+            if (refCue) {
+              previewCueInEditMode(refCue, { force: true, skipText: true });
+            }
+          }
+        }
+
         document.body.classList.add('is-text-positioning');
         document.body.classList.remove('cursor-hidden');
         clearCursorIdleTimer();
@@ -10637,7 +10724,7 @@
         if (els.stageTextBox) {
           els.stageTextBox.classList.add('is-draggable');
         }
-        applyStageTextOverlay(pos.previewText, styleRef, { broadcast: true, instant: true });
+        applyStageTextOverlay(pos.previewText, styleRef, { broadcast: false, instant: true });
         updateTextDragToolbarUI();
       }
 
@@ -10659,22 +10746,26 @@
           markProjectsDirty(true);
         }
 
-        // Restore live stage overlay (or keep updated preview if current active cue uses it)
-        const proj = getActiveProject();
-        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
-        if (activeCue) {
-          const resolved = resolveCueTextOverlay(activeCue, proj);
-          applyStageTextOverlay(resolved.visible ? resolved.text : '', resolved.style, { broadcast: true, instant: true });
-        } else if (pos.prevSnapshot) {
-          applyStageTextOverlay(
-            pos.prevSnapshot.visible ? pos.prevSnapshot.text : '',
-            pos.prevSnapshot.style,
-            { broadcast: true, instant: true }
-          );
-        }
-
+        const editedTarget = pos.target;
         pos.styleRef = null;
         pos.prevSnapshot = null;
+
+        // If still in edit mode with Live Preview enabled, keep showing the updated edit preview
+        if (state.projects.mode === 'edit' && state.projects.editLivePreviewEnabled) {
+          if (editedTarget === 'cue' && state.projects.cueDraft) {
+            previewCueInEditMode(state.projects.cueDraft);
+          } else {
+            previewProjectMasterInEditMode();
+          }
+        } else {
+          const proj = getActiveProject();
+          const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+          if (activeCue) {
+            const resolved = resolveCueTextOverlay(activeCue, proj);
+            applyStageTextOverlay(resolved.visible ? resolved.text : '', resolved.style, { broadcast: !isStageWindowConnected(), instant: true });
+          }
+        }
+
         if (state.isProjectsOpen) {
           renderProjectsDrawer();
         }
@@ -10730,7 +10821,7 @@
             pos.styleRef.width = Math.round(clampNumber(pos.startWidth - dxPct * 2, 20, 95, 80) * 10) / 10;
           }
 
-          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: false, instant: true });
           updateTextDragToolbarUI();
         });
 
@@ -10748,22 +10839,203 @@
         els.textDragSizeDownBtn.addEventListener('click', () => {
           if (!pos.active || !pos.styleRef) return;
           pos.styleRef.fontSize = Math.round(clampNumber(pos.styleRef.fontSize - 0.5, 2.0, 12.0, 5.5) * 10) / 10;
-          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: false, instant: true });
           updateTextDragToolbarUI();
         });
         els.textDragSizeUpBtn.addEventListener('click', () => {
           if (!pos.active || !pos.styleRef) return;
           pos.styleRef.fontSize = Math.round(clampNumber(pos.styleRef.fontSize + 0.5, 2.0, 12.0, 5.5) * 10) / 10;
-          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: false, instant: true });
           updateTextDragToolbarUI();
         });
         els.textDragCenterXBtn.addEventListener('click', () => {
           if (!pos.active || !pos.styleRef) return;
           pos.styleRef.x = 50;
-          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: true, instant: true });
+          applyStageTextOverlay(pos.previewText, pos.styleRef, { broadcast: false, instant: true });
           updateTextDragToolbarUI();
         });
         els.textDragDoneBtn.addEventListener('click', () => exitTextPositioningMode({ commit: true }));
+      }
+
+      // Edit Mode Live WYSIWYG Preview Engine (Local-Only, Muted, Non-Disruptive to ?mode=stage)
+      function captureLiveStageSnapshotForEdit() {
+        if (state.projects.editSavedLiveSnapshot) return;
+        state.projects.editSavedLiveSnapshot = {
+          backdropName: state.currentBackdropName || '',
+          backdropUrl: state.currentBackdropRemoteUrl || state.currentBackdropUrl || '',
+          backdropSha: state.currentBackdropSha || '',
+          motionId: state.motion.activeId || '',
+          textVisible: Boolean(state.textOverlay.visible),
+          text: state.textOverlay.text || '',
+          textStyle: { ...state.textOverlay.style }
+        };
+      }
+
+      function resolveEffectiveBackdropForCueEdit(proj, cueOrDraft, editingCueId = null) {
+        if (!cueOrDraft) {
+          return { kind: 'default', bgFilename: DEFAULT_BACKDROP_NAME, motionBgId: '' };
+        }
+        if (cueOrDraft.motionBgId) {
+          return { kind: 'motion', bgFilename: '', motionBgId: cueOrDraft.motionBgId };
+        }
+        if (cueOrDraft.bgFilename) {
+          return { kind: 'static', bgFilename: cueOrDraft.bgFilename, motionBgId: '' };
+        }
+        // Smart backtrack when set to "沿用前一張": find nearest preceding cue with a backdrop
+        const cues = (proj && Array.isArray(proj.cues)) ? proj.cues : [];
+        let startIdx = cues.length - 1;
+        if (editingCueId !== '__new__') {
+          const foundIdx = cues.findIndex((c) => c.id === cueOrDraft.id);
+          startIdx = foundIdx >= 0 ? foundIdx - 1 : cues.length - 1;
+        }
+        for (let i = startIdx; i >= 0; i--) {
+          const prev = cues[i];
+          if (!prev) continue;
+          if (prev.motionBgId) return { kind: 'motion', bgFilename: '', motionBgId: prev.motionBgId };
+          if (prev.bgFilename) return { kind: 'static', bgFilename: prev.bgFilename, motionBgId: '' };
+        }
+        return { kind: 'default', bgFilename: DEFAULT_BACKDROP_NAME, motionBgId: '' };
+      }
+
+      async function previewBackdropChoiceLocally(resolvedBg, previewSeq) {
+        if (!resolvedBg) return;
+        if (resolvedBg.kind === 'motion' && resolvedBg.motionBgId) {
+          const mItem = getMotionBackdropById(resolvedBg.motionBgId);
+          if (mItem) {
+            await activateMotionBackdrop(mItem, { notify: false, broadcast: false });
+            return;
+          }
+        }
+        const targetName = resolvedBg.bgFilename || DEFAULT_BACKDROP_NAME;
+        if (targetName === DEFAULT_BACKDROP_NAME) {
+          await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, broadcast: false }).catch(() => {});
+          return;
+        }
+        if (state.historyItems.length === 0) {
+          await fetchBgImagesList({ silent: true });
+          if (previewSeq !== state.projects.editPreviewSeq) return;
+        }
+        const bgItem = state.historyItems.find((item) => item.name === targetName);
+        const cachedBg = getIndexedCacheEntry('bg', targetName);
+        if (bgItem || cachedBg) {
+          await displayBackdrop(bgItem ? bgItem.download_url : '', {
+            backdropName: targetName,
+            backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : ''),
+            broadcast: false
+          }).catch(() => {});
+        }
+      }
+
+      async function previewCueInEditMode(cueOrDraft, { force = false, skipText = false, skipBackdrop = false } = {}) {
+        if (IS_STAGE_MODE) return;
+        if (!force && (state.projects.mode !== 'edit' || !state.projects.editLivePreviewEnabled)) return;
+        const proj = getActiveProject();
+        if (!proj || !cueOrDraft) return;
+
+        captureLiveStageSnapshotForEdit();
+        state.projects.editPreviewActive = true;
+        const seq = ++state.projects.editPreviewSeq;
+
+        if (!skipBackdrop) {
+          const resolvedBg = resolveEffectiveBackdropForCueEdit(proj, cueOrDraft, state.projects.editingCueId);
+          await previewBackdropChoiceLocally(resolvedBg, seq);
+          if (seq !== state.projects.editPreviewSeq) return;
+        }
+
+        if (!skipText) {
+          const resolvedOv = resolveCueTextOverlay(cueOrDraft, proj);
+          applyStageTextOverlay(resolvedOv.visible ? resolvedOv.text : '', resolvedOv.style, {
+            broadcast: false,
+            instant: true
+          });
+        }
+      }
+
+      function previewProjectMasterInEditMode({ force = false } = {}) {
+        if (IS_STAGE_MODE) return;
+        if (!force && (state.projects.mode !== 'edit' || !state.projects.editLivePreviewEnabled)) return;
+        const proj = getActiveProject();
+        if (!proj) return;
+
+        if (state.projects.cueDraft) {
+          previewCueInEditMode(state.projects.cueDraft, { force });
+          return;
+        }
+        const refCue = proj.cues.find((c) => c.id === state.projects.activeCueId) || proj.cues[0] || null;
+        if (refCue) {
+          previewCueInEditMode(refCue, { force });
+        } else {
+          captureLiveStageSnapshotForEdit();
+          state.projects.editPreviewActive = true;
+          applyStageTextOverlay('五年甲班 王小明\n《夢中的婚禮》鋼琴獨奏', proj.textStyle, {
+            broadcast: false,
+            instant: true
+          });
+        }
+      }
+
+      async function restoreLiveStageFromEditPreview() {
+        setEditPeekMode(false);
+        if (!state.projects.editPreviewActive) {
+          state.projects.editSavedLiveSnapshot = null;
+          return;
+        }
+        state.projects.editPreviewActive = false;
+        const snap = state.projects.editSavedLiveSnapshot;
+        state.projects.editSavedLiveSnapshot = null;
+
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        if (activeCue) {
+          const resolvedBg = resolveEffectiveBackdropForCueEdit(proj, activeCue, activeCue.id);
+          const seq = ++state.projects.editPreviewSeq;
+          await previewBackdropChoiceLocally(resolvedBg, seq);
+          const resolvedOv = resolveCueTextOverlay(activeCue, proj);
+          applyStageTextOverlay(resolvedOv.visible ? resolvedOv.text : '', resolvedOv.style, {
+            broadcast: false,
+            instant: true
+          });
+          return;
+        }
+
+        if (snap) {
+          if (snap.motionId) {
+            const mItem = getMotionBackdropById(snap.motionId);
+            if (mItem) {
+              await activateMotionBackdrop(mItem, { notify: false, broadcast: false });
+            }
+          } else if (snap.backdropName === DEFAULT_BACKDROP_NAME || !snap.backdropName) {
+            await displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME, broadcast: false }).catch(() => {});
+          } else if (snap.backdropUrl) {
+            await displayBackdrop(snap.backdropUrl, {
+              backdropName: snap.backdropName,
+              backdropSha: snap.backdropSha || '',
+              broadcast: false
+            }).catch(() => {});
+          }
+          applyStageTextOverlay(snap.textVisible ? snap.text : '', snap.textStyle || DEFAULT_TEXT_STYLE, {
+            broadcast: false,
+            instant: true
+          });
+        }
+      }
+
+      function setEditPeekMode(active) {
+        const next = Boolean(active && state.isProjectsOpen && state.projects.mode === 'edit');
+        state.projects.editPeekActive = next;
+        document.body.classList.toggle('is-edit-peeking', next);
+        if (next) {
+          if (state.projects.cueDraft) {
+            previewCueInEditMode(state.projects.cueDraft, { force: true });
+          } else {
+            previewProjectMasterInEditMode({ force: true });
+          }
+          if (els.editPeekBannerText) {
+            els.editPeekBannerText.textContent = isStageWindowConnected()
+              ? '編輯預覽全畫面（僅本機顯示、不影響延伸螢幕）· 點擊任意處返回'
+              : '編輯預覽全畫面 · 點擊任意處或按 Esc 返回編輯';
+          }
+        }
       }
 
       function toggleFitMode() {
@@ -16208,6 +16480,7 @@
           state.projects.cueDraft.audio.autoPlay = false;
         }
         renderProjectsDrawer();
+        previewCueInEditMode(state.projects.cueDraft);
         const editorEl = els.projectsEditSideCol ? els.projectsEditSideCol.querySelector('.cue-editor') : null;
         if (editorEl && typeof editorEl.scrollIntoView === 'function') {
           editorEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -16248,6 +16521,7 @@
           }
         };
         renderProjectsDrawer();
+        previewCueInEditMode(state.projects.cueDraft);
         if (window.innerWidth < 960) {
           const editorEl = els.projectsEditSideCol ? els.projectsEditSideCol.querySelector('.cue-editor') : null;
           if (editorEl && typeof editorEl.scrollIntoView === 'function') {
@@ -16260,6 +16534,7 @@
         state.projects.editingCueId = null;
         state.projects.cueDraft = null;
         renderProjectsDrawer();
+        previewProjectMasterInEditMode();
       }
 
       function commitCueDraft() {
@@ -16417,6 +16692,9 @@
         titleInput.value = draft.title;
         titleInput.addEventListener('input', (e) => {
           draft.title = e.target.value;
+          if (draft.overlay && draft.overlay.mode === 'title') {
+            previewCueInEditMode(draft, { skipBackdrop: true });
+          }
         });
         titleWrap.appendChild(titleLbl);
         titleWrap.appendChild(titleInput);
@@ -16514,6 +16792,7 @@
             draft.bgFilename = '';
             draft.motionBgId = '';
             renderProjectsDrawer();
+            previewCueInEditMode(draft);
           });
           bgGrid.appendChild(keepBtn);
 
@@ -16537,6 +16816,7 @@
             draft.bgFilename = DEFAULT_BACKDROP_NAME;
             draft.motionBgId = '';
             renderProjectsDrawer();
+            previewCueInEditMode(draft);
           });
           bgGrid.appendChild(defaultBgBtn);
         }
@@ -16587,6 +16867,7 @@
             draft.motionBgId = mItem.id;
             draft.bgFilename = '';
             renderProjectsDrawer();
+            previewCueInEditMode(draft);
           });
           bgGrid.appendChild(itemBtn);
         });
@@ -16628,6 +16909,7 @@
             draft.bgFilename = imgItem.name;
             draft.motionBgId = '';
             renderProjectsDrawer();
+            previewCueInEditMode(draft);
           });
           bgGrid.appendChild(itemBtn);
         });
@@ -16667,6 +16949,7 @@
           btn.addEventListener('click', () => {
             draft.overlay.mode = m.key;
             renderProjectsDrawer();
+            previewCueInEditMode(draft, { skipBackdrop: true });
           });
           ovModeTabs.appendChild(btn);
         });
@@ -16680,6 +16963,7 @@
           ovTextarea.value = draft.overlay.text || '';
           ovTextarea.addEventListener('input', (e) => {
             draft.overlay.text = e.target.value;
+            previewCueInEditMode(draft, { skipBackdrop: true });
           });
           ovWrap.appendChild(ovTextarea);
         }
@@ -16697,6 +16981,7 @@
               draft.overlay.style = { ...projTextStyleForOv };
             }
             renderProjectsDrawer();
+            previewCueInEditMode(draft, { skipBackdrop: true });
           });
           const overrideSpan = document.createElement('span');
           overrideSpan.textContent = '覆寫此步驟的文字位置／字型／樣式（未勾選則套用專案主版）';
@@ -16714,9 +16999,7 @@
               previewText: previewSample,
               showFontManager: false,
               onChange: () => {
-                if (state.projects.activeCueId === draft.id) {
-                  applyStageTextOverlay(previewSample, draft.overlay.style, { broadcast: true, instant: true });
-                }
+                previewCueInEditMode(draft, { skipBackdrop: true });
               }
             }));
           }
@@ -17638,11 +17921,15 @@
           showFontManager: true,
           onChange: () => {
             markProjectsDirty(true);
-            const currCue = activeProj.cues.find((c) => c.id === state.projects.activeCueId);
-            if (currCue) {
-              const resolved = resolveCueTextOverlay(currCue, activeProj);
-              if (resolved.visible) {
-                applyStageTextOverlay(resolved.text, resolved.style, { broadcast: true, instant: true });
+            if (state.projects.mode === 'edit' && state.projects.editLivePreviewEnabled) {
+              previewProjectMasterInEditMode();
+            } else {
+              const currCue = activeProj.cues.find((c) => c.id === state.projects.activeCueId);
+              if (currCue) {
+                const resolved = resolveCueTextOverlay(currCue, activeProj);
+                if (resolved.visible) {
+                  applyStageTextOverlay(resolved.text, resolved.style, { broadcast: true, instant: true });
+                }
               }
             }
           }
@@ -18116,9 +18403,11 @@
       function setProjectsMode(nextMode) {
         const target = ['run', 'control', 'edit'].includes(nextMode) ? nextMode : 'run';
         if (state.projects.mode === target) return;
+        const prevMode = state.projects.mode;
         clearProjectDeleteConfirmation();
         clearOfflineCacheConfirmState();
         closeProjectNameForm();
+        setEditPeekMode(false);
         if (target !== 'edit') {
           state.projects.editingCueId = null;
           state.projects.cueDraft = null;
@@ -18130,6 +18419,11 @@
           if (state.music.ytTracks.length === 0) loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
         }
         renderProjectsDrawer();
+        if (target === 'edit' && state.projects.editLivePreviewEnabled) {
+          previewProjectMasterInEditMode();
+        } else if (prevMode === 'edit' && target !== 'edit') {
+          restoreLiveStageFromEditPreview();
+        }
       }
 
       function openProjectsDrawer() {
@@ -18160,6 +18454,10 @@
         clearProjectDeleteConfirmation();
         clearOfflineCacheConfirmState();
         closeProjectNameForm();
+        setEditPeekMode(false);
+        if (state.projects.editPreviewActive) {
+          restoreLiveStageFromEditPreview();
+        }
         state.isProjectsOpen = false;
         els.projectsDrawerModal.classList.remove('is-open');
         resetCursorIdleTimer();
@@ -19694,6 +19992,10 @@
           if (state.share.active) revealShareBar(2200);
         });
         els.stage.addEventListener('click', () => {
+          if (state.projects.editPeekActive) {
+            setEditPeekMode(false);
+            return;
+          }
           if (!state.share.active) return;
           if (state.share.cuePopoverOpen) {
             setShareCuePopoverOpen(false);
@@ -19705,6 +20007,20 @@
           }
           revealShareBar(3500);
         });
+
+        els.editLivePreviewCheckbox.addEventListener('change', (e) => {
+          state.projects.editLivePreviewEnabled = e.target.checked;
+          if (e.target.checked) {
+            if (state.projects.cueDraft) previewCueInEditMode(state.projects.cueDraft);
+            else previewProjectMasterInEditMode();
+            showToast('已開啟編輯即時預覽（僅主控台本機顯示、不出聲）', 'success', { duration: 2200 });
+          } else {
+            restoreLiveStageFromEditPreview();
+            showToast('已關閉編輯即時預覽（靜默編輯模式）', 'success', { duration: 2000 });
+          }
+        });
+        els.editPeekStageBtn.addEventListener('click', () => setEditPeekMode(true));
+        els.editPeekExitBtn.addEventListener('click', () => setEditPeekMode(false));
 
         els.historyAddMotionBtn.addEventListener('click', openNewMotionBackdropForm);
         els.historyUploadBtn.addEventListener('click', handleUploadButtonClick);
@@ -20026,6 +20342,11 @@
               e.preventDefault();
               exitTextPositioningMode({ commit: true });
             }
+            return;
+          }
+          if (state.projects.editPeekActive && e.key === 'Escape') {
+            e.preventDefault();
+            setEditPeekMode(false);
             return;
           }
           if (e.key === 'Escape') {
