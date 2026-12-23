@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:29:18+08:00",
+      "updatedAt": "2026-12-23T13:35:08+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -231,6 +231,18 @@
             "mode": "custom",
             "text": "斗六國小校歌\n402張展中",
             "useCustomStyle": false
+          }
+        },
+        {
+          "id": "cue_mxzp7cu1_hp6a",
+          "title": "06",
+          "bgFilename": "",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
           }
         },
         {
