@@ -258,7 +258,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:35:08+08:00",
+      "updatedAt": "2026-12-23T16:00:08+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -291,92 +291,67 @@
         {
           "id": "cue_mxyfjcgw_7k4q",
           "title": "01-602吳鈞瑒",
-          "bgFilename": "bg_20261223_110822.png",
+          "bgFilename": "bg_20261223_155336_19.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red.mp3",
             "label": "1-01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "Just The Way\n602吳鈞瑒",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxyoxcpl_kuk9",
           "title": "02-406余苡菲",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_20.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-02-406余苡菲-BANG BANG BANG.mp3",
             "label": "1-02-406余苡菲-BANG BANG BANG",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "BANG BANG BANG\n406余苡菲",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxznb5fe_4j4n",
           "title": "03-202張喬涵206吳依靜",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_21.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-03-202張喬涵206吳依靜-跳舞-ice choom、burn up.mp3",
             "label": "1-03-202張喬涵206吳依靜-跳舞-ice choom、burn up",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "ice choom、burn up\n202張喬涵 206吳依靜",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxznk5ee_riyt",
           "title": "04-505周子琁",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_22.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-04-505周子琁-跳舞tweak-.mp3",
             "label": "1-04-505周子琁-跳舞tweak-",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "tweak\n505周子琁",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxznqmu7_yvoj",
           "title": "05-402張展中",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_23.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-05-402張展中-斗六國小校歌（範唱）.m4a",
             "label": "1-05-402張展中-斗六國小校歌（範唱）",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "斗六國小校歌\n402張展中",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxzp7cu1_hp6a",
           "title": "06",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_24.png",
           "audio": {
             "source": "none",
             "value": "",
@@ -388,52 +363,37 @@
         {
           "id": "cue_mxznu8jy_2yv4",
           "title": "07-105陳盈煊",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_25.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-07-105陳盈煊 - 爵士鼓-女兒殿下.m4a",
             "label": "1-07-105陳盈煊 - 爵士鼓-女兒殿下",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "女兒殿下\n105陳盈煊 ",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxznzioq_sa2g",
           "title": "08-202楊庭瑀",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_26.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-08-202楊庭瑀-天后.m4a",
             "label": "1-08-202楊庭瑀-天后",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "天后\n202楊庭瑀",
-            "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxzo2huz_wfyc",
           "title": "09-204黃伊恩",
-          "bgFilename": "",
+          "bgFilename": "bg_20261223_155336_27.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-09-204黃伊恩 -爵士鼓 Celine Chen.mp3",
             "label": "1-09-204黃伊恩 -爵士鼓 Celine Chen",
             "autoPlay": false,
             "loop": "off"
-          },
-          "overlay": {
-            "mode": "custom",
-            "text": "Celine Chen\n204黃伊恩 ",
-            "useCustomStyle": false
           }
         }
       ]
