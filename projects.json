@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T12:39:53+08:00",
+      "updatedAt": "2026-12-23T12:46:34+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -128,7 +128,7 @@
         "x": 50,
         "y": 43,
         "width": 80,
-        "fontFamily": "noto_sans",
+        "fontFamily": "zen_maru",
         "fontSize": 8,
         "color": "#ffffff",
         "align": "center",
@@ -150,7 +150,7 @@
         },
         {
           "id": "cue_mxyfjcgw_7k4q",
-          "title": "01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red",
+          "title": "01-602吳鈞瑒",
           "bgFilename": "bg_20261223_110822.png",
           "audio": {
             "source": "repo_audio",
@@ -161,14 +161,25 @@
           },
           "overlay": {
             "mode": "custom",
-            "text": "Just The Way\n602吳鈞瑒-爵士鼓",
-            "useCustomStyle": false
+            "text": "Just The Way\n-爵士鼓-\n602吳鈞瑒",
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "noto_sans",
+              "fontSize": 8,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
           }
         },
         {
           "id": "cue_mxyoxcpl_kuk9",
           "title": "02-406余苡菲",
-          "bgFilename": "bg_20261223_110822.png",
+          "bgFilename": "",
           "audio": {
             "source": "repo_audio",
             "value": "1-02-406余苡菲-BANG BANG BANG.mp3",
@@ -178,8 +189,36 @@
           },
           "overlay": {
             "mode": "custom",
-            "text": "BANG BANG BANG\n406余苡菲",
+            "text": "BANG BANG BANG\n-爵士鼓-\n406余苡菲",
             "useCustomStyle": false
+          }
+        },
+        {
+          "id": "cue_mxznb5fe_4j4n",
+          "title": "03-202張喬涵206吳依靜",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-03-202張喬涵206吳依靜-跳舞-ice choom、burn up.mp3",
+            "label": "1-03-202張喬涵206吳依靜-跳舞-ice choom、burn up",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "ice choom、burn up\n-跳舞-\n202張喬涵206吳依靜",
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "noto_sans",
+              "fontSize": 6.5,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
           }
         }
       ]
