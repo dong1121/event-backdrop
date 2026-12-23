@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:28:07+08:00",
+      "updatedAt": "2026-12-23T13:29:18+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -195,7 +195,7 @@
           },
           "overlay": {
             "mode": "custom",
-            "text": "ice choom、burn up\n202張喬涵206吳依靜",
+            "text": "ice choom、burn up\n202張喬涵 206吳依靜",
             "useCustomStyle": false
           }
         },
@@ -229,7 +229,7 @@
           },
           "overlay": {
             "mode": "custom",
-            "text": "斗六國小校歌\n-歌唱-\n402張展中",
+            "text": "斗六國小校歌\n402張展中",
             "useCustomStyle": false
           }
         },
