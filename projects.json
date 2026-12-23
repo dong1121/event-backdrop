@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:06:53+08:00",
+      "updatedAt": "2026-12-23T13:10:52+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -302,7 +302,7 @@
             "source": "repo_audio",
             "value": "1-08-202楊庭瑀-天后.m4a",
             "label": "1-08-202楊庭瑀-天后",
-            "autoPlay": true,
+            "autoPlay": false,
             "loop": "off"
           },
           "overlay": {
