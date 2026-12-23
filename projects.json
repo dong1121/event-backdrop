@@ -258,7 +258,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T16:00:08+08:00",
+      "updatedAt": "2026-12-23T16:04:44+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -392,6 +392,102 @@
             "source": "repo_audio",
             "value": "1-09-204黃伊恩 -爵士鼓 Celine Chen.mp3",
             "label": "1-09-204黃伊恩 -爵士鼓 Celine Chen",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzueqic_on5u",
+          "title": "10-505林熙臻",
+          "bgFilename": "bg_20261223_155336_28.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-10-505林熙臻-跳舞-我的秘密.mp3",
+            "label": "1-10-505林熙臻-跳舞-我的秘密",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzug5vq_4aje",
+          "title": "11-506周向恩",
+          "bgFilename": "bg_20261223_155336_29.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-11-506周向恩 -跳舞iconic by mistake.mp3",
+            "label": "1-11-506周向恩 -跳舞iconic by mistake",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzugqpe_f21m",
+          "title": "12-505陳禹喬、蘇宣如、李依宸",
+          "bgFilename": "bg_20261223_155336_30.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-12-505陳禹喬、蘇宣如、李依宸 - 跳舞-源隆小幫手.mp3",
+            "label": "1-12-505陳禹喬、蘇宣如、李依宸 - 跳舞-源隆小幫手",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzuhlbj_vjc6",
+          "title": "13-古箏社",
+          "bgFilename": "bg_20261223_155336_31.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzuic81_m0tf",
+          "title": "14-604楊子萱",
+          "bgFilename": "bg_20261223_155336_32.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-14-604楊子萱-唱歌-如願 (伴奏) 王菲.mp3",
+            "label": "1-14-604楊子萱-唱歌-如願 (伴奏) 王菲",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzuitj4_qmvi",
+          "title": "15-205孫傳瑜",
+          "bgFilename": "bg_20261223_155336_33.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzuj7hb_4g1c",
+          "title": "16-603翁晨紘",
+          "bgFilename": "bg_20261223_155336_34.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-16-603翁晨紘-爵士鼓-我要辭職啦.m4a",
+            "label": "1-16-603翁晨紘-爵士鼓-我要辭職啦",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzujo91_gahk",
+          "title": "17-505曾喬俐",
+          "bgFilename": "bg_20261223_155336_35.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-17-505曾喬俐-跳舞R.I.P..mp3",
+            "label": "1-17-505曾喬俐-跳舞R.I.P.",
             "autoPlay": false,
             "loop": "off"
           }
