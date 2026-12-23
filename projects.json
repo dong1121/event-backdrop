@@ -116,17 +116,17 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T11:07:14+08:00",
+      "updatedAt": "2026-12-23T11:59:21+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false
       },
       "textStyle": {
         "x": 50,
-        "y": 45.8,
+        "y": 43,
         "width": 80,
-        "fontFamily": "zen_maru",
-        "fontSize": 5.5,
+        "fontFamily": "noto_sans",
+        "fontSize": 8,
         "color": "#ffffff",
         "align": "center",
         "backdrop": "shadow",
@@ -148,7 +148,7 @@
         {
           "id": "cue_mxyfjcgw_7k4q",
           "title": "01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red",
-          "bgFilename": "bg_20261223_085548.jpg",
+          "bgFilename": "bg_20261223_110822.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red.mp3",
@@ -157,21 +157,26 @@
             "loop": "off"
           },
           "overlay": {
-            "mode": "title",
-            "text": "",
+            "mode": "custom",
+            "text": "Just The Way\n602吳鈞瑒-爵士鼓",
             "useCustomStyle": false
           }
         },
         {
           "id": "cue_mxyoxcpl_kuk9",
           "title": "02-406余苡菲",
-          "bgFilename": "bg_20261223_085548.jpg",
+          "bgFilename": "bg_20261223_110822.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-02-406余苡菲-BANG BANG BANG.mp3",
             "label": "1-02-406余苡菲-BANG BANG BANG",
             "autoPlay": false,
             "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "BANG BANG BANG\n406余苡菲",
+            "useCustomStyle": false
           }
         }
       ]
