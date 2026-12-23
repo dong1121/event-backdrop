@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:20:37+08:00",
+      "updatedAt": "2026-12-23T13:24:55+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -127,9 +127,9 @@
       "textStyle": {
         "x": 50,
         "y": 43,
-        "width": 80,
+        "width": 85,
         "fontFamily": "custom:王漢宗特圓體繁.ttf",
-        "fontSize": 8,
+        "fontSize": 7.5,
         "color": "#ffffff",
         "align": "center",
         "backdrop": "shadow",
@@ -162,18 +162,7 @@
           "overlay": {
             "mode": "custom",
             "text": "Just The Way\n-爵士鼓-\n602吳鈞瑒",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
@@ -190,18 +179,7 @@
           "overlay": {
             "mode": "custom",
             "text": "BANG BANG BANG\n-爵士鼓-\n406余苡菲",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "zen_maru",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
@@ -218,18 +196,7 @@
           "overlay": {
             "mode": "custom",
             "text": "ice choom、burn up\n-跳舞-\n202張喬涵206吳依靜",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 7.5,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
@@ -263,18 +230,7 @@
           "overlay": {
             "mode": "custom",
             "text": "斗六國小校歌\n-歌唱-\n402張展中",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "zen_maru",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
