@@ -497,7 +497,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-23T16:31:50+08:00",
+      "updatedAt": "2026-12-23T16:32:51+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -691,6 +691,18 @@
             "source": "repo_audio",
             "value": "2-14-605吳心喻-跳舞-iconic by mistake.mp3",
             "label": "2-14-605吳心喻-跳舞-iconic by mistake",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvk0y9_w5nb",
+          "title": "15-佳瑩舞蹈",
+          "bgFilename": "bg_20261223_155336_15.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-15佳瑩舞蹈-天下第一.mp3",
+            "label": "2-15佳瑩舞蹈-天下第一",
             "autoPlay": false,
             "loop": "off"
           }
