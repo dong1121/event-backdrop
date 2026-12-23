@@ -3322,13 +3322,79 @@
     }
 
     .projects-settings-card {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 12px;
       background: rgba(255, 255, 255, 0.04);
       border: 1px solid rgba(255, 255, 255, 0.1);
       display: flex;
       flex-direction: column;
       gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .projects-settings-card.is-collapsed {
+      padding: 8px 11px;
+      gap: 0;
+    }
+
+    .projects-settings-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .projects-settings-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .projects-settings-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .projects-settings-card.is-collapsed .projects-settings-chevron {
+      transform: rotate(-90deg);
+    }
+
+    .projects-settings-summary {
+      font-size: calc(11px * var(--drawer-scale, 1));
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex-shrink: 1;
+    }
+
+    .projects-settings-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .projects-settings-card.is-collapsed .projects-settings-body {
+      display: none;
     }
 
     .projects-settings-heading {
@@ -5997,6 +6063,7 @@
           editPeekActive: false,
           editSavedLiveSnapshot: null,
           editPreviewSeq: 0,
+          settingsCardCollapsed: false,
           digitJumpBuffer: '',
           digitJumpTimerId: null
         },
@@ -16565,6 +16632,7 @@
         }
         const defaultAutoPlay = getActiveProjectSettings().defaultAutoPlay;
         state.projects.editingCueId = '__new__';
+        state.projects.settingsCardCollapsed = true;
         const projTextStyle = normalizeTextStyle(activeProj.textStyle);
         state.projects.cueDraft = {
           id: generateCueId(),
@@ -16608,6 +16676,7 @@
         if (!cue) return;
         const vid = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
         state.projects.editingCueId = cue.id;
+        state.projects.settingsCardCollapsed = true;
         const activeProj = getActiveProject();
         const projTextStyle = normalizeTextStyle(activeProj && activeProj.textStyle);
         const normOv = normalizeCueOverlay(cue.overlay, projTextStyle);
@@ -17905,13 +17974,51 @@
           Object.assign(activeProj.textStyle, normalizeTextStyle(activeProj.textStyle));
         }
 
+        const isCollapsed = Boolean(state.projects.settingsCardCollapsed);
         const card = document.createElement('div');
-        card.className = 'projects-settings-card';
+        card.className = `projects-settings-card${isCollapsed ? ' is-collapsed' : ''}`;
 
-        const heading = document.createElement('div');
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'projects-settings-toggle';
+        toggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+        toggleBtn.title = isCollapsed ? '展開本專案行為與文字主版設定' : '收合本專案行為與文字主版設定';
+
+        const leftWrap = document.createElement('span');
+        leftWrap.className = 'projects-settings-toggle-left';
+
+        const chev = document.createElement('span');
+        chev.className = 'projects-settings-chevron';
+        chev.innerHTML = ICONS.chevronDown;
+
+        const heading = document.createElement('span');
         heading.className = 'projects-settings-heading';
+        heading.style.margin = '0';
         heading.textContent = '本專案行為設定';
-        card.appendChild(heading);
+
+        leftWrap.appendChild(chev);
+        leftWrap.appendChild(heading);
+
+        const summaryParts = [
+          settings.defaultAutoPlay ? '自動下音樂' : '待命下音樂',
+          settings.audioFade ? '淡入淡出' : '無淡出',
+          settings.startIndex === 0 ? '00開場' : '01起'
+        ];
+        const summarySpan = document.createElement('span');
+        summarySpan.className = 'projects-settings-summary';
+        summarySpan.textContent = isCollapsed ? summaryParts.join(' · ') : '收合';
+
+        toggleBtn.appendChild(leftWrap);
+        toggleBtn.appendChild(summarySpan);
+        toggleBtn.addEventListener('click', () => {
+          state.projects.settingsCardCollapsed = !state.projects.settingsCardCollapsed;
+          renderProjectsDrawer();
+        });
+        card.appendChild(toggleBtn);
+
+        const body = document.createElement('div');
+        body.className = 'projects-settings-body';
+        card.appendChild(body);
 
         // 1. Default AutoPlay Mode
         const autoBlock = document.createElement('div');
@@ -17961,7 +18068,7 @@
         autoSeg.appendChild(btnStandby);
         autoBlock.appendChild(autoLabelRow);
         autoBlock.appendChild(autoSeg);
-        card.appendChild(autoBlock);
+        body.appendChild(autoBlock);
 
         // 2. Audio Fade Toggle
         const fadeBlock = document.createElement('div');
@@ -18001,7 +18108,7 @@
         fadeSeg.appendChild(btnFadeOff);
         fadeBlock.appendChild(fadeLabelRow);
         fadeBlock.appendChild(fadeSeg);
-        card.appendChild(fadeBlock);
+        body.appendChild(fadeBlock);
 
         // 2.5. Step Numbering Start Index (00 Opening vs 01 Standard)
         const numStartBlock = document.createElement('div');
@@ -18043,7 +18150,7 @@
         numStartSeg.appendChild(btnStart0);
         numStartBlock.appendChild(numStartLabelRow);
         numStartBlock.appendChild(numStartSeg);
-        card.appendChild(numStartBlock);
+        body.appendChild(numStartBlock);
 
         // 3. Project Master Stage Text Style (FR-17)
         const textMasterBlock = document.createElement('div');
@@ -18093,7 +18200,7 @@
             }
           }
         }));
-        card.appendChild(textMasterBlock);
+        body.appendChild(textMasterBlock);
 
         return card;
       }
