@@ -258,7 +258,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T16:04:44+08:00",
+      "updatedAt": "2026-12-23T16:05:17+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -279,7 +279,7 @@
         {
           "id": "cue_mxzev5in_dn5s",
           "title": "0開場",
-          "bgFilename": "bg_20261223_084423.jpg",
+          "bgFilename": "bg_20261223_155336_16.png",
           "audio": {
             "source": "none",
             "value": "",
