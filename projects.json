@@ -118,7 +118,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會",
-      "updatedAt": "2026-12-23T13:02:03+08:00",
+      "updatedAt": "2026-12-23T13:06:53+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -128,7 +128,7 @@
         "x": 50,
         "y": 43,
         "width": 80,
-        "fontFamily": "zen_maru",
+        "fontFamily": "noto_sans",
         "fontSize": 8,
         "color": "#ffffff",
         "align": "center",
@@ -190,7 +190,18 @@
           "overlay": {
             "mode": "custom",
             "text": "BANG BANG BANG\n-爵士鼓-\n406余苡菲",
-            "useCustomStyle": false
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "zen_maru",
+              "fontSize": 8,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
           }
         },
         {
@@ -213,7 +224,7 @@
               "y": 43,
               "width": 80,
               "fontFamily": "noto_sans",
-              "fontSize": 7,
+              "fontSize": 7.5,
               "color": "#ffffff",
               "align": "center",
               "backdrop": "shadow",
@@ -235,18 +246,7 @@
           "overlay": {
             "mode": "custom",
             "text": "tweak\n-跳舞-\n505周子琁",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
@@ -263,7 +263,18 @@
           "overlay": {
             "mode": "custom",
             "text": "斗六國小校歌\n-歌唱-\n402張展中",
-            "useCustomStyle": false
+            "useCustomStyle": true,
+            "style": {
+              "x": 50,
+              "y": 43,
+              "width": 80,
+              "fontFamily": "zen_maru",
+              "fontSize": 8,
+              "color": "#ffffff",
+              "align": "center",
+              "backdrop": "shadow",
+              "firstLineHero": true
+            }
           }
         },
         {
@@ -280,18 +291,7 @@
           "overlay": {
             "mode": "custom",
             "text": "女兒殿下\n-爵士鼓-\n105陳盈煊 ",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
           }
         },
         {
@@ -308,18 +308,24 @@
           "overlay": {
             "mode": "custom",
             "text": "天后\n202楊庭瑀",
-            "useCustomStyle": true,
-            "style": {
-              "x": 50,
-              "y": 43,
-              "width": 80,
-              "fontFamily": "noto_sans",
-              "fontSize": 8,
-              "color": "#ffffff",
-              "align": "center",
-              "backdrop": "shadow",
-              "firstLineHero": true
-            }
+            "useCustomStyle": false
+          }
+        },
+        {
+          "id": "cue_mxzo2huz_wfyc",
+          "title": "09-204黃伊恩",
+          "bgFilename": "",
+          "audio": {
+            "source": "repo_audio",
+            "value": "1-09-204黃伊恩 -爵士鼓 Celine Chen.mp3",
+            "label": "1-09-204黃伊恩 -爵士鼓 Celine Chen",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "overlay": {
+            "mode": "custom",
+            "text": "Celine Chen\n-爵士鼓-\n204黃伊恩 ",
+            "useCustomStyle": false
           }
         }
       ]
