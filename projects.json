@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -497,11 +497,11 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-22T16:15:52+08:00",
+      "updatedAt": "2026-12-23T16:31:50+08:00",
       "settings": {
-        "defaultAutoPlay": true,
-        "audioFade": true,
-        "startIndex": 1
+        "defaultAutoPlay": false,
+        "audioFade": false,
+        "startIndex": 0
       },
       "textStyle": {
         "x": 50,
@@ -514,7 +514,188 @@
         "backdrop": "shadow",
         "firstLineHero": true
       },
-      "cues": []
+      "cues": [
+        {
+          "id": "cue_mxzv16v5_sdl3",
+          "title": "0開場",
+          "bgFilename": "bg_20261223_155336_16.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzv28rd_hgn5",
+          "title": "01-管樂團",
+          "bgFilename": "bg_20261223_155336_01.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzv3nxt_m554",
+          "title": "02-201陳佑杰",
+          "bgFilename": "bg_20261223_155336_02.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzv41lh_kfp6",
+          "title": "03-201陳萮緁",
+          "bgFilename": "bg_20261223_155336_03.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvak8l_7q4b",
+          "title": "04-201葉桓慈",
+          "bgFilename": "bg_20261223_155336_04.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-04-201葉桓慈-小提琴伴奏檔Beauty and the Beast-.m4a",
+            "label": "2-04-201葉桓慈-小提琴伴奏檔Beauty and the Beast-",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvb1dm_zllu",
+          "title": "05-206林洪恩",
+          "bgFilename": "bg_20261223_155336_05.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-05-206林洪恩-Soda Pop.mp3",
+            "label": "2-05-206林洪恩-Soda Pop",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvbkxj_dsii",
+          "title": "06-507羅媃蔓",
+          "bgFilename": "bg_20261223_155336_06.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-06-507羅媃慢-舞蹈Beauty and a Beat i.mp3",
+            "label": "2-06-507羅媃慢-舞蹈Beauty and a Beat i",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvc3yl_6n1j",
+          "title": "07-502彭語芯",
+          "bgFilename": "bg_20261223_155336_07.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-07-502彭語芯 -跳舞 IT_S OUR TIME.mp3",
+            "label": "2-07-502彭語芯 -跳舞 IT_S OUR TIME",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvd3v5_x4hy",
+          "title": "08-505彭品瑄",
+          "bgFilename": "bg_20261223_155336_08.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-08-505彭品萱-街舞-美女與野獸.mp3",
+            "label": "2-08-505彭品萱-街舞-美女與野獸",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvdjlh_z4lx",
+          "title": "09-603林宥廷",
+          "bgFilename": "bg_20261223_155336_09.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-09-603林宥廷-唱歌Sugar-maroon-5.mp3",
+            "label": "2-09-603林宥廷-唱歌Sugar-maroon-5",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvenww_fwgx",
+          "title": "10-102林衍瑭",
+          "bgFilename": "bg_20261223_155336_10.png",
+          "audio": {
+            "source": "none",
+            "value": "",
+            "label": "",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvhb59_9sq9",
+          "title": "11-402張語蓁",
+          "bgFilename": "bg_20261223_155336_11.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-11-402張語蓁-爵士鼓-周杰倫-陽光宅男 - Peculiar音樂 -.mp3",
+            "label": "2-11-402張語蓁-爵士鼓-周杰倫-陽光宅男 - Peculiar音樂 -",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvhxnl_z9zs",
+          "title": "12-604黃冠蓁",
+          "bgFilename": "bg_20261223_155336_12.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-12-604黃冠蓁 -爵士鼓 Celine Chen -.mp3",
+            "label": "2-12-604黃冠蓁 -爵士鼓 Celine Chen -",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzvicid_ubzy",
+          "title": "13-605陳慕瑄",
+          "bgFilename": "bg_20261223_155336_13.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-13-605陳慕瑄-跳舞neon.mp3",
+            "label": "2-13-605陳慕瑄-跳舞neon",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        },
+        {
+          "id": "cue_mxzviw8d_u74g",
+          "title": "14-605林馨蒂",
+          "bgFilename": "bg_20261223_155336_14.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-14-605吳心喻-跳舞-iconic by mistake.mp3",
+            "label": "2-14-605吳心喻-跳舞-iconic by mistake",
+            "autoPlay": false,
+            "loop": "off"
+          }
+        }
+      ]
     }
   ]
 }
