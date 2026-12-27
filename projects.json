@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -497,7 +497,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-23T20:29:12+08:00",
+      "updatedAt": "2026-12-27T22:58:24+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -581,8 +581,8 @@
           "bgFilename": "bg_20261223_155336_05.png",
           "audio": {
             "source": "repo_audio",
-            "value": "2-05-206林洪恩-Soda Pop.mp3",
-            "label": "2-05-206林洪恩-Soda Pop",
+            "value": "2-5-206林洪恩-Soda Pop-new.mp3",
+            "label": "2-5-206林洪恩-Soda Pop-new",
             "autoPlay": false,
             "loop": "off"
           }
@@ -641,8 +641,8 @@
           "bgFilename": "bg_20261223_155336_10.png",
           "audio": {
             "source": "repo_audio",
-            "value": "2-10-102林衍瑭.mp3",
-            "label": "2-10-102林衍瑭",
+            "value": "2-10-102林衍瑭-It’s Me’ (Tempo 75)-new.m4a",
+            "label": "2-10-102林衍瑭-It’s Me’ (Tempo 75)-new",
             "autoPlay": false,
             "loop": "off"
           }
