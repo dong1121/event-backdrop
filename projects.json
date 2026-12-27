@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxyfiw1k_p5vw",
+  "activeProjectId": "proj_mxsp8t66_jp74",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -258,7 +258,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-23T16:15:16+08:00",
+      "updatedAt": "2026-12-27T22:57:22+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -306,8 +306,8 @@
           "bgFilename": "bg_20261223_155336_20.png",
           "audio": {
             "source": "repo_audio",
-            "value": "1-02-406余苡菲-BANG BANG BANG.mp3",
-            "label": "1-02-406余苡菲-BANG BANG BANG",
+            "value": "1-2-406余苡菲-BANG BANG BANG-new.mp3",
+            "label": "1-2-406余苡菲-BANG BANG BANG-new",
             "autoPlay": false,
             "loop": "off"
           }
@@ -378,8 +378,8 @@
           "bgFilename": "bg_20261223_155336_26.png",
           "audio": {
             "source": "repo_audio",
-            "value": "1-08-202楊庭瑀-天后.m4a",
-            "label": "1-08-202楊庭瑀-天后",
+            "value": "1-8-202楊庭瑀-天后-new.mp3",
+            "label": "1-8-202楊庭瑀-天后-new",
             "autoPlay": false,
             "loop": "off"
           }
