@@ -1802,6 +1802,12 @@
       border-color: rgba(125, 211, 252, 0.45);
     }
 
+    .history-badge--cloud-motion {
+      background: rgba(16, 185, 129, 0.86);
+      color: #ecfdf5;
+      border-color: rgba(110, 231, 183, 0.5);
+    }
+
     .history-badge--warn {
       background: rgba(217, 119, 6, 0.86);
       color: #fffbeb;
@@ -1837,8 +1843,8 @@
 
     .motion-form-tabs {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
     }
 
     .bg-picker-badge-motion {
@@ -5415,6 +5421,8 @@
       const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac|aac|webm|opus)$/i;
       const CLOUD_AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|flac)$/i;
       const MAX_CLOUD_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB
+      const CLOUD_MOTION_EXT_REGEX = /\.(mp4|webm)$/i;
+      const MAX_CLOUD_MOTION_BYTES = 15 * 1024 * 1024; // 15 MB
       const FONT_EXT_REGEX = /\.(woff2|ttf|otf|woff)$/i;
       const MAX_CLOUD_FONT_BYTES = 20 * 1024 * 1024; // 20 MB
 
@@ -5960,10 +5968,17 @@
         savingBackdropMeta: false,
         motion: {
           localMounts: new Map(), // motionId -> { file, objectUrl, thumbDataUrl, name, size, mountToken }
+          cloudItems: [], // FR-19: metadata from GitHub motion/ directory [{ name, ext, size, sha, download_url }]
+          cloudLoaded: false,
+          cloudLoading: false,
+          cloudUploading: false,
+          cloudThumbMap: new Map(), // filename -> dataUrl preview captured on upload
+          pendingCloudUploadFile: null,
+          pendingCloudUploadThumb: '',
           pendingMountId: '',
           pendingMountForForm: false,
           activeId: '',
-          source: 'none', // 'none' | 'youtube_loop' | 'local_loop'
+          source: 'none', // 'none' | 'youtube_loop' | 'local_loop' | 'repo_motion'
           label: '',
           value: '',
           videoId: '',
@@ -5986,6 +6001,8 @@
           ytLoopPollId: null,
           stageLocalObjectUrl: null,
           stageLocalMountToken: '',
+          stageRepoFilename: '',
+          stageRepoFallbackUrl: '',
           playSeq: 0,
           formMode: '', // '' | 'new' | 'edit'
           editingId: '',
@@ -6616,7 +6633,28 @@
 
         const bgMap = new Map(state.historyItems.map((item) => [item.name, item]));
         const audioMap = new Map(state.music.cloudTracks.map((track) => [track.name, track]));
+        const cloudMotionMap = new Map((state.motion.cloudItems || []).map((item) => [item.name, item]));
         const seen = new Set();
+
+        const addMotionAsset = (mItem) => {
+          if (!mItem || mItem.source !== 'repo_motion' || !mItem.value) return;
+          const fname = mItem.value;
+          const token = `motion:${fname}`;
+          if (seen.has(token)) return;
+          seen.add(token);
+          const remote = cloudMotionMap.get(fname);
+          const key = buildOfflineMediaKey('motion', fname);
+          result.assets.push({
+            kind: 'motion',
+            filename: fname,
+            key,
+            sha: remote ? (remote.sha || '') : '',
+            size: remote ? (remote.size || 0) : 0,
+            download_url: remote ? remote.download_url : resolveRepoMotionUrl(fname),
+            label: `動態背板：${mItem.label || fname}`,
+            missingRemote: !remote && !resolveRepoMotionUrl(fname)
+          });
+        };
 
         project.cues.forEach((cue) => {
           if (!cue) return;
@@ -6649,6 +6687,8 @@
             if (mItem) {
               if (mItem.source === 'youtube_loop') {
                 result.youtubeCueCount += 1;
+              } else if (mItem.source === 'repo_motion') {
+                addMotionAsset(mItem);
               }
               if (mItem.fallbackBgFilename) {
                 addBgAsset(mItem.fallbackBgFilename);
@@ -6662,6 +6702,8 @@
             if (pmItem) {
               if (pmItem.source === 'youtube_loop') {
                 result.youtubeCueCount += 1;
+              } else if (pmItem.source === 'repo_motion') {
+                addMotionAsset(pmItem);
               }
               if (pmItem.fallbackBgFilename) {
                 addBgAsset(pmItem.fallbackBgFilename);
@@ -6961,10 +7003,11 @@
         updateOfflineCacheUI();
 
         try {
-          // Refresh bg/ and audio/ directory metadata silently if online so SHA diff is always up-to-date
+          // Refresh bg/, motion/, audio/ and fonts/ directory metadata silently if online so SHA diff is always up-to-date
           if (navigator.onLine !== false) {
             await Promise.all([
               fetchBgImagesList({ silent: true }),
+              fetchCloudMotionList({ silent: true }),
               fetchCloudAudioList({ silent: true }),
               fetchCloudFontsList({ silent: true })
             ]);
@@ -6983,6 +7026,7 @@
               motionBackdrops: serializeMotionBackdrops()
             }),
             saveOfflineMetaSnapshot('bg', state.historyItems),
+            saveOfflineMetaSnapshot('motion', state.motion.cloudItems),
             saveOfflineMetaSnapshot('audio', state.music.cloudTracks),
             saveOfflineMetaSnapshot('fonts', state.fonts.items)
           ]);
@@ -9368,10 +9412,13 @@
 
       function normalizeMotionBackdropItem(raw, idx = 0) {
         if (!raw || typeof raw !== 'object') return null;
-        const source = raw.source === 'local_loop' ? 'local_loop' : 'youtube_loop';
+        const source = raw.source === 'local_loop'
+          ? 'local_loop'
+          : (raw.source === 'repo_motion' ? 'repo_motion' : 'youtube_loop');
         const id = typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : generateMotionBackdropId();
         let value = typeof raw.value === 'string' ? raw.value.trim() : '';
         let videoId = typeof raw.videoId === 'string' ? raw.videoId.trim() : '';
+        const sourceUrl = typeof raw.sourceUrl === 'string' ? raw.sourceUrl.trim() : '';
 
         if (source === 'youtube_loop') {
           const parsed = parseYouTubeInput(value || videoId);
@@ -9383,6 +9430,9 @@
           } else {
             return null;
           }
+        } else if (source === 'repo_motion') {
+          videoId = '';
+          if (!value) return null;
         } else {
           videoId = '';
         }
@@ -9390,13 +9440,15 @@
         const fallbackBgFilename = typeof raw.fallbackBgFilename === 'string' ? raw.fallbackBgFilename.trim() : '';
         const defaultLabel = source === 'local_loop'
           ? (value.replace(/\.[^.]+$/, '') || `本機動態背板 ${idx + 1}`)
-          : `YouTube 動態背板 ${idx + 1}`;
+          : (source === 'repo_motion'
+              ? (value.replace(/\.[^.]+$/, '') || `雲端動態背板 ${idx + 1}`)
+              : `YouTube 動態背板 ${idx + 1}`);
         const label = typeof raw.label === 'string' && raw.label.trim()
           ? raw.label.trim().slice(0, 60)
           : defaultLabel;
         const tags = normalizeTagsArray(raw.tags);
 
-        return {
+        const item = {
           id,
           label,
           source,
@@ -9405,6 +9457,8 @@
           fallbackBgFilename,
           tags
         };
+        if (sourceUrl) item.sourceUrl = sourceUrl;
+        return item;
       }
 
       function normalizeMotionBackdropsArray(rawArr) {
@@ -9421,15 +9475,216 @@
       }
 
       function serializeMotionBackdrops() {
-        return (state.motionBackdrops || []).map((item) => ({
-          id: item.id,
-          label: item.label,
-          source: item.source,
-          value: item.value || '',
-          videoId: item.source === 'youtube_loop' ? (item.videoId || '') : '',
-          fallbackBgFilename: item.fallbackBgFilename || '',
-          tags: normalizeTagsArray(item.tags)
-        }));
+        return (state.motionBackdrops || []).map((item) => {
+          const out = {
+            id: item.id,
+            label: item.label,
+            source: item.source,
+            value: item.value || '',
+            videoId: item.source === 'youtube_loop' ? (item.videoId || '') : '',
+            fallbackBgFilename: item.fallbackBgFilename || '',
+            tags: normalizeTagsArray(item.tags)
+          };
+          if (item.sourceUrl) {
+            out.sourceUrl = item.sourceUrl;
+          }
+          return out;
+        });
+      }
+
+      // FR-19: Cloud Motion Directory (motion/) API Helpers
+      function getCloudMotionFileEntry(filename) {
+        if (!filename) return null;
+        return (state.motion.cloudItems || []).find((entry) => entry && entry.name === filename) || null;
+      }
+
+      function resolveRepoMotionUrl(filename) {
+        if (!filename) return '';
+        const entry = getCloudMotionFileEntry(filename);
+        if (entry && entry.download_url) return entry.download_url;
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return `./motion/${encodeURIComponent(filename)}`;
+        }
+        return '';
+      }
+
+      async function fetchMotionDirectory(owner, repo, branch, token) {
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/motion?ref=${encodeURIComponent(branch)}`;
+        const headers = { 'Accept': 'application/vnd.github+json' };
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+        return fetch(endpoint, { method: 'GET', headers, cache: 'no-store' });
+      }
+
+      async function fetchCloudMotionList({ silent = true } = {}) {
+        const config = getConfig();
+        if (!config.owner || !config.repo) {
+          state.motion.cloudItems = [];
+          state.motion.cloudLoaded = true;
+          return { status: 'unconfigured', items: [] };
+        }
+
+        state.motion.cloudLoading = true;
+        try {
+          let response = await fetchMotionDirectory(config.owner, config.repo, config.branch, config.token);
+          if (response.status === 401 && config.token) {
+            response = await fetchMotionDirectory(config.owner, config.repo, config.branch, '');
+          }
+          if (response.status === 404) {
+            state.motion.cloudItems = [];
+            state.motion.cloudLoaded = true;
+            saveOfflineMetaSnapshot('motion', []);
+            return { status: 'empty', items: [] };
+          }
+          if (!response.ok) {
+            const cachedList = state.motion.cloudItems.length === 0 ? await loadOfflineMetaSnapshot('motion') : null;
+            if (Array.isArray(cachedList)) {
+              state.motion.cloudItems = cachedList;
+              state.motion.cloudLoaded = true;
+              return { status: 'offline_cache', items: cachedList };
+            }
+            return { status: 'error', items: [] };
+          }
+
+          const rawList = await response.json();
+          const items = (Array.isArray(rawList) ? rawList : [])
+            .filter((entry) => entry && entry.type === 'file' && CLOUD_MOTION_EXT_REGEX.test(entry.name || ''))
+            .map((entry) => {
+              const extMatch = (entry.name || '').match(/\.([a-z0-9]+)$/i);
+              return {
+                name: entry.name,
+                ext: extMatch ? extMatch[1].toUpperCase() : 'MP4',
+                size: entry.size || 0,
+                sha: entry.sha || '',
+                download_url: entry.download_url || ''
+              };
+            })
+            .sort((a, b) => b.name.localeCompare(a.name));
+
+          state.motion.cloudItems = items;
+          state.motion.cloudLoaded = true;
+          saveOfflineMetaSnapshot('motion', items);
+          return { status: 'ok', items };
+        } catch (_) {
+          const cachedList = state.motion.cloudItems.length === 0 ? await loadOfflineMetaSnapshot('motion') : null;
+          if (Array.isArray(cachedList)) {
+            state.motion.cloudItems = cachedList;
+            state.motion.cloudLoaded = true;
+            return { status: 'offline_cache', items: cachedList };
+          }
+          return { status: 'error', items: [] };
+        } finally {
+          state.motion.cloudLoading = false;
+          updateOfflineCacheUI();
+          if (state.isHistoryOpen) renderHistoryList();
+          if (state.isProjectsOpen) renderProjectsDrawer();
+        }
+      }
+
+      function buildCloudMotionFilename(originalName) {
+        const extMatch = String(originalName || '').match(/\.(mp4|webm)$/i);
+        const ext = extMatch ? extMatch[1].toLowerCase() : 'mp4';
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+        let candidate = `mbg_${stamp}.${ext}`;
+        let suffix = 1;
+        const existingLower = new Set((state.motion.cloudItems || []).map((f) => (f.name || '').toLowerCase()));
+        while (existingLower.has(candidate.toLowerCase())) {
+          candidate = `mbg_${stamp}_${String(suffix++).padStart(2, '0')}.${ext}`;
+        }
+        return candidate;
+      }
+
+      async function uploadCloudMotionFileToGitHub(file, filename) {
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          openSettingsModal('上傳雲端動態背板至 motion/ 前，請先填寫 GitHub 設定與 Token。');
+          return null;
+        }
+        const base64Content = await blobToBase64(file);
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/motion/${encodeURIComponent(filename)}`;
+        const response = await fetch(endpoint, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${config.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Upload motion backdrop: ${filename}`,
+            content: base64Content,
+            branch: config.branch
+          })
+        });
+        if (!response.ok) {
+          const errMsg = await extractGitHubErrorMessage(response);
+          throw new Error(`HTTP ${response.status}：${errMsg}`);
+        }
+        const data = await response.json().catch(() => ({}));
+        const content = data && data.content ? data.content : {};
+        return {
+          name: content.name || filename,
+          sha: content.sha || '',
+          size: content.size || file.size || 0,
+          download_url: content.download_url || ''
+        };
+      }
+
+      async function deleteCloudMotionFileFromGitHub(filename) {
+        if (!filename) return { ok: true, skipped: true };
+        const config = getConfig();
+        if (!config.owner || !config.repo || !config.token) {
+          return { ok: false, error: '缺少 GitHub Token' };
+        }
+        let sha = '';
+        const localEntry = getCloudMotionFileEntry(filename);
+        if (localEntry && localEntry.sha) {
+          sha = localEntry.sha;
+        } else {
+          try {
+            const checkUrl = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/motion/${encodeURIComponent(filename)}?ref=${encodeURIComponent(config.branch)}`;
+            const checkRes = await fetch(checkUrl, {
+              method: 'GET',
+              headers: {
+                'Authorization': `Bearer ${config.token}`,
+                'Accept': 'application/vnd.github+json'
+              },
+              cache: 'no-store'
+            });
+            if (checkRes.status === 404) {
+              return { ok: true, notFound: true };
+            }
+            if (checkRes.ok) {
+              const info = await checkRes.json();
+              sha = info && info.sha ? info.sha : '';
+            }
+          } catch (_) {}
+        }
+        if (!sha) {
+          return { ok: false, error: '無法取得雲端影片 SHA' };
+        }
+        const endpoint = `https://api.github.com/repos/${encodeURIComponent(config.owner)}/${encodeURIComponent(config.repo)}/contents/motion/${encodeURIComponent(filename)}`;
+        const delRes = await fetch(endpoint, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${config.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: `Delete motion backdrop file: ${filename}`,
+            sha,
+            branch: config.branch
+          })
+        });
+        if (!delRes.ok && delRes.status !== 404) {
+          const errMsg = await extractGitHubErrorMessage(delRes);
+          return { ok: false, error: `HTTP ${delRes.status}：${errMsg}` };
+        }
+        state.motion.cloudItems = (state.motion.cloudItems || []).filter((f) => f.name !== filename);
+        saveOfflineMetaSnapshot('motion', state.motion.cloudItems);
+        await deleteCachedMedia('motion', filename);
+        return { ok: true };
       }
 
       function getMotionBackdropById(motionId) {
@@ -9691,6 +9946,10 @@
           const bg = state.historyItems.find((i) => i.name === item.fallbackBgFilename);
           if (bg && bg.download_url) return bg.download_url;
         }
+        if (item.source === 'repo_motion' && item.value) {
+          const cachedThumb = state.motion.cloudThumbMap.get(item.value);
+          if (cachedThumb) return cachedThumb;
+        }
         if (item.source === 'youtube_loop' && item.videoId) {
           return `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
         }
@@ -9704,7 +9963,9 @@
         els.motionRemoteBadge.classList.toggle('is-visible', visible);
         els.motionRemoteBadge.setAttribute('aria-hidden', String(!visible));
         if (visible) {
-          const kindLabel = m.source === 'youtube_loop' ? 'YT 動態背板' : '循環動態背板';
+          const kindLabel = m.source === 'youtube_loop'
+            ? 'YT 動態背板'
+            : (m.source === 'repo_motion' ? '雲端動態背板' : '循環動態背板');
           const suffix = m.label ? ` · ${m.label}` : '';
           if (m.isPrewarmed && !m.isRevealed) {
             els.motionRemoteBadgeText.textContent = `${kindLabel}背景預熱待命中${suffix}`;
@@ -9746,6 +10007,8 @@
           state.motion.stageLocalObjectUrl = null;
         }
         state.motion.stageLocalMountToken = '';
+        state.motion.stageRepoFilename = '';
+        state.motion.stageRepoFallbackUrl = '';
       }
 
       function setStageMotionLayerVisible(visible) {
@@ -9757,8 +10020,9 @@
       }
 
       function setActiveStageMotionElement(mode) {
+        const isVideoMode = mode === 'local_loop' || mode === 'repo_motion';
         if (els.stageMotionVideo) {
-          els.stageMotionVideo.classList.toggle('is-active', mode === 'local_loop');
+          els.stageMotionVideo.classList.toggle('is-active', isVideoMode);
         }
         if (els.stageMotionYtWrap) {
           els.stageMotionYtWrap.classList.toggle('is-active', mode === 'youtube_loop');
@@ -9983,16 +10247,32 @@
         videoEl.loop = true;
 
         videoEl.addEventListener('playing', () => {
-          if (state.motion.source !== 'local_loop' || state.motion.isPausedByForegroundVideo) return;
+          if ((state.motion.source !== 'local_loop' && state.motion.source !== 'repo_motion') || state.motion.isPausedByForegroundVideo) return;
           if (!state.motion.isPrewarmed || state.motion.pendingReveal) {
             setStageMotionLayerVisible(true);
           }
         });
 
         videoEl.addEventListener('error', () => {
-          if (state.motion.source !== 'local_loop') return;
+          if (state.motion.source !== 'local_loop' && state.motion.source !== 'repo_motion') return;
+          // If an IndexedDB blob ObjectURL failed for repo_motion and we have a streaming fallback URL, retry once
+          if (state.motion.source === 'repo_motion' && state.motion.stageLocalObjectUrl && state.motion.stageRepoFallbackUrl) {
+            const fallbackUrl = state.motion.stageRepoFallbackUrl;
+            const prevBlobUrl = state.motion.stageLocalObjectUrl;
+            state.motion.stageRepoFallbackUrl = '';
+            state.motion.stageLocalObjectUrl = null;
+            try { URL.revokeObjectURL(prevBlobUrl); } catch (_) {}
+            videoEl.src = fallbackUrl;
+            if (!state.motion.isPrewarmed || state.motion.pendingReveal) {
+              const p = videoEl.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+            return;
+          }
           setStageMotionLayerVisible(false);
-          const msg = '本機循環動態影片解碼失敗，已維持靜態打底背板（建議轉檔為 MP4 H.264）';
+          const msg = state.motion.source === 'repo_motion'
+            ? '雲端動態背板影片載入失敗，已維持靜態打底背板'
+            : '本機循環動態影片解碼失敗，已維持靜態打底背板（建議轉檔為 MP4 H.264）';
           if (IS_STAGE_MODE) {
             emitStageMotionEventToController('error', { message: msg });
           } else {
@@ -10006,7 +10286,7 @@
         if (m.source === 'none' || !m.activeId) return;
         m.isPausedByForegroundVideo = true;
         clearMotionYouTubeTimers();
-        if (m.source === 'local_loop' && els.stageMotionVideo) {
+        if ((m.source === 'local_loop' || m.source === 'repo_motion') && els.stageMotionVideo) {
           try { els.stageMotionVideo.pause(); } catch (_) {}
         } else if (m.source === 'youtube_loop' && m.ytPlayer && m.ytReady) {
           try { m.ytPlayer.pauseVideo(); } catch (_) {}
@@ -10020,7 +10300,7 @@
         if (m.source === 'none' || !m.activeId) return;
         if (!IS_STAGE_MODE && m.isRemote && isStageWindowConnected()) return;
 
-        if (m.source === 'local_loop' && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
+        if ((m.source === 'local_loop' || m.source === 'repo_motion') && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
           els.stageMotionVideo.muted = true;
           els.stageMotionVideo.loop = true;
           const p = els.stageMotionVideo.play();
@@ -10071,7 +10351,7 @@
             window.clearTimeout(m.localPauseTimerId);
             m.localPauseTimerId = null;
           }
-          if (m.source === 'local_loop' && els.stageMotionVideo) {
+          if ((m.source === 'local_loop' || m.source === 'repo_motion') && els.stageMotionVideo) {
             const concealSeq = m.playSeq;
             m.localPauseTimerId = window.setTimeout(() => {
               m.localPauseTimerId = null;
@@ -10124,11 +10404,11 @@
             }
             return;
           }
-          if (sameLoaded && m.source === 'local_loop' && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
+          if (sameLoaded && (m.source === 'local_loop' || m.source === 'repo_motion') && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
             m.isPrewarmed = false;
             m.pendingReveal = true;
             m.isPausedByForegroundVideo = Boolean(state.video.isVisible);
-            setActiveStageMotionElement('local_loop');
+            setActiveStageMotionElement(m.source);
             const videoEl = els.stageMotionVideo;
             videoEl.muted = true;
             videoEl.loop = true;
@@ -10189,14 +10469,21 @@
             return;
           }
 
-          // FR-18 Fast-Path Reuse for local_loop: keep same loaded video src, fade out cleanly then pause at 0
-          if (isPrepare
-            && targetSource === 'local_loop'
-            && m.activeId === cmd.motionId
+          // FR-18 / FR-19 Fast-Path Reuse for local_loop & repo_motion: keep same loaded video src, fade out cleanly then pause at 0
+          const targetRepoFilename = cmd.motionFilename || cmd.value || '';
+          const canReuseLocalVideo = targetSource === 'local_loop'
             && m.source === 'local_loop'
+            && (!cmd.mountToken || cmd.mountToken === m.stageLocalMountToken);
+          const canReuseRepoVideo = targetSource === 'repo_motion'
+            && m.source === 'repo_motion'
+            && targetRepoFilename
+            && targetRepoFilename === m.stageRepoFilename;
+
+          if (isPrepare
+            && (canReuseLocalVideo || canReuseRepoVideo)
+            && m.activeId === cmd.motionId
             && els.stageMotionVideo
-            && els.stageMotionVideo.getAttribute('src')
-            && (!cmd.mountToken || cmd.mountToken === m.stageLocalMountToken)) {
+            && els.stageMotionVideo.getAttribute('src')) {
             m.isPrewarmed = true;
             m.pendingReveal = false;
             setStageMotionLayerVisible(false);
@@ -10271,6 +10558,80 @@
 
             videoEl.muted = true;
             videoEl.loop = true;
+            if (isPrepare) {
+              try {
+                videoEl.pause();
+                if (videoEl.readyState === 0) videoEl.load();
+              } catch (_) {}
+            } else if (!m.isPausedByForegroundVideo) {
+              const playPromise = videoEl.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                  if (seq !== state.motion.playSeq) return;
+                  setStageMotionLayerVisible(false);
+                });
+              }
+            }
+          } else if (m.source === 'repo_motion') {
+            if (m.ytPlayer && m.ytReady) {
+              try { m.ytPlayer.pauseVideo(); } catch (_) {}
+            }
+            setActiveStageMotionElement('repo_motion');
+            const videoEl = els.stageMotionVideo;
+            const filename = cmd.motionFilename || cmd.value || m.value || '';
+            if (!filename) {
+              setStageMotionLayerVisible(false);
+              return;
+            }
+            let expectedSha = cmd.motionSha || '';
+            if (!expectedSha) {
+              const cloudEntry = getCloudMotionFileEntry(filename);
+              if (cloudEntry && cloudEntry.sha) expectedSha = cloudEntry.sha;
+            }
+            const fallbackUrl = cmd.downloadUrl || resolveRepoMotionUrl(filename);
+
+            // FR-12 / FR-19: Offline-first IndexedDB Blob -> ObjectURL (revoke previous ObjectURL cleanly)
+            let resolvedSrc = '';
+            let isBlobUrl = false;
+            try {
+              const cached = await getCachedMediaRecord('motion', filename, {
+                expectedSha,
+                scope: cmd.repoScope || null
+              });
+              if (seq !== state.motion.playSeq) return;
+              if (cached && cached.blob) {
+                releaseStageMotionLocalUrl({ clearSrc: false });
+                resolvedSrc = URL.createObjectURL(cached.blob);
+                m.stageLocalObjectUrl = resolvedSrc;
+                isBlobUrl = true;
+              }
+            } catch (_) {}
+            if (seq !== state.motion.playSeq) {
+              if (isBlobUrl && resolvedSrc) {
+                try { URL.revokeObjectURL(resolvedSrc); } catch (_) {}
+                if (m.stageLocalObjectUrl === resolvedSrc) m.stageLocalObjectUrl = null;
+              }
+              return;
+            }
+
+            if (!resolvedSrc) {
+              releaseStageMotionLocalUrl({ clearSrc: false });
+              resolvedSrc = fallbackUrl;
+            }
+
+            if (!resolvedSrc) {
+              setStageMotionLayerVisible(false);
+              return;
+            }
+
+            m.stageRepoFilename = filename;
+            m.stageRepoFallbackUrl = isBlobUrl ? fallbackUrl : '';
+            videoEl.muted = true;
+            videoEl.loop = true;
+            if (videoEl.src !== resolvedSrc) {
+              videoEl.src = resolvedSrc;
+            }
+
             if (isPrepare) {
               try {
                 videoEl.pause();
@@ -10360,6 +10721,12 @@
             await displayBackdrop(mount.thumbDataUrl, { backdropName: '', preserveMotion: true, broadcast }).catch(() => {});
             return;
           }
+        } else if (item.source === 'repo_motion' && item.value) {
+          const cachedThumb = state.motion.cloudThumbMap.get(item.value);
+          if (cachedThumb) {
+            await displayBackdrop(cachedThumb, { backdropName: '', preserveMotion: true, broadcast }).catch(() => {});
+            return;
+          }
         } else if (item.source === 'youtube_loop' && item.videoId) {
           const ytThumb = `https://i.ytimg.com/vi/${encodeURIComponent(item.videoId)}/hqdefault.jpg`;
           await displayBackdrop(ytThumb, { backdropName: '', preserveMotion: true, broadcast }).catch(() => {});
@@ -10427,6 +10794,36 @@
         return Boolean(m.coexistCueId === state.projects.activeCueId && m.activeId && m.isRevealed);
       }
 
+      function buildMotionCommandPayload(item, action) {
+        const cfg = getConfig();
+        const cmd = {
+          action,
+          motionId: item.id,
+          source: item.source,
+          label: item.label,
+          value: item.value || '',
+          videoId: item.videoId || ''
+        };
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) return null;
+          state.motion.mountToken = mount.mountToken;
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        } else if (item.source === 'repo_motion') {
+          const cloudEntry = getCloudMotionFileEntry(item.value);
+          cmd.motionFilename = item.value || '';
+          cmd.motionSha = cloudEntry ? (cloudEntry.sha || '') : '';
+          cmd.downloadUrl = cloudEntry && cloudEntry.download_url
+            ? cloudEntry.download_url
+            : resolveRepoMotionUrl(item.value);
+          cmd.repoScope = (cfg.owner && cfg.repo)
+            ? { owner: cfg.owner, repo: cfg.repo, branch: cfg.branch || 'main' }
+            : null;
+        }
+        return cmd;
+      }
+
       function prepareMotionBackdropForCue(item, { cueId = '', broadcast = true } = {}) {
         if (!item) return false;
         const m = state.motion;
@@ -10454,21 +10851,8 @@
         m.coexistCueId = cueId || '';
         m.isPausedByForegroundVideo = false;
 
-        const cmd = {
-          action: 'prepare',
-          motionId: item.id,
-          source: item.source,
-          label: item.label,
-          value: item.value,
-          videoId: item.videoId || ''
-        };
-        if (item.source === 'local_loop') {
-          const mount = getLocalMotionMount(item.id);
-          if (!mount) return false;
-          m.mountToken = mount.mountToken;
-          cmd.file = mount.file;
-          cmd.mountToken = mount.mountToken;
-        }
+        const cmd = buildMotionCommandPayload(item, 'prepare');
+        if (!cmd) return false;
 
         if (broadcast) {
           sendControllerMotionCommand(cmd);
@@ -10505,21 +10889,8 @@
         m.coexistCueId = cueId || m.coexistCueId || state.projects.activeCueId || '';
         m.isPausedByForegroundVideo = false;
 
-        const cmd = {
-          action: 'reveal',
-          motionId: item.id,
-          source: item.source,
-          label: item.label,
-          value: item.value,
-          videoId: item.videoId || ''
-        };
-        if (item.source === 'local_loop') {
-          const mount = getLocalMotionMount(item.id);
-          if (!mount) return false;
-          m.mountToken = mount.mountToken;
-          cmd.file = mount.file;
-          cmd.mountToken = mount.mountToken;
-        }
+        const cmd = buildMotionCommandPayload(item, 'reveal');
+        if (!cmd) return false;
 
         if (broadcast) {
           sendControllerMotionCommand(cmd);
@@ -10596,21 +10967,8 @@
 
         await displayFallbackBackdropForMotion(item, { broadcast });
 
-        const cmd = {
-          action: 'start',
-          motionId: item.id,
-          source: item.source,
-          label: item.label,
-          value: item.value,
-          videoId: item.videoId || ''
-        };
-        if (item.source === 'local_loop') {
-          const mount = getLocalMotionMount(item.id);
-          if (!mount) return false;
-          m.mountToken = mount.mountToken;
-          cmd.file = mount.file;
-          cmd.mountToken = mount.mountToken;
-        }
+        const cmd = buildMotionCommandPayload(item, 'start');
+        if (!cmd) return false;
 
         if (broadcast) {
           sendControllerMotionCommand(cmd);
@@ -10650,22 +11008,17 @@
         m.isRemote = true;
         updateMotionRemoteBadgeUI();
 
-        const cmd = {
-          type: 'MOTION_CMD',
-          action: (m.isPrewarmed && !m.isRevealed) ? 'prepare' : 'start',
-          motionId: m.activeId,
+        const item = getMotionBackdropById(m.activeId) || {
+          id: m.activeId,
           source: m.source,
           label: m.label,
           value: m.value,
           videoId: m.videoId || ''
         };
-        if (m.source === 'local_loop') {
-          const mount = getLocalMotionMount(m.activeId);
-          if (!mount) return;
-          cmd.file = mount.file;
-          cmd.mountToken = mount.mountToken;
-        }
-        sendStageMessage(cmd);
+        const action = (m.isPrewarmed && !m.isRevealed) ? 'prepare' : 'start';
+        const payload = buildMotionCommandPayload(item, action);
+        if (!payload) return;
+        sendStageMessage(Object.assign({ type: 'MOTION_CMD' }, payload));
       }
 
       function handleStageWindowDisconnectedDuringMotion() {
@@ -11957,15 +12310,21 @@
         state.editingBackdropName = '';
         state.motion.formMode = 'new';
         state.motion.editingId = '';
+        state.motion.pendingCloudUploadFile = null;
+        state.motion.pendingCloudUploadThumb = '';
         state.motion.formDraft = {
           id: generateMotionBackdropId(),
           label: '',
-          source: 'youtube_loop',
+          source: 'repo_motion',
           value: '',
           videoId: '',
+          sourceUrl: '',
           fallbackBgFilename: '',
           tags: []
         };
+        if (!state.motion.cloudLoaded) {
+          fetchCloudMotionList({ silent: true });
+        }
         renderHistoryList();
         els.historyList.scrollTop = 0;
       }
@@ -11976,12 +12335,15 @@
         state.editingBackdropName = '';
         state.motion.formMode = 'edit';
         state.motion.editingId = item.id;
+        state.motion.pendingCloudUploadFile = null;
+        state.motion.pendingCloudUploadThumb = '';
         state.motion.formDraft = {
           id: item.id,
           label: item.label || '',
           source: item.source || 'youtube_loop',
           value: item.value || '',
           videoId: item.videoId || '',
+          sourceUrl: item.sourceUrl || '',
           fallbackBgFilename: item.fallbackBgFilename || '',
           tags: [...normalizeTagsArray(item.tags)]
         };
@@ -11993,6 +12355,8 @@
         state.motion.formMode = '';
         state.motion.editingId = '';
         state.motion.formDraft = null;
+        state.motion.pendingCloudUploadFile = null;
+        state.motion.pendingCloudUploadThumb = '';
       }
 
       function createMotionBackdropFormElement() {
@@ -12009,24 +12373,28 @@
         headTitle.textContent = isEdit ? '編輯動態背板收藏' : '收藏動態背板（靜音循環 · 可搭配音樂）';
         box.appendChild(headTitle);
 
-        // Source Tabs (YouTube Loop vs Local Loop)
+        // Source Tabs (Cloud Motion motion/ vs YouTube Loop vs Local Loop)
         const srcTabs = document.createElement('div');
         srcTabs.className = 'motion-form-tabs';
         [
-          { key: 'youtube_loop', label: 'YouTube 靜音循環' },
-          { key: 'local_loop', label: '本機循環影片 (MP4)' }
+          { key: 'repo_motion', label: '雲端循環 (motion/)' },
+          { key: 'youtube_loop', label: 'YouTube 循環' },
+          { key: 'local_loop', label: '本機循環 (MP4)' }
         ].forEach((s) => {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `music-tab-btn${draft.source === s.key ? ' is-active' : ''}`;
           btn.style.minHeight = 'calc(30px * var(--drawer-scale, 1))';
-          btn.style.fontSize = 'calc(11.5px * var(--drawer-scale, 1))';
+          btn.style.fontSize = 'calc(11px * var(--drawer-scale, 1))';
+          btn.style.padding = '0 6px';
           btn.textContent = s.label;
           btn.addEventListener('click', () => {
             if (draft.source === s.key) return;
             draft.source = s.key;
             draft.value = '';
             draft.videoId = '';
+            state.motion.pendingCloudUploadFile = null;
+            state.motion.pendingCloudUploadThumb = '';
             renderHistoryList();
           });
           srcTabs.appendChild(btn);
@@ -12045,7 +12413,108 @@
           draft.label = e.target.value;
         });
 
-        if (draft.source === 'youtube_loop') {
+        if (draft.source === 'repo_motion') {
+          const repoWrap = document.createElement('div');
+          const pendingFile = state.motion.pendingCloudUploadFile;
+          const existingCloudEntry = draft.value ? getCloudMotionFileEntry(draft.value) : null;
+
+          const uploadBox = document.createElement('div');
+          uploadBox.className = 'cue-local-video-box';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'cue-local-video-row';
+
+          const metaText = document.createElement('div');
+          metaText.className = `cue-local-video-meta${(pendingFile || draft.value) ? ' is-ready' : ''}`;
+          if (pendingFile) {
+            metaText.textContent = `待上傳：${pendingFile.name}（${formatFileSize(pendingFile.size)}）`;
+          } else if (draft.value) {
+            const sizeStr = existingCloudEntry && existingCloudEntry.size ? `（${formatFileSize(existingCloudEntry.size)}）` : '';
+            metaText.textContent = `已連結雲端檔：motion/${draft.value}${sizeStr}`;
+          } else {
+            metaText.textContent = '上傳至 GitHub motion/（單檔上限 15 MB，推薦 15–30 秒無音軌 MP4/WebM，跨裝置無廣告＋支援離線預載）。';
+          }
+
+          const hiddenFileInput = document.createElement('input');
+          hiddenFileInput.type = 'file';
+          hiddenFileInput.accept = '.mp4,.webm,video/mp4,video/webm';
+          hiddenFileInput.style.display = 'none';
+          hiddenFileInput.addEventListener('change', (ev) => {
+            const file = ev.target && ev.target.files ? ev.target.files[0] : null;
+            ev.target.value = '';
+            if (!file) return;
+            if (!CLOUD_MOTION_EXT_REGEX.test(file.name || '')) {
+              showToast('雲端動態背板僅支援 .mp4 或 .webm 格式', 'warning', { duration: 4000 });
+              return;
+            }
+            if (file.size > MAX_CLOUD_MOTION_BYTES) {
+              showToast(
+                `影片檔超過 15 MB 上限（目前 ${formatMB(file.size)}），建議縮短至 15–30 秒並壓縮為 1080p 無音軌 MP4（約 5–8 MB）再上傳`,
+                'warning',
+                { duration: 6000 }
+              );
+              return;
+            }
+            state.motion.pendingCloudUploadFile = file;
+            state.motion.pendingCloudUploadThumb = '';
+            if (!draft.label.trim()) {
+              draft.label = file.name.replace(/\.[^.]+$/, '').slice(0, 60);
+            }
+            captureVideoThumbnailDataUrl(file).then((dataUrl) => {
+              if (state.motion.pendingCloudUploadFile === file && dataUrl) {
+                state.motion.pendingCloudUploadThumb = dataUrl;
+              }
+            }).catch(() => {});
+            renderHistoryList();
+          });
+
+          const pickBtn = document.createElement('button');
+          pickBtn.type = 'button';
+          pickBtn.className = 'music-mini-btn music-mini-btn--primary';
+          pickBtn.textContent = pendingFile ? '重選影片' : (draft.value ? '更換並上傳' : '📤 選擇 MP4/WebM');
+          pickBtn.disabled = state.motion.cloudUploading || state.savingBackdropMeta;
+          pickBtn.addEventListener('click', () => hiddenFileInput.click());
+
+          topRow.appendChild(metaText);
+          topRow.appendChild(pickBtn);
+          uploadBox.appendChild(topRow);
+          uploadBox.appendChild(hiddenFileInput);
+          repoWrap.appendChild(uploadBox);
+
+          // Optional selector for already-uploaded files inside motion/ (e.g. pushed via local script)
+          if ((state.motion.cloudItems || []).length > 0 && !pendingFile) {
+            const existLbl = document.createElement('div');
+            existLbl.className = 'cue-field-label';
+            existLbl.style.marginTop = '6px';
+            existLbl.textContent = '或直接選取 motion/ 內既有雲端檔案';
+            const existSel = document.createElement('select');
+            existSel.className = 'projects-select';
+            existSel.style.width = '100%';
+            const emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = '（選擇上方新檔上傳，或選取下方雲端檔）';
+            existSel.appendChild(emptyOpt);
+            state.motion.cloudItems.forEach((f) => {
+              const opt = document.createElement('option');
+              opt.value = f.name;
+              opt.textContent = `${f.name}（${formatFileSize(f.size)}）`;
+              if (draft.value === f.name) opt.selected = true;
+              existSel.appendChild(opt);
+            });
+            existSel.addEventListener('change', (ev) => {
+              draft.value = ev.target.value;
+              if (draft.value && !draft.label.trim()) {
+                draft.label = draft.value.replace(/\.[^.]+$/, '').slice(0, 60);
+                labelInput.value = draft.label;
+              }
+              renderHistoryList();
+            });
+            repoWrap.appendChild(existLbl);
+            repoWrap.appendChild(existSel);
+          }
+
+          box.appendChild(repoWrap);
+        } else if (draft.source === 'youtube_loop') {
           const ytWrap = document.createElement('div');
           const ytLbl = document.createElement('div');
           ytLbl.className = 'cue-field-label';
@@ -12250,13 +12719,63 @@
 
         box.addEventListener('submit', async (e) => {
           e.preventDefault();
-          if (state.savingBackdropMeta) return;
+          if (state.savingBackdropMeta || state.motion.cloudUploading) return;
 
           let finalValue = (draft.value || '').trim();
           let finalVideoId = '';
           let finalLabel = (draft.label || '').trim().slice(0, 60);
+          let uploadedThumb = '';
 
-          if (draft.source === 'youtube_loop') {
+          if (draft.source === 'repo_motion') {
+            const pendingFile = state.motion.pendingCloudUploadFile;
+            if (pendingFile) {
+              if (!CLOUD_MOTION_EXT_REGEX.test(pendingFile.name || '')) {
+                showToast('雲端動態背板僅支援 .mp4 或 .webm 格式', 'warning', { duration: 4000 });
+                return;
+              }
+              if (pendingFile.size > MAX_CLOUD_MOTION_BYTES) {
+                showToast(`影片檔超過 15 MB 上限（目前 ${formatMB(pendingFile.size)}）`, 'warning', { duration: 5500 });
+                return;
+              }
+              const targetFilename = buildCloudMotionFilename(pendingFile.name);
+              state.motion.cloudUploading = true;
+              renderHistoryList();
+              const uploadToast = showToast(`正在上傳雲端動態背板至 motion/${targetFilename}...`, 'loading', { sticky: true });
+              try {
+                const uploaded = await uploadCloudMotionFileToGitHub(pendingFile, targetFilename);
+                uploadToast.dismiss();
+                if (!uploaded) {
+                  state.motion.cloudUploading = false;
+                  renderHistoryList();
+                  return;
+                }
+                finalValue = uploaded.name || targetFilename;
+                uploadedThumb = state.motion.pendingCloudUploadThumb || '';
+                if (!uploadedThumb) {
+                  uploadedThumb = await captureVideoThumbnailDataUrl(pendingFile).catch(() => '');
+                }
+                if (uploadedThumb) {
+                  state.motion.cloudThumbMap.set(finalValue, uploadedThumb);
+                }
+                await fetchCloudMotionList({ silent: true });
+              } catch (err) {
+                uploadToast.dismiss();
+                state.motion.cloudUploading = false;
+                renderHistoryList();
+                showToast(`雲端動態背板上傳失敗：${err.message || '網路異常'}`, 'error', { duration: 6000 });
+                return;
+              } finally {
+                state.motion.cloudUploading = false;
+              }
+            }
+            if (!finalValue) {
+              showToast('請選擇要上傳至 motion/ 的 MP4/WebM 影片檔，或選取既有雲端檔', 'warning', { duration: 3600 });
+              return;
+            }
+            if (!finalLabel) {
+              finalLabel = (finalValue.replace(/\.[^.]+$/, '') || '雲端動態背板').slice(0, 60);
+            }
+          } else if (draft.source === 'youtube_loop') {
             const parsed = parseYouTubeInput(finalValue);
             if (!parsed || !parsed.videoId) {
               showToast('請輸入有效的 YouTube 單支影片網址', 'warning', { duration: 3200 });
@@ -12282,6 +12801,7 @@
             source: draft.source,
             value: finalValue,
             videoId: finalVideoId,
+            sourceUrl: draft.sourceUrl || '',
             fallbackBgFilename: draft.fallbackBgFilename || '',
             tags: normalizeTagsArray(tagsInput.value)
           }, state.motionBackdrops.length);
@@ -12372,6 +12892,19 @@
           return;
         }
 
+        // FR-19: For repo_motion, also delete the cloud file under motion/ (unless another collection item still references it) & purge local cache
+        if (item.source === 'repo_motion' && item.value) {
+          const stillReferenced = state.motionBackdrops.some((x) => x.source === 'repo_motion' && x.value === item.value);
+          if (!stillReferenced) {
+            const delFileRes = await deleteCloudMotionFileFromGitHub(item.value);
+            if (!delFileRes.ok) {
+              showToast(`已移除清單項目，但雲端 motion/${item.value} 刪除失敗：${delFileRes.error || '請手動檢查'}`, 'warning', { duration: 5000 });
+            } else {
+              state.motion.cloudThumbMap.delete(item.value);
+            }
+          }
+        }
+
         if (state.motion.activeId === item.id) {
           stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
         }
@@ -12381,6 +12914,7 @@
         }
         updateHistoryCountBadge();
         updateLocalVideoControlCard();
+        updateOfflineCacheUI();
         renderHistoryList();
         if (state.isProjectsOpen) renderProjectsDrawer();
       }
@@ -12389,7 +12923,10 @@
         const isActive = state.motion.activeId === item.id;
         const isConfirming = state.motion.confirmDeleteId === item.id;
         const isLocal = item.source === 'local_loop';
+        const isRepoMotion = item.source === 'repo_motion';
         const mount = isLocal ? getLocalMotionMount(item.id) : null;
+        const cloudEntry = isRepoMotion ? getCloudMotionFileEntry(item.value) : null;
+        const isRepoCached = isRepoMotion && isMediaCached('motion', item.value, cloudEntry ? cloudEntry.sha : '');
         const thumbUrl = getMotionBackdropThumbUrl(item);
 
         const card = document.createElement('div');
@@ -12409,6 +12946,22 @@
           thumb.loading = 'lazy';
           thumb.decoding = 'async';
           thumbWrap.appendChild(thumb);
+        } else if (isRepoMotion && item.value) {
+          const videoSrc = resolveRepoMotionUrl(item.value);
+          if (videoSrc) {
+            const vThumb = document.createElement('video');
+            vThumb.className = 'history-thumb';
+            vThumb.muted = true;
+            vThumb.playsInline = true;
+            vThumb.preload = 'metadata';
+            vThumb.src = `${videoSrc}#t=0.1`;
+            thumbWrap.appendChild(vThumb);
+          } else {
+            const ph = document.createElement('div');
+            ph.className = 'motion-thumb-placeholder';
+            ph.innerHTML = `<div style="font-size:18px;line-height:1;">☁️</div><div>雲端無廣告動態</div>`;
+            thumbWrap.appendChild(ph);
+          }
         } else {
           const ph = document.createElement('div');
           ph.className = 'motion-thumb-placeholder';
@@ -12425,14 +12978,20 @@
           badges.appendChild(activeBadge);
         }
         const typeBadge = document.createElement('span');
-        typeBadge.className = 'history-badge history-badge--motion';
-        typeBadge.textContent = isLocal ? '本機動態' : 'YT 動態';
+        typeBadge.className = `history-badge ${isRepoMotion ? 'history-badge--cloud-motion' : 'history-badge--motion'}`;
+        typeBadge.textContent = isRepoMotion ? '雲端動態' : (isLocal ? '本機動態' : 'YT 動態');
         badges.appendChild(typeBadge);
         if (isLocal) {
           const statusBadge = document.createElement('span');
           statusBadge.className = `history-badge ${mount ? 'history-badge--ready' : 'history-badge--warn'}`;
           statusBadge.textContent = mount ? '已就緒' : '未掛載';
           badges.appendChild(statusBadge);
+        } else if (isRepoMotion && isRepoCached) {
+          const offlineBadge = document.createElement('span');
+          offlineBadge.className = 'history-badge history-badge--ready';
+          offlineBadge.textContent = '已離線';
+          offlineBadge.title = '已寫入本機 IndexedDB，斷網可零延遲無廣告循環播放';
+          badges.appendChild(offlineBadge);
         }
         thumbWrap.appendChild(badges);
 
@@ -12485,14 +13044,19 @@
 
         const subEl = document.createElement('div');
         subEl.className = 'history-sub';
-        if (isLocal) {
+        if (isRepoMotion) {
+          const sizeTxt = cloudEntry && cloudEntry.size ? ` · ${formatFileSize(cloudEntry.size)}` : '';
+          subEl.textContent = `雲端無廣告 · ${item.value}${sizeTxt}`;
+        } else if (isLocal) {
           subEl.textContent = mount
             ? `${mount.name} · ${formatFileSize(mount.size)}`
             : (item.value ? `未掛載 · ${item.value}` : '未掛載本機影片檔');
         } else {
           subEl.textContent = `YouTube 靜音循環 · ${item.videoId}`;
         }
-        subEl.title = subEl.textContent;
+        subEl.title = (isRepoMotion && item.sourceUrl)
+          ? `${subEl.textContent}\n來源參考：${item.sourceUrl}`
+          : subEl.textContent;
 
         info.appendChild(titleEl);
         info.appendChild(subEl);
@@ -17660,13 +18224,18 @@
           }
           const badge = document.createElement('span');
           badge.className = 'bg-picker-badge-motion';
-          badge.textContent = mItem.source === 'local_loop' ? '本機動態' : 'YT 動態';
+          badge.textContent = mItem.source === 'repo_motion'
+            ? '雲端動態'
+            : (mItem.source === 'local_loop' ? '本機動態' : 'YT 動態');
           thumbDiv.appendChild(badge);
 
           const capDiv = document.createElement('div');
           capDiv.className = 'bg-picker-caption';
           capDiv.textContent = mItem.label;
-          capDiv.title = `${mItem.label}（${mItem.source === 'local_loop' ? '本機循環影片' : 'YouTube 靜音循環'}）`;
+          const motionKindDesc = mItem.source === 'repo_motion'
+            ? '雲端無廣告動態背板'
+            : (mItem.source === 'local_loop' ? '本機循環影片' : 'YouTube 靜音循環');
+          capDiv.title = `${mItem.label}（${motionKindDesc}）`;
 
           itemBtn.appendChild(thumbDiv);
           itemBtn.appendChild(capDiv);
@@ -17763,7 +18332,9 @@
           state.motionBackdrops.forEach((mItem) => {
             const opt = document.createElement('option');
             opt.value = mItem.id;
-            const srcTag = mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環';
+            const srcTag = mItem.source === 'repo_motion'
+              ? '雲端無廣告'
+              : (mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環');
             opt.textContent = `單步指定：${mItem.label}（${srcTag}）`;
             coexistSelect.appendChild(opt);
           });
@@ -18964,7 +19535,9 @@
         state.motionBackdrops.forEach((mItem) => {
           const opt = document.createElement('option');
           opt.value = mItem.id;
-          const srcTag = mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環';
+          const srcTag = mItem.source === 'repo_motion'
+            ? '雲端無廣告'
+            : (mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環');
           opt.textContent = `🎬 ${mItem.label}（${srcTag}）`;
           coexistProjSelect.appendChild(opt);
         });
@@ -19209,13 +19782,19 @@
           titleRow.appendChild(tag);
         }
 
-        // FR-12 / FR-14 / FR-18 Lightweight Offline-Ready / Video Mount / Online-Required Indicator
+        // FR-12 / FR-14 / FR-18 / FR-19 Lightweight Offline-Ready / Video Mount / Online-Required Indicator
         const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
         const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
         const cueAudioSource = cue.audio ? cue.audio.source : 'none';
         const hasCloudAudio = cueAudioSource === 'repo_audio' && Boolean(cue.audio.value);
         const cueAudioTrack = hasCloudAudio ? cloudAudioMap.get(cue.audio.value) : null;
         const audioCached = !hasCloudAudio || isMediaCached('audio', cue.audio.value, cueAudioTrack ? cueAudioTrack.sha : '');
+        const activeRepoMotionItem = (motionBgItem && motionBgItem.source === 'repo_motion')
+          ? motionBgItem
+          : ((performMotionItem && performMotionItem.source === 'repo_motion') ? performMotionItem : null);
+        const hasCloudMotion = Boolean(activeRepoMotionItem && activeRepoMotionItem.value);
+        const cloudMotionEntry = hasCloudMotion ? getCloudMotionFileEntry(activeRepoMotionItem.value) : null;
+        const motionCached = !hasCloudMotion || isMediaCached('motion', activeRepoMotionItem.value, cloudMotionEntry ? cloudMotionEntry.sha : '');
 
         if (isLocalVideoCue) {
           const vBadge = document.createElement('span');
@@ -19250,10 +19829,10 @@
           ytBadge.title = 'YouTube 內容受平台限制無法離線快取，現場播放仍需保持網路連線';
           ytBadge.textContent = '需連網';
           titleRow.appendChild(ytBadge);
-        } else if ((hasCloudBg || hasCloudAudio) && bgCached && audioCached) {
+        } else if ((hasCloudBg || hasCloudAudio || hasCloudMotion) && bgCached && audioCached && motionCached) {
           const readyBadge = document.createElement('span');
           readyBadge.className = 'offline-ready-badge';
-          readyBadge.title = '此步驟之背板與雲端音檔皆已寫入本機 IndexedDB，斷網可零延遲執行';
+          readyBadge.title = '此步驟之背板、雲端動態背板與雲端音檔皆已寫入本機 IndexedDB，斷網可零延遲執行';
           readyBadge.innerHTML = '<span class="offline-ready-dot" aria-hidden="true"></span>離線';
           titleRow.appendChild(readyBadge);
         }
@@ -20160,7 +20739,9 @@
           loadDefaultBackdrop();
         }
         fetchBgImagesList({ silent: false });
+        fetchCloudMotionList({ silent: true });
         fetchCloudAudioList({ silent: true });
+        fetchCloudFontsList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });
         loadCloudMusicPlaylist({ silent: true, onlyIfLocalEmpty: true });
         refreshOfflineCacheIndex();
@@ -20368,9 +20949,9 @@
         // 1. Resolve current backdrop (Motion Backdrop OR Static Backdrop)
         if (state.motion.activeId && state.motion.source !== 'none') {
           const mItem = getMotionBackdropById(state.motion.activeId);
-          if (mItem && mItem.source === 'youtube_loop') {
+          if (mItem && (mItem.source === 'youtube_loop' || mItem.source === 'repo_motion')) {
             params.set('mbg', mItem.id);
-            bgLabel = `${mItem.label}（動態）`;
+            bgLabel = `${mItem.label}（${mItem.source === 'repo_motion' ? '雲端動態' : '動態'}）`;
           } else {
             warnings.push('本機循環動態影片無法透過網址傳給他機，已改用靜態打底圖');
             if (mItem && mItem.fallbackBgFilename && mItem.fallbackBgFilename !== DEFAULT_BACKDROP_NAME) {
@@ -20761,6 +21342,7 @@
       async function bootstrapShareMode(params) {
         await Promise.all([
           fetchBgImagesList({ silent: true }),
+          fetchCloudMotionList({ silent: true }),
           fetchCloudAudioList({ silent: true }),
           fetchCloudFontsList({ silent: true }),
           fetchProjectsFromGitHub({ silent: true })
@@ -20813,7 +21395,7 @@
 
         if (params.mbg) {
           const mItem = getMotionBackdropById(params.mbg);
-          if (mItem && mItem.source === 'youtube_loop') {
+          if (mItem && (mItem.source === 'youtube_loop' || mItem.source === 'repo_motion')) {
             sceneBgLabel = mItem.label;
             await activateMotionBackdrop(mItem, { notify: false });
           } else {
@@ -21265,6 +21847,7 @@
         els.closeHistoryBtn.addEventListener('click', closeHistoryDrawer);
         els.refreshHistoryBtn.addEventListener('click', () => {
           fetchBgImagesList({ silent: false });
+          fetchCloudMotionList({ silent: true });
           if (!state.projects.isDirty) {
             fetchProjectsFromGitHub({ silent: true });
           }
@@ -21294,6 +21877,7 @@
           }
           fetchProjectsFromGitHub({ silent: false });
           fetchBgImagesList({ silent: true });
+          fetchCloudMotionList({ silent: true });
           fetchCloudAudioList({ silent: true });
           fetchCloudFontsList({ silent: true });
         });
@@ -21740,6 +22324,7 @@
         resetCursorIdleTimer();
         loadDefaultBackdrop();
         fetchBgImagesList({ silent: true });
+        fetchCloudMotionList({ silent: true });
         fetchCloudAudioList({ silent: true });
         fetchCloudFontsList({ silent: true });
         fetchProjectsFromGitHub({ silent: true });

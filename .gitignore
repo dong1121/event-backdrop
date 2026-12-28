@@ -1,5 +1,8 @@
 # Local workspace / helper files (not deployed)
 start-gemini.bat
+add_yt_motion.py
+一鍵轉YT動態背板.bat
+__pycache__/
 活動背板網頁_規格書.md
 .DS_Store
 Thumbs.db
