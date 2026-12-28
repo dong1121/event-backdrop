@@ -9451,6 +9451,63 @@
         return matched;
       }
 
+      // FR-18: Inline YouTube Motion Backdrop Quick-Add (reuses existing videoId if already saved)
+      function addOrReuseYouTubeMotionBackdrop(rawUrl, rawLabel = '') {
+        const parsed = parseYouTubeInput((rawUrl || '').trim());
+        if (!parsed || !parsed.videoId) {
+          showToast('請貼上有效的 YouTube 單支影片網址（不支援純播放清單連結）', 'warning', { duration: 3600 });
+          return null;
+        }
+        const videoId = parsed.videoId;
+        const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        const customLabel = (rawLabel || '').trim().slice(0, 60);
+
+        const existing = (state.motionBackdrops || []).find(
+          (item) => item && item.source === 'youtube_loop' && item.videoId === videoId
+        );
+        if (existing) {
+          if (customLabel && customLabel !== existing.label) {
+            existing.label = customLabel;
+            markProjectsDirty(true);
+          }
+          return { item: existing, reused: true };
+        }
+
+        const newItem = normalizeMotionBackdropItem({
+          id: generateMotionBackdropId(),
+          label: customLabel || `YouTube 動態背板 (${videoId})`,
+          source: 'youtube_loop',
+          value: canonicalUrl,
+          videoId,
+          fallbackBgFilename: '',
+          tags: []
+        }, state.motionBackdrops.length);
+
+        if (!newItem) {
+          showToast('無法解析此 YouTube 影片網址', 'warning', { duration: 3200 });
+          return null;
+        }
+
+        state.motionBackdrops.unshift(newItem);
+        markProjectsDirty(true);
+
+        if (!customLabel) {
+          fetchYouTubeOEmbedTitle(canonicalUrl).then((fetchedTitle) => {
+            if (!fetchedTitle) return;
+            const target = getMotionBackdropById(newItem.id);
+            if (!target) return;
+            if (target.label === `YouTube 動態背板 (${videoId})`) {
+              target.label = fetchedTitle.slice(0, 60);
+              if (state.isProjectsOpen) renderProjectsDrawer();
+              if (state.isHistoryOpen) renderHistoryList();
+            }
+          }).catch(() => {});
+        }
+
+        if (state.isHistoryOpen) renderHistoryList();
+        return { item: newItem, reused: false };
+      }
+
       function getLocalMotionMount(motionId) {
         if (!motionId) return null;
         return state.motion.localMounts.get(motionId) || null;
@@ -17669,7 +17726,14 @@
 
         // 2.2. FR-18 Coexistence Performance Motion Backdrop (Static Intro -> Start Performance Motion + Music)
         const isDraftVideoMode = Boolean(draft.video && draft.video.source && draft.video.source !== 'none');
-        if (!draft.motionBgId && !isDraftVideoMode) {
+        if (draft.motionBgId && !isDraftVideoMode) {
+          const motionGuardNote = document.createElement('div');
+          motionGuardNote.className = 'projects-sub-hint';
+          motionGuardNote.style.margin = '4px 0 0 0';
+          motionGuardNote.style.color = '#93c5fd';
+          motionGuardNote.textContent = 'ℹ 上方已設為「直接播放動態背板」，系統已自動禁止疊加第二層動態背板（不可動態＋動態）。若要「先靜態、表演切動態」，請於上方改選靜態圖或「沿用前一張」。';
+          box.appendChild(motionGuardNote);
+        } else if (!draft.motionBgId && !isDraftVideoMode) {
           const activeProjSettings = getActiveProjectSettings();
           const projDefaultMotionId = activeProjSettings.performMotionBgId || '';
           const projDefaultMotionItem = projDefaultMotionId ? getMotionBackdropById(projDefaultMotionId) : null;
@@ -17687,8 +17751,8 @@
           const optInherit = document.createElement('option');
           optInherit.value = '';
           optInherit.textContent = projDefaultMotionItem
-            ? `跟隨專案預設（${projDefaultMotionItem.label}）`
-            : '跟隨專案預設（目前未啟用）';
+            ? `跟隨專案統一動態（${projDefaultMotionItem.label}）`
+            : '跟隨專案統一動態（目前未啟用）';
           coexistSelect.appendChild(optInherit);
 
           const optNone = document.createElement('option');
@@ -17718,6 +17782,50 @@
           });
           coexistWrap.appendChild(coexistSelect);
 
+          // Inline YouTube URL quick-add for per-cue independent motion backdrop
+          const cueYtRow = document.createElement('div');
+          cueYtRow.style.display = 'flex';
+          cueYtRow.style.gap = '6px';
+          cueYtRow.style.marginTop = '6px';
+          cueYtRow.style.alignItems = 'center';
+
+          const cueYtInput = document.createElement('input');
+          cueYtInput.type = 'url';
+          cueYtInput.className = 'music-input';
+          cueYtInput.style.flex = '1';
+          cueYtInput.placeholder = '或直接貼上此步驟專屬 YouTube 影片網址...';
+
+          const cueYtApplyBtn = document.createElement('button');
+          cueYtApplyBtn.type = 'button';
+          cueYtApplyBtn.className = 'music-mini-btn music-mini-btn--primary';
+          cueYtApplyBtn.textContent = '＋ 套用 YT';
+          cueYtApplyBtn.title = '自動加入動態背板收藏並指定給此步驟使用';
+
+          const handleApplyCueYt = () => {
+            const res = addOrReuseYouTubeMotionBackdrop(cueYtInput.value);
+            if (!res) return;
+            draft.performMotionBg = res.item.id;
+            cueYtInput.value = '';
+            renderProjectsDrawer();
+            showToast(
+              res.reused
+                ? `已套用既有動態背板「${res.item.label}」至此步驟`
+                : `已新增並指定此步驟動態背板「${res.item.label}」（請記得儲存步驟與雲端）`,
+              'success',
+              { duration: 3000 }
+            );
+          };
+          cueYtApplyBtn.addEventListener('click', handleApplyCueYt);
+          cueYtInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              handleApplyCueYt();
+            }
+          });
+          cueYtRow.appendChild(cueYtInput);
+          cueYtRow.appendChild(cueYtApplyBtn);
+          coexistWrap.appendChild(cueYtRow);
+
           const resolvedDraftMotionId = resolveCuePerformMotionId(draft, getActiveProject());
           const resolvedDraftMotion = resolvedDraftMotionId ? getMotionBackdropById(resolvedDraftMotionId) : null;
           const coexistHint = document.createElement('div');
@@ -17728,9 +17836,9 @@
             coexistHint.style.color = '#e9d5ff';
             coexistHint.textContent = `✨ 共存兩段式：切到此步驟先顯示靜態背板（背景預熱動態），開始表演時同步淡入「${resolvedDraftMotion.label}」${hasAudioInDraft ? '並播放配樂' : '（無配樂亦支援觸發切換）'}。`;
           } else if (state.motionBackdrops.length === 0) {
-            coexistHint.textContent = '尚未收藏動態背板，可先至「背板圖庫 → ＋動態」新增 YouTube 或本機循環影片。';
+            coexistHint.textContent = '可直接於上方貼上任意 YouTube 影片網址，或至「背板圖庫 → ＋動態」新增本機循環影片。';
           } else {
-            coexistHint.textContent = '目前為純靜態模式；選取表演動態背板（或於本專案行為設定啟用共用）即可靜態＋動態共存。';
+            coexistHint.textContent = '目前為純靜態模式；選取既有動態背板或直接貼上 YouTube 網址即可靜態＋動態共存。';
           }
           coexistWrap.appendChild(coexistHint);
           box.appendChild(coexistWrap);
@@ -18875,16 +18983,60 @@
         });
         coexistProjBlock.appendChild(coexistProjSelect);
 
+        // Inline YouTube URL quick-add for project-wide uniform performance motion backdrop
+        const projYtRow = document.createElement('div');
+        projYtRow.style.display = 'flex';
+        projYtRow.style.gap = '6px';
+        projYtRow.style.marginTop = '6px';
+        projYtRow.style.alignItems = 'center';
+
+        const projYtInput = document.createElement('input');
+        projYtInput.type = 'url';
+        projYtInput.className = 'music-input';
+        projYtInput.style.flex = '1';
+        projYtInput.placeholder = '或直接貼上任意 YouTube 影片網址設為本專案統一動態...';
+
+        const projYtApplyBtn = document.createElement('button');
+        projYtApplyBtn.type = 'button';
+        projYtApplyBtn.className = 'music-mini-btn music-mini-btn--primary';
+        projYtApplyBtn.textContent = '＋ 套用 YT';
+        projYtApplyBtn.title = '自動加入動態背板收藏並設為本專案統一表演動態背板';
+
+        const handleApplyProjYt = () => {
+          const res = addOrReuseYouTubeMotionBackdrop(projYtInput.value);
+          if (!res) return;
+          activeProj.settings.performMotionBgId = res.item.id;
+          projYtInput.value = '';
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+          updateLocalVideoControlCard();
+          showToast(
+            res.reused
+              ? `已將本專案統一動態背板設為「${res.item.label}」（請記得儲存至雲端）`
+              : `已新增並設為本專案統一動態背板「${res.item.label}」（請記得儲存至雲端）`,
+            'success',
+            { duration: 3200 }
+          );
+        };
+        projYtApplyBtn.addEventListener('click', handleApplyProjYt);
+        projYtInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            handleApplyProjYt();
+          }
+        });
+        projYtRow.appendChild(projYtInput);
+        projYtRow.appendChild(projYtApplyBtn);
+        coexistProjBlock.appendChild(projYtRow);
+
         const coexistProjHint = document.createElement('div');
         coexistProjHint.className = 'projects-sub-hint';
         coexistProjHint.style.margin = '4px 0 0 0';
         if (settings.performMotionBgId) {
           coexistProjHint.style.color = '#e9d5ff';
-          coexistProjHint.textContent = '先顯示各步驟靜態背板（背景預熱動態），開始表演時同步淡入動態背板與音樂；個別步驟可於編輯器設為純靜態或改選他支。';
-        } else if (state.motionBackdrops.length === 0) {
-          coexistProjHint.textContent = '請先至「背板圖庫 → ＋動態」收藏動態背板，即可在此一鍵套用靜態＋動態共存。';
+          coexistProjHint.textContent = '統一動態背板生效中：各步驟先播獨立（或沿用）靜態背板，開始表演時同步切入動態背板與音樂；個別步驟亦可改選他支 YT 或設純靜態。';
         } else {
-          coexistProjHint.textContent = '啟用後，每個步驟可先播靜態介紹背板，按下「▶ 開始表演」時同步切為動態背板與配樂。';
+          coexistProjHint.textContent = '可直接貼上任意 YouTube 影片網址設為本專案統一動態，或在個別步驟編輯器中單獨貼上專屬動態背板。';
         }
         coexistProjBlock.appendChild(coexistProjHint);
         body.appendChild(coexistProjBlock);
