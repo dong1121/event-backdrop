@@ -262,11 +262,12 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-28T13:50:50+08:00",
+      "updatedAt": "2026-12-28T18:37:45+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
-        "startIndex": 0
+        "startIndex": 0,
+        "performMotionBgId": "mbg_mxyffz95_6z3b"
       },
       "textStyle": {
         "x": 50,
@@ -290,7 +291,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "none"
         },
         {
           "id": "cue_mxyfjcgw_7k4q",
