@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxyfiw1k_p5vw",
+  "activeProjectId": "proj_mxsp8t66_jp74",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -262,7 +262,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-27T22:57:22+08:00",
+      "updatedAt": "2026-12-28T13:29:22+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -283,7 +283,7 @@
         {
           "id": "cue_mxzev5in_dn5s",
           "title": "0開場",
-          "bgFilename": "bg_20261223_155336_16.png",
+          "bgFilename": "bg_20261228_132851.jpg",
           "audio": {
             "source": "none",
             "value": "",
