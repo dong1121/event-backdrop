@@ -1855,6 +1855,27 @@
       pointer-events: none;
     }
 
+    .bg-picker-badge-coexist {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.92), rgba(168, 85, 247, 0.92));
+      color: #ffffff;
+      font-size: calc(9.5px * var(--drawer-scale, 1));
+      font-weight: 700;
+      line-height: 1.3;
+      pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .cue-audio-pill.is-coexist {
+      border-color: rgba(192, 132, 252, 0.42);
+      color: #e9d5ff;
+      background: rgba(168, 85, 247, 0.16);
+    }
+
     .history-chip-count {
       font-size: calc(10.5px * var(--drawer-scale, 1));
       opacity: 0.75;
@@ -4741,6 +4762,7 @@
       <!-- Media Playback & Volume -->
       <div class="share-bar-group" id="shareMediaGroup">
         <button type="button" class="share-bar-btn share-bar-btn--primary" id="sharePlayPauseBtn" title="播放 / 暫停 (Space)">▶ 播放</button>
+        <button type="button" class="share-bar-btn" id="shareRevertMotionBtn" style="display:none;" title="平滑淡出動態背板，退回目前步驟之靜態背板">⏹ 回靜態</button>
         <button type="button" class="share-bar-btn share-bar-btn--icon" id="shareMuteBtn" title="靜音 / 取消靜音 (M)" aria-label="切換靜音">🔊</button>
         <input type="range" class="share-bar-vol" id="shareVolumeSlider" min="0" max="100" value="70" aria-label="音量">
       </div>
@@ -5245,6 +5267,7 @@
               <span id="projectsQuickPlayIcon" aria-hidden="true"></span>
             </button>
             <button type="button" class="music-mini-btn" id="projectsQuickRestartBtn" title="從 00:00 立即重頭播放（學生失誤喊卡救場）">↺ 重頭</button>
+            <button type="button" class="music-mini-btn music-mini-btn--danger" id="projectsQuickRevertMotionBtn" style="display:none;" title="平滑淡出動態背板並退回本步驟之靜態背板（救場用）">⏹ 回靜態</button>
             <button type="button" class="music-mini-btn music-mini-btn--danger" id="projectsQuickStopVideoBtn" style="display:none;" title="立即停止影片並淡出退回靜態背板">⏹ 回背板</button>
             <button type="button" class="music-mini-btn" id="projectsQuickFadeBtn" title="1.8 秒平滑淡出暫停或淡入播放 (V)">淡出暫停</button>
           </div>
@@ -5659,6 +5682,7 @@
         shareMediaDivider: document.getElementById('shareMediaDivider'),
         shareMediaGroup: document.getElementById('shareMediaGroup'),
         sharePlayPauseBtn: document.getElementById('sharePlayPauseBtn'),
+        shareRevertMotionBtn: document.getElementById('shareRevertMotionBtn'),
         shareMuteBtn: document.getElementById('shareMuteBtn'),
         shareVolumeSlider: document.getElementById('shareVolumeSlider'),
         shareFitBtn: document.getElementById('shareFitBtn'),
@@ -5814,6 +5838,7 @@
         projectsQuickPlayBtn: document.getElementById('projectsQuickPlayBtn'),
         projectsQuickPlayIcon: document.getElementById('projectsQuickPlayIcon'),
         projectsQuickRestartBtn: document.getElementById('projectsQuickRestartBtn'),
+        projectsQuickRevertMotionBtn: document.getElementById('projectsQuickRevertMotionBtn'),
         projectsQuickStopVideoBtn: document.getElementById('projectsQuickStopVideoBtn'),
         projectsQuickFadeBtn: document.getElementById('projectsQuickFadeBtn'),
         projectsQuickVideoRow: document.getElementById('projectsQuickVideoRow'),
@@ -5945,6 +5970,12 @@
           fallbackBgFilename: '',
           isVisible: false,
           isRemote: false,
+          isPrewarmed: false, // FR-18: prewarmed muted behind static backdrop waiting for performance start
+          isRevealed: false, // FR-18: controller-side flag tracking whether motion layer is currently revealed
+          ytPrewarmReady: false, // FR-18: true once YT has passed title-fade safety window
+          pendingReveal: false, // FR-18: true if reveal was triggered before prewarm finished
+          coexistCueId: '', // FR-18: active cue ID when static+motion coexistence is active
+          localPauseTimerId: null,
           isPausedByForegroundVideo: false,
           mountToken: '',
           ytPlayer: null,
@@ -6621,6 +6652,19 @@
               }
               if (mItem.fallbackBgFilename) {
                 addBgAsset(mItem.fallbackBgFilename);
+              }
+            }
+          }
+
+          const performMotionId = resolveCuePerformMotionId(cue, project);
+          if (performMotionId) {
+            const pmItem = getMotionBackdropById(performMotionId);
+            if (pmItem) {
+              if (pmItem.source === 'youtube_loop') {
+                result.youtubeCueCount += 1;
+              }
+              if (pmItem.fallbackBgFilename) {
+                addBgAsset(pmItem.fallbackBgFilename);
               }
             }
           }
@@ -9196,14 +9240,25 @@
         const localMotionIds = [];
         const seenMotionIds = new Set();
         if (activeProj && Array.isArray(activeProj.cues)) {
-          activeProj.cues.forEach((c) => {
-            if (c && c.motionBgId && !seenMotionIds.has(c.motionBgId)) {
-              const mItem = getMotionBackdropById(c.motionBgId);
-              if (mItem && mItem.source === 'local_loop') {
-                seenMotionIds.add(c.motionBgId);
-                localMotionIds.push(mItem);
-              }
+          const projPerformMotionId = normalizeProjectSettings(activeProj.settings).performMotionBgId;
+          if (projPerformMotionId && !seenMotionIds.has(projPerformMotionId)) {
+            const pmItem = getMotionBackdropById(projPerformMotionId);
+            if (pmItem && pmItem.source === 'local_loop') {
+              seenMotionIds.add(projPerformMotionId);
+              localMotionIds.push(pmItem);
             }
+          }
+          activeProj.cues.forEach((c) => {
+            const ids = [c && c.motionBgId, resolveCuePerformMotionId(c, activeProj)].filter(Boolean);
+            ids.forEach((mid) => {
+              if (!seenMotionIds.has(mid)) {
+                const mItem = getMotionBackdropById(mid);
+                if (mItem && mItem.source === 'local_loop') {
+                  seenMotionIds.add(mid);
+                  localMotionIds.push(mItem);
+                }
+              }
+            });
           });
         }
         // Also include currently active local motion backdrop if picked directly from gallery
@@ -9386,7 +9441,10 @@
         if (!motionId) return [];
         const matched = [];
         state.projects.items.forEach((proj) => {
-          if (proj.cues && proj.cues.some((c) => c.motionBgId === motionId)) {
+          const projSettings = normalizeProjectSettings(proj.settings);
+          const usedInProject = projSettings.performMotionBgId === motionId
+            || (proj.cues && proj.cues.some((c) => c.motionBgId === motionId || c.performMotionBg === motionId));
+          if (usedInProject) {
             matched.push({ id: proj.id, name: proj.name });
           }
         });
@@ -9542,7 +9600,16 @@
           if (item && item.source === 'local_loop') {
             if (!item.value) item.value = mount.name;
             if (!item.label) item.label = cleanLabel || mount.name;
-            if (state.motion.activeId === item.id) {
+            const activeProj = getActiveProject();
+            const activeCue = activeProj ? activeProj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+            const activePerformId = activeCue ? resolveCuePerformMotionId(activeCue, activeProj) : '';
+            if (activeCue && activePerformId === item.id) {
+              if (state.motion.isRevealed) {
+                revealPrewarmedMotionBackdrop(item, { cueId: activeCue.id, broadcast: true });
+              } else {
+                prepareMotionBackdropForCue(item, { cueId: activeCue.id, broadcast: true });
+              }
+            } else if (state.motion.activeId === item.id) {
               activateMotionBackdrop(item, { notify: false });
             }
           }
@@ -9582,7 +9649,11 @@
         if (visible) {
           const kindLabel = m.source === 'youtube_loop' ? 'YT 動態背板' : '循環動態背板';
           const suffix = m.label ? ` · ${m.label}` : '';
-          els.motionRemoteBadgeText.textContent = `${kindLabel}於延伸螢幕播放中${suffix}`;
+          if (m.isPrewarmed && !m.isRevealed) {
+            els.motionRemoteBadgeText.textContent = `${kindLabel}背景預熱待命中${suffix}`;
+          } else {
+            els.motionRemoteBadgeText.textContent = `${kindLabel}於延伸螢幕播放中${suffix}`;
+          }
         }
       }
 
@@ -9594,6 +9665,10 @@
         if (state.motion.ytLoopPollId !== null) {
           window.clearInterval(state.motion.ytLoopPollId);
           state.motion.ytLoopPollId = null;
+        }
+        if (state.motion.localPauseTimerId !== null) {
+          window.clearTimeout(state.motion.localPauseTimerId);
+          state.motion.localPauseTimerId = null;
         }
       }
 
@@ -9653,6 +9728,10 @@
       function stopMotionElementLocally({ hide = true, clearMedia = false } = {}) {
         state.motion.playSeq += 1;
         clearMotionYouTubeTimers();
+        if (clearMedia) {
+          state.motion.ytPrewarmReady = false;
+          state.motion.ytVideoId = '';
+        }
         if (hide) {
           setStageMotionLayerVisible(false);
         }
@@ -9722,13 +9801,20 @@
             return;
           }
           startMotionYouTubeLoopPolling();
-          if (!m.isVisible && m.ytRevealTimerId === null) {
+          if (m.ytPrewarmReady) {
+            if (!m.isPrewarmed || m.pendingReveal) {
+              setStageMotionLayerVisible(true);
+            }
+          } else if (!m.isVisible && m.ytRevealTimerId === null) {
             // Delay reveal slightly so YouTube's top title bar fades out cleanly over static fallback
             const revealSeq = m.playSeq;
             m.ytRevealTimerId = window.setTimeout(() => {
               m.ytRevealTimerId = null;
               if (revealSeq !== state.motion.playSeq || state.motion.source !== 'youtube_loop' || state.motion.isPausedByForegroundVideo) return;
-              setStageMotionLayerVisible(true);
+              state.motion.ytPrewarmReady = true;
+              if (!state.motion.isPrewarmed || state.motion.pendingReveal) {
+                setStageMotionLayerVisible(true);
+              }
             }, MOTION_YT_REVEAL_DELAY_MS);
           }
         } else if (code === YTState.ENDED) {
@@ -9841,7 +9927,9 @@
 
         videoEl.addEventListener('playing', () => {
           if (state.motion.source !== 'local_loop' || state.motion.isPausedByForegroundVideo) return;
-          setStageMotionLayerVisible(true);
+          if (!state.motion.isPrewarmed || state.motion.pendingReveal) {
+            setStageMotionLayerVisible(true);
+          }
         });
 
         videoEl.addEventListener('error', () => {
@@ -9892,7 +9980,6 @@
       async function executeStageMotionLocally(cmd) {
         if (!cmd || !cmd.action) return;
         const m = state.motion;
-        const seq = ++m.playSeq;
 
         if (cmd.action === 'stop') {
           stopMotionElementLocally({ hide: true, clearMedia: Boolean(cmd.clearMedia) });
@@ -9901,6 +9988,10 @@
           m.label = '';
           m.value = '';
           m.videoId = '';
+          m.isPrewarmed = false;
+          m.isRevealed = false;
+          m.ytPrewarmReady = false;
+          m.pendingReveal = false;
           m.isPausedByForegroundVideo = false;
           return;
         }
@@ -9915,12 +10006,170 @@
           return;
         }
 
-        if (cmd.action === 'start') {
+        if (cmd.action === 'conceal') {
+          m.isPrewarmed = true;
+          m.pendingReveal = false;
+          setStageMotionLayerVisible(false);
+          if (m.localPauseTimerId !== null) {
+            window.clearTimeout(m.localPauseTimerId);
+            m.localPauseTimerId = null;
+          }
+          if (m.source === 'local_loop' && els.stageMotionVideo) {
+            const concealSeq = m.playSeq;
+            m.localPauseTimerId = window.setTimeout(() => {
+              m.localPauseTimerId = null;
+              if (concealSeq !== state.motion.playSeq || !state.motion.isPrewarmed || state.motion.pendingReveal) return;
+              try {
+                els.stageMotionVideo.pause();
+                if (els.stageMotionVideo.readyState >= 1) {
+                  els.stageMotionVideo.currentTime = 0;
+                }
+              } catch (_) {}
+            }, 640);
+          }
+          return;
+        }
+
+        if (cmd.action === 'reveal') {
+          if (m.localPauseTimerId !== null) {
+            window.clearTimeout(m.localPauseTimerId);
+            m.localPauseTimerId = null;
+          }
+          const sameLoaded = Boolean(m.activeId && m.activeId === cmd.motionId && m.source === cmd.source);
+          if (sameLoaded && m.source === 'youtube_loop' && m.ytPlayer && m.ytReady) {
+            m.isPrewarmed = false;
+            m.pendingReveal = true;
+            m.isPausedByForegroundVideo = Boolean(state.video.isVisible);
+            setActiveStageMotionElement('youtube_loop');
+            if (!m.isPausedByForegroundVideo) {
+              try {
+                m.ytPlayer.mute();
+                m.ytPlayer.setVolume(0);
+                const pState = typeof m.ytPlayer.getPlayerState === 'function' ? m.ytPlayer.getPlayerState() : -1;
+                if (!window.YT || !window.YT.PlayerState || pState !== window.YT.PlayerState.PLAYING) {
+                  m.ytPlayer.playVideo();
+                }
+              } catch (_) {}
+              startMotionYouTubeLoopPolling();
+              if (m.ytPrewarmReady) {
+                setStageMotionLayerVisible(true);
+              } else if (m.ytRevealTimerId === null) {
+                const revealSeq = m.playSeq;
+                m.ytRevealTimerId = window.setTimeout(() => {
+                  m.ytRevealTimerId = null;
+                  if (revealSeq !== state.motion.playSeq || state.motion.source !== 'youtube_loop' || state.motion.isPausedByForegroundVideo) return;
+                  state.motion.ytPrewarmReady = true;
+                  if (!state.motion.isPrewarmed || state.motion.pendingReveal) {
+                    setStageMotionLayerVisible(true);
+                  }
+                }, MOTION_YT_REVEAL_DELAY_MS);
+              }
+            }
+            return;
+          }
+          if (sameLoaded && m.source === 'local_loop' && els.stageMotionVideo && els.stageMotionVideo.getAttribute('src')) {
+            m.isPrewarmed = false;
+            m.pendingReveal = true;
+            m.isPausedByForegroundVideo = Boolean(state.video.isVisible);
+            setActiveStageMotionElement('local_loop');
+            const videoEl = els.stageMotionVideo;
+            videoEl.muted = true;
+            videoEl.loop = true;
+            if (!m.isPausedByForegroundVideo) {
+              try {
+                if (videoEl.paused && videoEl.readyState >= 1) {
+                  videoEl.currentTime = 0;
+                }
+              } catch (_) {}
+              const revealSeq = m.playSeq;
+              const playPromise = videoEl.play();
+              if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => {
+                  if (revealSeq !== state.motion.playSeq) return;
+                  setStageMotionLayerVisible(false);
+                });
+              }
+              if (videoEl.readyState >= 2) {
+                setStageMotionLayerVisible(true);
+              }
+            }
+            return;
+          }
+          // Not yet prewarmed or different motion item: fall through to full start
+          cmd = Object.assign({}, cmd, { action: 'start' });
+        }
+
+        if (cmd.action === 'prepare' || cmd.action === 'start') {
+          const isPrepare = cmd.action === 'prepare';
+          const targetSource = cmd.source || 'none';
+          const parsedYt = targetSource === 'youtube_loop'
+            ? parseYouTubeInput(cmd.videoId || cmd.value || '')
+            : null;
+          const targetYtId = (parsedYt && parsedYt.videoId) ? parsedYt.videoId : (cmd.videoId || '');
+
+          // FR-18 Fast-Path Reuse: keep same YouTube motion backdrop warm across steps (0ms reveal, zero reload!)
+          if (isPrepare
+            && targetSource === 'youtube_loop'
+            && targetYtId
+            && m.activeId === cmd.motionId
+            && m.source === 'youtube_loop'
+            && m.ytVideoId === targetYtId
+            && m.ytPlayer
+            && m.ytReady) {
+            m.isPrewarmed = true;
+            m.pendingReveal = false;
+            setStageMotionLayerVisible(false);
+            setActiveStageMotionElement('youtube_loop');
+            try {
+              m.ytPlayer.mute();
+              m.ytPlayer.setVolume(0);
+              const pState = typeof m.ytPlayer.getPlayerState === 'function' ? m.ytPlayer.getPlayerState() : -1;
+              if (!m.isPausedByForegroundVideo && (!window.YT || !window.YT.PlayerState || pState !== window.YT.PlayerState.PLAYING)) {
+                m.ytPlayer.playVideo();
+              }
+            } catch (_) {}
+            startMotionYouTubeLoopPolling();
+            return;
+          }
+
+          // FR-18 Fast-Path Reuse for local_loop: keep same loaded video src, fade out cleanly then pause at 0
+          if (isPrepare
+            && targetSource === 'local_loop'
+            && m.activeId === cmd.motionId
+            && m.source === 'local_loop'
+            && els.stageMotionVideo
+            && els.stageMotionVideo.getAttribute('src')
+            && (!cmd.mountToken || cmd.mountToken === m.stageLocalMountToken)) {
+            m.isPrewarmed = true;
+            m.pendingReveal = false;
+            setStageMotionLayerVisible(false);
+            if (m.localPauseTimerId !== null) {
+              window.clearTimeout(m.localPauseTimerId);
+              m.localPauseTimerId = null;
+            }
+            const reuseSeq = m.playSeq;
+            m.localPauseTimerId = window.setTimeout(() => {
+              m.localPauseTimerId = null;
+              if (reuseSeq !== state.motion.playSeq || !state.motion.isPrewarmed || state.motion.pendingReveal) return;
+              try {
+                els.stageMotionVideo.pause();
+                if (els.stageMotionVideo.readyState >= 1) {
+                  els.stageMotionVideo.currentTime = 0;
+                }
+              } catch (_) {}
+            }, 640);
+            return;
+          }
+
+          const seq = ++m.playSeq;
           m.activeId = cmd.motionId || '';
-          m.source = cmd.source || 'none';
+          m.source = targetSource;
           m.label = cmd.label || '';
           m.value = cmd.value || '';
           m.videoId = cmd.videoId || '';
+          m.isPrewarmed = isPrepare;
+          m.pendingReveal = !isPrepare;
+          m.ytPrewarmReady = false;
           m.isPausedByForegroundVideo = Boolean(state.video.isVisible);
 
           clearMotionYouTubeTimers();
@@ -9965,7 +10214,12 @@
 
             videoEl.muted = true;
             videoEl.loop = true;
-            if (!m.isPausedByForegroundVideo) {
+            if (isPrepare) {
+              try {
+                videoEl.pause();
+                if (videoEl.readyState === 0) videoEl.load();
+              } catch (_) {}
+            } else if (!m.isPausedByForegroundVideo) {
               const playPromise = videoEl.play();
               if (playPromise && typeof playPromise.catch === 'function') {
                 playPromise.catch(() => {
@@ -9980,20 +10234,18 @@
             }
             setActiveStageMotionElement('youtube_loop');
 
-            const parsed = parseYouTubeInput(cmd.videoId || cmd.value || m.value);
-            const targetId = (parsed && parsed.videoId) ? parsed.videoId : m.videoId;
-            if (!targetId) {
+            if (!targetYtId) {
               setStageMotionLayerVisible(false);
               return;
             }
-            m.ytVideoId = targetId;
+            m.ytVideoId = targetYtId;
 
             try {
               const player = await ensureStageMotionYouTubePlayer();
               if (seq !== state.motion.playSeq) return;
               player.mute();
               player.setVolume(0);
-              player.loadVideoById({ videoId: targetId, startSeconds: 0 });
+              player.loadVideoById({ videoId: targetYtId, startSeconds: 0 });
               if (m.isPausedByForegroundVideo) {
                 player.pauseVideo();
               } else {
@@ -10078,7 +10330,7 @@
 
       function stopActiveMotionBackdrop({ broadcast = true, clearMedia = true } = {}) {
         const m = state.motion;
-        const wasActive = Boolean(m.activeId || m.source !== 'none' || m.isVisible || m.isRemote);
+        const wasActive = Boolean(m.activeId || m.source !== 'none' || m.isVisible || m.isRemote || m.isPrewarmed || m.isRevealed || m.coexistCueId);
         if (!wasActive && !clearMedia) return;
 
         if (broadcast && !IS_STAGE_MODE && isStageWindowConnected()) {
@@ -10093,9 +10345,160 @@
         m.videoId = '';
         m.fallbackBgFilename = '';
         m.isRemote = false;
+        m.isPrewarmed = false;
+        m.isRevealed = false;
+        m.ytPrewarmReady = false;
+        m.pendingReveal = false;
+        m.coexistCueId = '';
         m.isPausedByForegroundVideo = false;
         m.mountToken = '';
         updateMotionRemoteBadgeUI();
+      }
+
+      // FR-18: Coexistence Mode helpers (Static Intro -> Background Prewarm -> Sync Reveal -> Manual Revert)
+      function isActiveCueCoexistence() {
+        const proj = getActiveProject();
+        const cue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        if (!cue) return false;
+        const pid = resolveCuePerformMotionId(cue, proj);
+        return Boolean(pid && getMotionBackdropById(pid));
+      }
+
+      function isActiveCueCoexistenceRevealed() {
+        if (!isActiveCueCoexistence()) return false;
+        const m = state.motion;
+        return Boolean(m.coexistCueId === state.projects.activeCueId && m.activeId && m.isRevealed);
+      }
+
+      function prepareMotionBackdropForCue(item, { cueId = '', broadcast = true } = {}) {
+        if (!item) return false;
+        const m = state.motion;
+
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) {
+            stopActiveMotionBackdrop({ broadcast, clearMedia: true });
+            m.coexistCueId = cueId || '';
+            updateMotionRemoteBadgeUI();
+            showToast(`「${item.label}」尚未掛載本機循環影片，開始表演時僅播放音樂（請點擊「📂 掛載動態」）`, 'warning', { duration: 4200 });
+            return false;
+          }
+        }
+
+        m.activeId = item.id;
+        m.source = item.source;
+        m.label = item.label;
+        m.value = item.value;
+        m.videoId = item.videoId || '';
+        m.fallbackBgFilename = item.fallbackBgFilename || '';
+        m.isPrewarmed = true;
+        m.isRevealed = false;
+        m.pendingReveal = false;
+        m.coexistCueId = cueId || '';
+        m.isPausedByForegroundVideo = false;
+
+        const cmd = {
+          action: 'prepare',
+          motionId: item.id,
+          source: item.source,
+          label: item.label,
+          value: item.value,
+          videoId: item.videoId || ''
+        };
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) return false;
+          m.mountToken = mount.mountToken;
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        }
+
+        if (broadcast) {
+          sendControllerMotionCommand(cmd);
+        } else {
+          m.isRemote = false;
+          updateMotionRemoteBadgeUI();
+          executeStageMotionLocally(cmd);
+        }
+        updateMotionRemoteBadgeUI();
+        return true;
+      }
+
+      function revealPrewarmedMotionBackdrop(item, { cueId = '', broadcast = true } = {}) {
+        if (!item) return false;
+        const m = state.motion;
+
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) {
+            showToast(`「${item.label}」尚未掛載本機循環影片，維持靜態背板播放`, 'warning', { duration: 3600 });
+            return false;
+          }
+        }
+
+        m.activeId = item.id;
+        m.source = item.source;
+        m.label = item.label;
+        m.value = item.value;
+        m.videoId = item.videoId || '';
+        m.fallbackBgFilename = item.fallbackBgFilename || '';
+        m.isPrewarmed = false;
+        m.isRevealed = true;
+        m.pendingReveal = true;
+        m.coexistCueId = cueId || m.coexistCueId || state.projects.activeCueId || '';
+        m.isPausedByForegroundVideo = false;
+
+        const cmd = {
+          action: 'reveal',
+          motionId: item.id,
+          source: item.source,
+          label: item.label,
+          value: item.value,
+          videoId: item.videoId || ''
+        };
+        if (item.source === 'local_loop') {
+          const mount = getLocalMotionMount(item.id);
+          if (!mount) return false;
+          m.mountToken = mount.mountToken;
+          cmd.file = mount.file;
+          cmd.mountToken = mount.mountToken;
+        }
+
+        if (broadcast) {
+          sendControllerMotionCommand(cmd);
+        } else {
+          m.isRemote = false;
+          updateMotionRemoteBadgeUI();
+          executeStageMotionLocally(cmd);
+        }
+        updateMotionRemoteBadgeUI();
+        return true;
+      }
+
+      function revertActiveCueMotionToStatic({ notify = true } = {}) {
+        const m = state.motion;
+        if (!m.activeId || !m.isRevealed) return false;
+
+        m.isPrewarmed = true;
+        m.isRevealed = false;
+        m.pendingReveal = false;
+
+        sendControllerMotionCommand({ action: 'conceal' });
+        updateMotionRemoteBadgeUI();
+
+        // If no music is currently playing on this coexistence cue, put it back in Standby so user can re-trigger anytime
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        if (activeCue && !state.music.isPlaying && resolveCuePerformMotionId(activeCue, proj)) {
+          state.projects.standbyCueId = activeCue.id;
+        }
+
+        if (notify) {
+          showToast('已平滑退回本步驟靜態背板', 'success', { duration: 2200 });
+        }
+        updateMusicUI();
+        syncRunCueCardsIfVisible();
+        return true;
       }
 
       async function activateMotionBackdrop(item, { notify = true, broadcast = true } = {}) {
@@ -10128,6 +10531,10 @@
         m.value = item.value;
         m.videoId = item.videoId || '';
         m.fallbackBgFilename = item.fallbackBgFilename || '';
+        m.isPrewarmed = false;
+        m.isRevealed = true;
+        m.pendingReveal = true;
+        m.coexistCueId = '';
         m.isPausedByForegroundVideo = false;
 
         await displayFallbackBackdropForMotion(item, { broadcast });
@@ -10188,7 +10595,7 @@
 
         const cmd = {
           type: 'MOTION_CMD',
-          action: 'start',
+          action: (m.isPrewarmed && !m.isRevealed) ? 'prepare' : 'start',
           motionId: m.activeId,
           source: m.source,
           label: m.label,
@@ -10213,8 +10620,15 @@
         if (!m.activeId || m.source === 'none') return;
         const item = getMotionBackdropById(m.activeId);
         if (item) {
-          activateMotionBackdrop(item, { notify: false });
-          showToast('投影視窗已關閉，動態背板已自動接手於本視窗播放', 'warning', { duration: 3200 });
+          if (m.isPrewarmed && !m.isRevealed) {
+            prepareMotionBackdropForCue(item, { cueId: m.coexistCueId, broadcast: false });
+          } else if (m.coexistCueId) {
+            revealPrewarmedMotionBackdrop(item, { cueId: m.coexistCueId, broadcast: false });
+            showToast('投影視窗已關閉，動態背板已自動接手於本視窗播放', 'warning', { duration: 3200 });
+          } else {
+            activateMotionBackdrop(item, { notify: false });
+            showToast('投影視窗已關閉，動態背板已自動接手於本視窗播放', 'warning', { duration: 3200 });
+          }
         }
       }
 
@@ -10934,6 +11348,9 @@
           backdropUrl: state.currentBackdropRemoteUrl || state.currentBackdropUrl || '',
           backdropSha: state.currentBackdropSha || '',
           motionId: state.motion.activeId || '',
+          motionWasRevealed: Boolean(state.motion.activeId && state.motion.isRevealed),
+          motionWasPrewarmed: Boolean(state.motion.activeId && state.motion.isPrewarmed && !state.motion.isRevealed),
+          coexistCueId: state.motion.coexistCueId || '',
           textVisible: Boolean(state.textOverlay.visible),
           text: state.textOverlay.text || '',
           textStyle: { ...state.textOverlay.style }
@@ -11059,6 +11476,17 @@
           const resolvedBg = resolveEffectiveBackdropForCueEdit(proj, activeCue, activeCue.id);
           const seq = ++state.projects.editPreviewSeq;
           await previewBackdropChoiceLocally(resolvedBg, seq);
+          const performMotionId = resolveCuePerformMotionId(activeCue, proj);
+          if (performMotionId && snap && snap.coexistCueId === activeCue.id) {
+            const pmItem = getMotionBackdropById(performMotionId);
+            if (pmItem) {
+              if (snap.motionWasRevealed) {
+                revealPrewarmedMotionBackdrop(pmItem, { cueId: activeCue.id, broadcast: false });
+              } else if (snap.motionWasPrewarmed) {
+                prepareMotionBackdropForCue(pmItem, { cueId: activeCue.id, broadcast: false });
+              }
+            }
+          }
           const resolvedOv = resolveCueTextOverlay(activeCue, proj);
           applyStageTextOverlay(resolvedOv.visible ? resolvedOv.text : '', resolvedOv.style, {
             broadcast: false,
@@ -13298,23 +13726,45 @@
         els.projectsQuickVolValue.textContent = `${effVol}%`;
 
         if (isActiveCueVideo()) {
+          if (els.projectsQuickRevertMotionBtn) els.projectsQuickRevertMotionBtn.style.display = 'none';
           updateVideoControlUI();
         } else {
           const isStandby = isActiveCueStandby();
           const fadeEnabled = getActiveProjectSettings().audioFade;
+          const activeProj = getActiveProject();
+          const activeCue = activeProj ? activeProj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+          const performMotionId = activeCue ? resolveCuePerformMotionId(activeCue, activeProj) : '';
+          const performMotionItem = performMotionId ? getMotionBackdropById(performMotionId) : null;
+          const isCoexist = Boolean(performMotionItem);
+          const isCoexistRevealed = isActiveCueCoexistenceRevealed();
+          const isAudioLessCoexist = isCoexist && (!activeCue.audio || activeCue.audio.source === 'none');
+
           if (els.projectsQuickVideoRow) els.projectsQuickVideoRow.classList.remove('is-visible');
           if (els.projectsQuickStopVideoBtn) els.projectsQuickStopVideoBtn.style.display = 'none';
+          if (els.projectsQuickRevertMotionBtn) {
+            els.projectsQuickRevertMotionBtn.style.display = isCoexistRevealed ? '' : 'none';
+          }
           els.projectsQuickTrack.classList.remove('is-video');
           els.projectsQuickTrack.classList.toggle('is-standby', isStandby);
           els.projectsQuickPlayBtn.classList.toggle('is-standby', isStandby);
-          els.projectsQuickTrack.textContent = m.isFading
-            ? `${fadeText} · ${quickTitleText}`
-            : (isStandby
-                ? `待命 · ${quickTitleText}`
-                : (m.isPlaying ? `▶ ${quickTitleText}` : quickTitleText));
+          if (m.isFading) {
+            els.projectsQuickTrack.textContent = `${fadeText} · ${quickTitleText}`;
+          } else if (isStandby && isAudioLessCoexist) {
+            els.projectsQuickTrack.textContent = `待命 · 動態背板（${performMotionItem.label}）`;
+          } else if (isStandby && isCoexist) {
+            els.projectsQuickTrack.textContent = `待命（靜→動）· ${quickTitleText}`;
+          } else if (isStandby) {
+            els.projectsQuickTrack.textContent = `待命 · ${quickTitleText}`;
+          } else if (isCoexistRevealed && isAudioLessCoexist) {
+            els.projectsQuickTrack.textContent = `✨ 動態背板中 · ${performMotionItem.label}`;
+          } else if (m.isPlaying) {
+            els.projectsQuickTrack.textContent = `▶ ${quickTitleText}`;
+          } else {
+            els.projectsQuickTrack.textContent = quickTitleText;
+          }
           els.projectsQuickPlayIcon.innerHTML = playPauseSvg;
           els.projectsQuickPlayBtn.title = isStandby
-            ? '立即下音樂 (Space)'
+            ? (isCoexist ? (isAudioLessCoexist ? '立即切入動態背板開始表演 (Space)' : '立即切入動態背板並下音樂 (Space)') : '立即下音樂 (Space)')
             : (m.isPlaying ? '暫停 (Space)' : '播放 (Space)');
           if (els.projectsQuickRestartBtn) {
             els.projectsQuickRestartBtn.disabled = !m.activeSource && !isStandby;
@@ -13852,6 +14302,13 @@
         }
         cancelAudioFade();
         const m = state.music;
+        const proj = getActiveProject();
+        const activeCue = proj ? proj.cues.find((c) => c.id === state.projects.activeCueId) : null;
+        const performMotionId = activeCue ? resolveCuePerformMotionId(activeCue, proj) : '';
+        const performMotionItem = performMotionId ? getMotionBackdropById(performMotionId) : null;
+        if (performMotionItem && !state.motion.isRevealed) {
+          revealPrewarmedMotionBackdrop(performMotionItem, { cueId: activeCue.id, broadcast: true });
+        }
         state.projects.standbyCueId = '';
 
         if (m.activeSource === 'local' || m.activeSource === 'cloud') {
@@ -13901,6 +14358,16 @@
 
         if (isActiveCueStandby()) {
           triggerStandbyCueAudio({ fadeIn: false });
+          return;
+        }
+
+        // FR-18 safety: when an audio-less coexistence cue is already performing, do not accidentally play Track 0 of the library
+        const activeProjForSpace = getActiveProject();
+        const activeCueForSpace = activeProjForSpace
+          ? activeProjForSpace.cues.find((c) => c.id === state.projects.activeCueId)
+          : null;
+        if (activeCueForSpace && activeCueForSpace.audio && activeCueForSpace.audio.source === 'none' && isActiveCueCoexistenceRevealed()) {
+          showToast('此步驟無配樂，動態背板播放中（如需切回靜態請點「⏹ 回靜態」）', 'success', { duration: 2400 });
           return;
         }
 
@@ -14121,6 +14588,15 @@
 
         if (isActiveCueStandby()) {
           triggerStandbyCueAudio({ fadeIn: true });
+          return;
+        }
+
+        const activeProjForFade = getActiveProject();
+        const activeCueForFade = activeProjForFade
+          ? activeProjForFade.cues.find((c) => c.id === state.projects.activeCueId)
+          : null;
+        if (activeCueForFade && activeCueForFade.audio && activeCueForFade.audio.source === 'none' && isActiveCueCoexistenceRevealed()) {
+          showToast('此步驟無配樂，動態背板播放中（如需切回靜態請點「⏹ 回靜態」）', 'success', { duration: 2400 });
           return;
         }
 
@@ -15306,11 +15782,17 @@
           : (typeof rawAudio.label === 'string' && rawAudio.label.trim() ? rawAudio.label.trim() : fallbackLabel);
         const loop = source === 'none' ? 'off' : (['one', 'all', 'off'].includes(rawAudio.loop) ? rawAudio.loop : 'off');
 
+        const rawPerformMotion = rawCue && typeof rawCue.performMotionBg === 'string'
+          ? rawCue.performMotionBg.trim()
+          : '';
+        const performMotionBg = rawPerformMotion === 'inherit' ? '' : rawPerformMotion;
+
         return {
           id: rawCue && typeof rawCue.id === 'string' && rawCue.id ? rawCue.id : generateCueId(),
           title: rawCue && typeof rawCue.title === 'string' && rawCue.title.trim() ? rawCue.title.trim() : `步驟 ${idx + 1}`,
           bgFilename: rawCue && typeof rawCue.bgFilename === 'string' ? rawCue.bgFilename.trim() : '',
           motionBgId: rawCue && typeof rawCue.motionBgId === 'string' ? rawCue.motionBgId.trim() : '',
+          performMotionBg,
           overlay: normalizeCueOverlay(rawCue && rawCue.overlay, projectTextStyle),
           audio: {
             source,
@@ -15428,8 +15910,23 @@
         return {
           defaultAutoPlay: s.defaultAutoPlay !== false,
           audioFade: s.audioFade !== false,
-          startIndex: Number(s.startIndex) === 0 ? 0 : 1
+          startIndex: Number(s.startIndex) === 0 ? 0 : 1,
+          performMotionBgId: typeof s.performMotionBgId === 'string' ? s.performMotionBgId.trim() : ''
         };
+      }
+
+      function resolveCuePerformMotionId(cue, proj = null) {
+        if (!cue) return '';
+        if (cue.video && cue.video.source && cue.video.source !== 'none') return '';
+        if (cue.motionBgId) return '';
+        const raw = typeof cue.performMotionBg === 'string' ? cue.performMotionBg.trim() : '';
+        if (raw === 'none') return '';
+        if (raw && raw !== 'inherit') return raw;
+        const targetProj = proj || getActiveProject();
+        const projDefault = targetProj && targetProj.settings
+          ? normalizeProjectSettings(targetProj.settings).performMotionBgId
+          : '';
+        return projDefault || '';
       }
 
       function getCueDisplayNumber(idx, projOrSettings = null) {
@@ -15594,6 +16091,9 @@
         if (state.projects.activeProjectId !== nextId) {
           if (state.video.source !== 'none' || state.video.isVisible) {
             stopStageVideo({ broadcast: true, clearMedia: true });
+          }
+          if (state.motion.coexistCueId || state.motion.isPrewarmed) {
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
           }
           clearStageTextOverlay({ broadcast: true });
         }
@@ -15930,11 +16430,11 @@
                 id: proj.id,
                 name: proj.name,
                 updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
-                settings: {
+                settings: Object.assign({
                   defaultAutoPlay: projSettings.defaultAutoPlay,
                   audioFade: projSettings.audioFade,
                   startIndex: projSettings.startIndex
-                },
+                }, projSettings.performMotionBgId ? { performMotionBgId: projSettings.performMotionBgId } : {}),
                 textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
                   const item = {
@@ -15951,6 +16451,9 @@
                   };
                   if (c.motionBgId) {
                     item.motionBgId = c.motionBgId;
+                  }
+                  if (c.performMotionBg && c.performMotionBg !== 'inherit') {
+                    item.performMotionBg = c.performMotionBg;
                   }
                   const ov = normalizeCueOverlay(c.overlay, projTextStyle);
                   if (ov.mode !== 'none' || ov.useCustomStyle) {
@@ -16077,11 +16580,11 @@
                 id: proj.id,
                 name: proj.name,
                 updatedAt: proj.updatedAt || getCurrentIsoWithOffset(),
-                settings: {
+                settings: Object.assign({
                   defaultAutoPlay: projSettings.defaultAutoPlay,
                   audioFade: projSettings.audioFade,
                   startIndex: projSettings.startIndex
-                },
+                }, projSettings.performMotionBgId ? { performMotionBgId: projSettings.performMotionBgId } : {}),
                 textStyle: projTextStyle,
                 cues: proj.cues.map((c) => {
                   const item = {
@@ -16098,6 +16601,9 @@
                   };
                   if (c.motionBgId) {
                     item.motionBgId = c.motionBgId;
+                  }
+                  if (c.performMotionBg && c.performMotionBg !== 'inherit') {
+                    item.performMotionBg = c.performMotionBg;
                   }
                   const ov = normalizeCueOverlay(c.overlay, projTextStyle);
                   if (ov.mode !== 'none' || ov.useCustomStyle) {
@@ -16243,62 +16749,82 @@
 
         const m = state.music;
         const audioCfg = activeCue && activeCue.audio ? activeCue.audio : null;
+        const hasCueAudio = Boolean(audioCfg && audioCfg.source && audioCfg.source !== 'none');
 
-        if (m.activeSource === 'cloud' && m.cloudCurrentIndex >= 0) {
-          cancelAudioFade();
-          try {
-            els.localAudioPlayer.currentTime = 0;
-          } catch (_) {}
-          applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
-          const playPromise = els.localAudioPlayer.play();
-          if (playPromise && typeof playPromise.catch === 'function') {
-            playPromise.catch((err) => {
-              state.music.isPlaying = false;
-              updateMusicUI();
-              showToast(`無法下音樂：${err.message || '瀏覽器限制或網路異常'}`, 'error', { duration: 4200 });
-            });
-          }
-          if (fadeIn) runFadeInRamp();
-        } else if (m.activeSource === 'youtube' && (m.cueYoutubeTrack || m.ytCurrentIndex >= 0)) {
-          cancelAudioFade();
-          if (m.ytPlayer && m.ytReady) {
+        // FR-18: Reveal prewarmed performance motion backdrop simultaneously with audio drop
+        const performMotionId = activeCue ? resolveCuePerformMotionId(activeCue, proj) : '';
+        const performMotionItem = performMotionId ? getMotionBackdropById(performMotionId) : null;
+        let revealedCoexistMotion = false;
+        if (performMotionItem) {
+          revealedCoexistMotion = revealPrewarmedMotionBackdrop(performMotionItem, {
+            cueId: activeCue.id,
+            broadcast: true
+          });
+        }
+
+        if (hasCueAudio) {
+          if (m.activeSource === 'cloud' && m.cloudCurrentIndex >= 0) {
+            cancelAudioFade();
             try {
-              applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
-              m.ytPlayer.playVideo();
-              if (fadeIn) runFadeInRamp();
-            } catch (_) {
-              if (m.cueYoutubeTrack) {
-                await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
-              } else if (m.ytCurrentIndex >= 0) {
-                await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
-              }
+              els.localAudioPlayer.currentTime = 0;
+            } catch (_) {}
+            applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+            const playPromise = els.localAudioPlayer.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch((err) => {
+                state.music.isPlaying = false;
+                updateMusicUI();
+                showToast(`無法下音樂：${err.message || '瀏覽器限制或網路異常'}`, 'error', { duration: 4200 });
+              });
             }
-          } else if (m.cueYoutubeTrack) {
-            await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
-          } else if (m.ytCurrentIndex >= 0) {
-            await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
-          }
-        } else if (audioCfg && audioCfg.source === 'repo_audio' && audioCfg.value) {
-          const cloudIdx = await resolveCloudTrackIndexForCue(audioCfg);
-          if (cloudIdx >= 0) {
-            await playCloudTrack(cloudIdx, { fadeIn, autoPlay: true });
-          }
-        } else if (audioCfg && audioCfg.source === 'youtube' && audioCfg.value) {
-          const parsed = parseYouTubeInput(audioCfg.value);
-          if (parsed) {
-            await playYouTubeTrackObject({
-              id: activeCue.id,
-              type: parsed.type,
-              videoId: parsed.videoId,
-              listId: parsed.listId,
-              url: parsed.url,
-              title: audioCfg.label || activeCue.title || 'YouTube 音樂'
-            }, { fromCue: true, fadeIn, autoPlay: true });
+            if (fadeIn) runFadeInRamp();
+          } else if (m.activeSource === 'youtube' && (m.cueYoutubeTrack || m.ytCurrentIndex >= 0)) {
+            cancelAudioFade();
+            if (m.ytPlayer && m.ytReady) {
+              try {
+                applyUnderlyingVolume(fadeIn ? 0 : getEffectiveVolume());
+                m.ytPlayer.playVideo();
+                if (fadeIn) runFadeInRamp();
+              } catch (_) {
+                if (m.cueYoutubeTrack) {
+                  await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
+                } else if (m.ytCurrentIndex >= 0) {
+                  await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
+                }
+              }
+            } else if (m.cueYoutubeTrack) {
+              await playYouTubeTrackObject(m.cueYoutubeTrack, { fromCue: true, fadeIn, autoPlay: true });
+            } else if (m.ytCurrentIndex >= 0) {
+              await playYouTubeTrack(m.ytCurrentIndex, { fadeIn });
+            }
+          } else if (audioCfg && audioCfg.source === 'repo_audio' && audioCfg.value) {
+            const cloudIdx = await resolveCloudTrackIndexForCue(audioCfg);
+            if (cloudIdx >= 0) {
+              await playCloudTrack(cloudIdx, { fadeIn, autoPlay: true });
+            }
+          } else if (audioCfg && audioCfg.source === 'youtube' && audioCfg.value) {
+            const parsed = parseYouTubeInput(audioCfg.value);
+            if (parsed) {
+              await playYouTubeTrackObject({
+                id: activeCue.id,
+                type: parsed.type,
+                videoId: parsed.videoId,
+                listId: parsed.listId,
+                url: parsed.url,
+                title: audioCfg.label || activeCue.title || 'YouTube 音樂'
+              }, { fromCue: true, fadeIn, autoPlay: true });
+            }
           }
         }
 
         if (fromPresenter && !state.isProjectsOpen && activeCue) {
-          showToast(`▶ 下音樂：${activeCue.title}`, 'success', { duration: 1800 });
+          if (revealedCoexistMotion && hasCueAudio) {
+            showToast(`▶ 開始表演：${activeCue.title}（動態背板＋音樂）`, 'success', { duration: 2000 });
+          } else if (revealedCoexistMotion) {
+            showToast(`▶ 開始表演：${activeCue.title}（切換動態背板）`, 'success', { duration: 2000 });
+          } else {
+            showToast(`▶ 下音樂：${activeCue.title}`, 'success', { duration: 1800 });
+          }
         }
         updateMusicUI();
         syncRunCueCardsIfVisible();
@@ -16307,10 +16833,14 @@
       async function executeCue(cue, { fromPresenter = false, stepNumber = 0, totalSteps = 0, fromCardClick = false } = {}) {
         if (!cue) return;
 
+        const activeProj = getActiveProject();
         const videoCfg = cue.video || { source: 'none', value: '', label: '', autoPlay: false, endAction: 'back_to_bg' };
         const isVideoCue = videoCfg.source && videoCfg.source !== 'none';
+        const performMotionId = resolveCuePerformMotionId(cue, activeProj);
+        const performMotionItem = performMotionId ? getMotionBackdropById(performMotionId) : null;
+        const isCoexistCue = Boolean(performMotionItem);
 
-        // FR-13 / FR-14: Clicking the SAME currently active cue card
+        // FR-13 / FR-14 / FR-18: Clicking the SAME currently active cue card
         if (fromCardClick && state.projects.activeCueId === cue.id) {
           if (isVideoCue) {
             if (videoCfg.source === 'local_video' && !getLocalVideoMount(cue.id)) {
@@ -16335,7 +16865,11 @@
               return;
             }
             if (state.music.isPlaying && cue.audio && cue.audio.source !== 'none') {
-              showToast(`「${cue.title}」音樂播放中（如需重頭請點底部「↺ 重頭」）`, 'success', { duration: 2000 });
+              showToast(`「${cue.title}」表演進行中（如需重頭請點底部「↺ 重頭」${isCoexistCue ? '，或點「⏹ 回靜態」' : ''}）`, 'success', { duration: 2200 });
+              return;
+            }
+            if (isCoexistCue && isActiveCueCoexistenceRevealed()) {
+              showToast(`「${cue.title}」動態背板播放中（如需退回靜態請點底部「⏹ 回靜態」）`, 'success', { duration: 2200 });
               return;
             }
           }
@@ -16356,7 +16890,7 @@
         const audioCfg = cue.audio || { source: 'none', value: '', label: '', autoPlay: false, loop: 'off' };
         const willBeStandby = isVideoCue
           ? !videoCfg.autoPlay
-          : (audioCfg.source !== 'none' && !audioCfg.autoPlay);
+          : (isCoexistCue || (audioCfg.source !== 'none' && !audioCfg.autoPlay));
 
         if (fromPresenter && !state.isProjectsOpen) {
           const stepDisplay = typeof stepNumber === 'number' && stepNumber >= 0
@@ -16366,50 +16900,72 @@
             ? String(totalSteps).padStart(2, '0')
             : '';
           const prefix = stepDisplay ? (maxDisplay ? `編號 ${stepDisplay}/${maxDisplay}：` : `編號 ${stepDisplay}：`) : '切換步驟：';
-          const suffix = willBeStandby ? (isVideoCue ? '（背板已出 · 影片待命）' : '（背板已出 · 音樂待命）') : '';
+          let suffix = '';
+          if (willBeStandby) {
+            if (isVideoCue) suffix = '（背板已出 · 影片待命）';
+            else if (isCoexistCue) suffix = audioCfg.source !== 'none' ? '（靜態背板 · 動態與音樂待命）' : '（靜態背板 · 動態背板待命）';
+            else suffix = '（背板已出 · 音樂待命）';
+          }
           showToast(`${prefix}${cue.title}${suffix}`, 'success', { duration: 2200 });
         }
 
-        // 1. Backdrop switching (FR-15 Motion Backdrop OR Static Backdrop OR Keep Previous)
+        // 1. Backdrop switching (FR-15 Pure Motion OR FR-18 Static+Motion Coexistence OR Static OR Keep Previous)
         if (cue.motionBgId) {
           const motionItem = getMotionBackdropById(cue.motionBgId);
           if (motionItem) {
-            if (state.motion.activeId !== motionItem.id || state.motion.source === 'none') {
+            if (state.motion.activeId !== motionItem.id || state.motion.source === 'none' || state.motion.isPrewarmed || !state.motion.isRevealed) {
               activateMotionBackdrop(motionItem, { notify: false });
             }
           } else {
             showToast('找不到此步驟綁定的動態背板收藏，可能已被移除', 'warning', { duration: 4000 });
           }
-        } else if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
-          if (state.motion.activeId || state.motion.source !== 'none') {
-            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+        } else {
+          if (performMotionId && !performMotionItem) {
+            showToast('找不到此步驟綁定的表演動態背板，可能已被移除，將維持靜態背板', 'warning', { duration: 4000 });
           }
-          if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
-            displayBackdrop(DEFAULT_BACKDROP_URL, { backdropName: DEFAULT_BACKDROP_NAME }).catch(() => {
-              showToast('無法載入內建預設背板', 'error', { duration: 4000 });
-            });
-          }
-        } else if (cue.bgFilename) {
-          if (state.motion.activeId || state.motion.source !== 'none') {
-            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
-          }
-          if (state.historyItems.length === 0) {
-            await fetchBgImagesList({ silent: true });
-            if (seq !== state.projects.cueExecSeq) return;
-          }
-          const bgItem = state.historyItems.find((item) => item.name === cue.bgFilename);
-          const cachedBg = getIndexedCacheEntry('bg', cue.bgFilename);
-          if (bgItem || cachedBg) {
-            if (state.currentBackdropName !== cue.bgFilename || !state.hasBackdrop) {
-              displayBackdrop(bgItem ? bgItem.download_url : '', {
-                backdropName: cue.bgFilename,
-                backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : '')
+          if (cue.bgFilename === DEFAULT_BACKDROP_NAME) {
+            if (!isCoexistCue && (state.motion.activeId || state.motion.source !== 'none' || state.motion.isPrewarmed)) {
+              stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+            }
+            if (state.currentBackdropName !== DEFAULT_BACKDROP_NAME || !state.hasBackdrop) {
+              displayBackdrop(DEFAULT_BACKDROP_URL, {
+                backdropName: DEFAULT_BACKDROP_NAME,
+                preserveMotion: isCoexistCue
               }).catch(() => {
-                showToast(`無法載入背板圖檔「${cue.bgFilename}」`, 'error', { duration: 4000 });
+                showToast('無法載入內建預設背板', 'error', { duration: 4000 });
               });
             }
-          } else {
-            showToast(`找不到背板圖檔「${cue.bgFilename}」，可能已被移除`, 'warning', { duration: 4000 });
+          } else if (cue.bgFilename) {
+            if (!isCoexistCue && (state.motion.activeId || state.motion.source !== 'none' || state.motion.isPrewarmed)) {
+              stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+            }
+            if (state.historyItems.length === 0) {
+              await fetchBgImagesList({ silent: true });
+              if (seq !== state.projects.cueExecSeq) return;
+            }
+            const bgItem = state.historyItems.find((item) => item.name === cue.bgFilename);
+            const cachedBg = getIndexedCacheEntry('bg', cue.bgFilename);
+            if (bgItem || cachedBg) {
+              if (state.currentBackdropName !== cue.bgFilename || !state.hasBackdrop) {
+                displayBackdrop(bgItem ? bgItem.download_url : '', {
+                  backdropName: cue.bgFilename,
+                  backdropSha: bgItem ? (bgItem.sha || '') : (cachedBg ? (cachedBg.sha || '') : ''),
+                  preserveMotion: isCoexistCue
+                }).catch(() => {
+                  showToast(`無法載入背板圖檔「${cue.bgFilename}」`, 'error', { duration: 4000 });
+                });
+              }
+            } else {
+              showToast(`找不到背板圖檔「${cue.bgFilename}」，可能已被移除`, 'warning', { duration: 4000 });
+            }
+          } else if (!isCoexistCue && state.motion.coexistCueId) {
+            // Keep previous static backdrop, but conceal/stop previous step's coexistence motion layer
+            stopActiveMotionBackdrop({ broadcast: true, clearMedia: true });
+          }
+
+          // FR-18: Conceal motion layer & prewarm target motion backdrop silently behind static backdrop
+          if (isCoexistCue) {
+            prepareMotionBackdropForCue(performMotionItem, { cueId: cue.id, broadcast: true });
           }
         }
 
@@ -16420,7 +16976,7 @@
           instant: false
         });
 
-        // 2. Media coordination (FR-14 Fullscreen Video OR Audio)
+        // 2. Media coordination (FR-14 Fullscreen Video OR Audio OR FR-18 Audio-less Standby)
         const projSettings = getActiveProjectSettings();
         const useFade = projSettings.audioFade;
 
@@ -16447,6 +17003,10 @@
               stopCurrentAudioImmediately({ resetTime: false });
             }
           }
+          if (seq !== state.projects.cueExecSeq) return;
+          if (isCoexistCue) {
+            state.projects.standbyCueId = cue.id;
+          }
           updateMusicUI();
           syncRunCueCardsIfVisible();
           return;
@@ -16466,7 +17026,8 @@
           }
         }
 
-        const shouldAutoPlay = Boolean(audioCfg.autoPlay);
+        // FR-18: Coexistence cues always enter Stage 1 (static intro + standby) before Stage 2 (motion + music)
+        const shouldAutoPlay = isCoexistCue ? false : Boolean(audioCfg.autoPlay);
 
         if (audioCfg.source === 'repo_audio') {
           if (!audioCfg.value) {
@@ -16639,6 +17200,7 @@
           title: '',
           bgFilename: '',
           motionBgId: '',
+          performMotionBg: '',
           overlay: {
             mode: 'none',
             text: '',
@@ -16685,6 +17247,7 @@
           title: cue.title,
           bgFilename: cue.bgFilename || '',
           motionBgId: cue.motionBgId || '',
+          performMotionBg: cue.performMotionBg || '',
           overlay: {
             mode: normOv.mode,
             text: normOv.text,
@@ -16801,6 +17364,7 @@
           title,
           bgFilename: draft.motionBgId ? '' : (draft.bgFilename || ''),
           motionBgId: draft.motionBgId || '',
+          performMotionBg: (draft.motionBgId || isVideoMode) ? '' : (draft.performMotionBg || ''),
           overlay: draft.overlay,
           audio: draft.audio,
           video: videoDraft
@@ -17102,6 +17666,75 @@
 
         bgWrap.appendChild(bgGrid);
         box.appendChild(bgWrap);
+
+        // 2.2. FR-18 Coexistence Performance Motion Backdrop (Static Intro -> Start Performance Motion + Music)
+        const isDraftVideoMode = Boolean(draft.video && draft.video.source && draft.video.source !== 'none');
+        if (!draft.motionBgId && !isDraftVideoMode) {
+          const activeProjSettings = getActiveProjectSettings();
+          const projDefaultMotionId = activeProjSettings.performMotionBgId || '';
+          const projDefaultMotionItem = projDefaultMotionId ? getMotionBackdropById(projDefaultMotionId) : null;
+
+          const coexistWrap = document.createElement('div');
+          const coexistLbl = document.createElement('div');
+          coexistLbl.className = 'cue-field-label';
+          coexistLbl.textContent = '表演動態背板（開始表演時切入，與靜態背板共存）';
+          coexistWrap.appendChild(coexistLbl);
+
+          const coexistSelect = document.createElement('select');
+          coexistSelect.className = 'projects-select';
+          coexistSelect.style.width = '100%';
+
+          const optInherit = document.createElement('option');
+          optInherit.value = '';
+          optInherit.textContent = projDefaultMotionItem
+            ? `跟隨專案預設（${projDefaultMotionItem.label}）`
+            : '跟隨專案預設（目前未啟用）';
+          coexistSelect.appendChild(optInherit);
+
+          const optNone = document.createElement('option');
+          optNone.value = 'none';
+          optNone.textContent = '不使用（強制維持純靜態背板，如開場封面）';
+          coexistSelect.appendChild(optNone);
+
+          state.motionBackdrops.forEach((mItem) => {
+            const opt = document.createElement('option');
+            opt.value = mItem.id;
+            const srcTag = mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環';
+            opt.textContent = `單步指定：${mItem.label}（${srcTag}）`;
+            coexistSelect.appendChild(opt);
+          });
+
+          const curVal = draft.performMotionBg || '';
+          if (curVal && curVal !== 'none' && !state.motionBackdrops.some((m) => m.id === curVal)) {
+            const missingOpt = document.createElement('option');
+            missingOpt.value = curVal;
+            missingOpt.textContent = `單步指定：已移除的動態背板 (${curVal})`;
+            coexistSelect.appendChild(missingOpt);
+          }
+          coexistSelect.value = curVal;
+          coexistSelect.addEventListener('change', (e) => {
+            draft.performMotionBg = e.target.value;
+            renderProjectsDrawer();
+          });
+          coexistWrap.appendChild(coexistSelect);
+
+          const resolvedDraftMotionId = resolveCuePerformMotionId(draft, getActiveProject());
+          const resolvedDraftMotion = resolvedDraftMotionId ? getMotionBackdropById(resolvedDraftMotionId) : null;
+          const coexistHint = document.createElement('div');
+          coexistHint.className = 'projects-sub-hint';
+          coexistHint.style.margin = '4px 0 0 0';
+          if (resolvedDraftMotion) {
+            const hasAudioInDraft = draft.audio && draft.audio.source !== 'none';
+            coexistHint.style.color = '#e9d5ff';
+            coexistHint.textContent = `✨ 共存兩段式：切到此步驟先顯示靜態背板（背景預熱動態），開始表演時同步淡入「${resolvedDraftMotion.label}」${hasAudioInDraft ? '並播放配樂' : '（無配樂亦支援觸發切換）'}。`;
+          } else if (state.motionBackdrops.length === 0) {
+            coexistHint.textContent = '尚未收藏動態背板，可先至「背板圖庫 → ＋動態」新增 YouTube 或本機循環影片。';
+          } else {
+            coexistHint.textContent = '目前為純靜態模式；選取表演動態背板（或於本專案行為設定啟用共用）即可靜態＋動態共存。';
+          }
+          coexistWrap.appendChild(coexistHint);
+          box.appendChild(coexistWrap);
+        }
 
         // 2.5. Stage Text Overlay Section (FR-17)
         const projForOv = getActiveProject();
@@ -18004,6 +18637,9 @@
           settings.audioFade ? '淡入淡出' : '無淡出',
           settings.startIndex === 0 ? '00開場' : '01起'
         ];
+        if (settings.performMotionBgId) {
+          summaryParts.push('靜→動共存');
+        }
         const summarySpan = document.createElement('span');
         summarySpan.className = 'projects-settings-summary';
         summarySpan.textContent = isCollapsed ? summaryParts.join(' · ') : '收合';
@@ -18152,6 +18788,107 @@
         numStartBlock.appendChild(numStartSeg);
         body.appendChild(numStartBlock);
 
+        // 2.8. FR-18 Project-Level Performance Motion Backdrop (Static + Motion Coexistence)
+        const coexistProjBlock = document.createElement('div');
+        coexistProjBlock.className = 'projects-setting-block';
+        const coexistProjRow = document.createElement('div');
+        coexistProjRow.className = 'projects-setting-label-row';
+        const coexistProjLabel = document.createElement('span');
+        coexistProjLabel.textContent = '表演動態背板（靜態＋動態共存）';
+        coexistProjRow.appendChild(coexistProjLabel);
+
+        const coexistBatchActions = document.createElement('div');
+        coexistBatchActions.className = 'music-toolbar-actions';
+        if (settings.performMotionBgId && activeProj.cues.length > 0) {
+          const firstCue = activeProj.cues[0];
+          if (firstCue && firstCue.performMotionBg !== 'none' && !firstCue.motionBgId) {
+            const excludeFirstBtn = document.createElement('button');
+            excludeFirstBtn.type = 'button';
+            excludeFirstBtn.className = 'music-mini-btn';
+            excludeFirstBtn.textContent = settings.startIndex === 0 ? '00開場設純靜態' : '首步設純靜態';
+            excludeFirstBtn.title = `將第 1 個步驟「${firstCue.title}」設為不使用動態背板（維持純靜態封面）`;
+            excludeFirstBtn.addEventListener('click', () => {
+              firstCue.performMotionBg = 'none';
+              if (state.projects.cueDraft && state.projects.cueDraft.id === firstCue.id) {
+                state.projects.cueDraft.performMotionBg = 'none';
+              }
+              markProjectsDirty(true);
+              renderProjectsDrawer();
+              showToast(`已將「${firstCue.title}」設為純靜態背板（其餘表演步驟跟隨專案動態）`, 'success', { duration: 2800 });
+            });
+            coexistBatchActions.appendChild(excludeFirstBtn);
+          }
+
+          const hasAnyOverride = activeProj.cues.some((c) => Boolean(c.performMotionBg));
+          if (hasAnyOverride) {
+            const resetInheritBtn = document.createElement('button');
+            resetInheritBtn.type = 'button';
+            resetInheritBtn.className = 'music-mini-btn';
+            resetInheritBtn.textContent = '全部跟隨專案';
+            resetInheritBtn.title = '清除各步驟的單步覆寫，全部套用專案預設表演動態背板';
+            resetInheritBtn.addEventListener('click', () => {
+              activeProj.cues.forEach((c) => {
+                c.performMotionBg = '';
+              });
+              if (state.projects.cueDraft) {
+                state.projects.cueDraft.performMotionBg = '';
+              }
+              markProjectsDirty(true);
+              renderProjectsDrawer();
+              showToast('已將全部步驟重設為跟隨專案預設表演動態背板', 'success', { duration: 2600 });
+            });
+            coexistBatchActions.appendChild(resetInheritBtn);
+          }
+        }
+        if (coexistBatchActions.childElementCount > 0) {
+          coexistProjRow.appendChild(coexistBatchActions);
+        }
+        coexistProjBlock.appendChild(coexistProjRow);
+
+        const coexistProjSelect = document.createElement('select');
+        coexistProjSelect.className = 'projects-select';
+        coexistProjSelect.style.width = '100%';
+        const optProjOff = document.createElement('option');
+        optProjOff.value = '';
+        optProjOff.textContent = '不啟用（維持各步驟原本靜態／動態設定）';
+        coexistProjSelect.appendChild(optProjOff);
+
+        state.motionBackdrops.forEach((mItem) => {
+          const opt = document.createElement('option');
+          opt.value = mItem.id;
+          const srcTag = mItem.source === 'local_loop' ? '本機循環' : 'YouTube 循環';
+          opt.textContent = `🎬 ${mItem.label}（${srcTag}）`;
+          coexistProjSelect.appendChild(opt);
+        });
+        if (settings.performMotionBgId && !state.motionBackdrops.some((m) => m.id === settings.performMotionBgId)) {
+          const missOpt = document.createElement('option');
+          missOpt.value = settings.performMotionBgId;
+          missOpt.textContent = `已移除的動態背板 (${settings.performMotionBgId})`;
+          coexistProjSelect.appendChild(missOpt);
+        }
+        coexistProjSelect.value = settings.performMotionBgId || '';
+        coexistProjSelect.addEventListener('change', (e) => {
+          activeProj.settings.performMotionBgId = e.target.value;
+          markProjectsDirty(true);
+          renderProjectsDrawer();
+          updateLocalVideoControlCard();
+        });
+        coexistProjBlock.appendChild(coexistProjSelect);
+
+        const coexistProjHint = document.createElement('div');
+        coexistProjHint.className = 'projects-sub-hint';
+        coexistProjHint.style.margin = '4px 0 0 0';
+        if (settings.performMotionBgId) {
+          coexistProjHint.style.color = '#e9d5ff';
+          coexistProjHint.textContent = '先顯示各步驟靜態背板（背景預熱動態），開始表演時同步淡入動態背板與音樂；個別步驟可於編輯器設為純靜態或改選他支。';
+        } else if (state.motionBackdrops.length === 0) {
+          coexistProjHint.textContent = '請先至「背板圖庫 → ＋動態」收藏動態背板，即可在此一鍵套用靜態＋動態共存。';
+        } else {
+          coexistProjHint.textContent = '啟用後，每個步驟可先播靜態介紹背板，按下「▶ 開始表演」時同步切為動態背板與配樂。';
+        }
+        coexistProjBlock.appendChild(coexistProjHint);
+        body.appendChild(coexistProjBlock);
+
         // 3. Project Master Stage Text Style (FR-17)
         const textMasterBlock = document.createElement('div');
         textMasterBlock.className = 'projects-setting-block';
@@ -18237,6 +18974,13 @@
         const motionBgLocalMount = (motionBgItem && motionBgItem.source === 'local_loop')
           ? getLocalMotionMount(motionBgItem.id)
           : null;
+        const performMotionId = resolveCuePerformMotionId(cue, activeProj);
+        const performMotionItem = performMotionId ? getMotionBackdropById(performMotionId) : null;
+        const performMotionLocalMount = (performMotionItem && performMotionItem.source === 'local_loop')
+          ? getLocalMotionMount(performMotionItem.id)
+          : null;
+        const isCoexistCue = Boolean(performMotionItem);
+        const isCoexistPerforming = !isEdit && isActive && isCoexistCue && isActiveCueCoexistenceRevealed();
 
         const thumbEl = document.createElement('div');
         thumbEl.className = 'cue-thumb';
@@ -18275,6 +19019,13 @@
         } else {
           thumbEl.textContent = '沿用背板';
         }
+        if (isCoexistCue && !motionBgItem) {
+          const cTag = document.createElement('span');
+          cTag.className = 'bg-picker-badge-coexist';
+          cTag.textContent = '靜→動';
+          cTag.title = `先出靜態背板，開始表演時切換為「${performMotionItem.label}」`;
+          thumbEl.appendChild(cTag);
+        }
 
         const bodyEl = document.createElement('div');
         bodyEl.className = 'cue-body';
@@ -18295,7 +19046,9 @@
         } else if (!isEdit && isActive) {
           const tag = document.createElement('span');
           tag.className = 'cue-active-tag';
-          tag.textContent = isPlayingVideo ? '影片播放中' : (isPlayingAudio ? '播放中' : '執行中');
+          tag.textContent = isPlayingVideo
+            ? '影片播放中'
+            : (isCoexistPerforming ? '表演中' : (isPlayingAudio ? '播放中' : '執行中'));
           titleRow.appendChild(tag);
         } else if (isEditingThis) {
           const tag = document.createElement('span');
@@ -18304,7 +19057,7 @@
           titleRow.appendChild(tag);
         }
 
-        // FR-12 / FR-14 Lightweight Offline-Ready / Video Mount / Online-Required Indicator
+        // FR-12 / FR-14 / FR-18 Lightweight Offline-Ready / Video Mount / Online-Required Indicator
         const hasCloudBg = Boolean(cue.bgFilename && cue.bgFilename !== DEFAULT_BACKDROP_NAME);
         const bgCached = !hasCloudBg || isMediaCached('bg', cue.bgFilename, bgItem ? bgItem.sha : '');
         const cueAudioSource = cue.audio ? cue.audio.source : 'none';
@@ -18328,7 +19081,18 @@
             ? `已掛載本機循環動態背板：${motionBgLocalMount.name}（${formatFileSize(motionBgLocalMount.size)}）`
             : '此步驟使用本機循環動態背板，請先點擊選擇影片檔';
           titleRow.appendChild(mBadge);
-        } else if (videoCfg.source === 'youtube_video' || cueAudioSource === 'youtube' || (motionBgItem && motionBgItem.source === 'youtube_loop')) {
+        } else if (performMotionItem && performMotionItem.source === 'local_loop') {
+          const pmBadge = document.createElement('span');
+          pmBadge.className = `cue-video-badge ${performMotionLocalMount ? 'is-ready' : 'is-missing'}`;
+          pmBadge.textContent = performMotionLocalMount ? '動態就緒' : '未掛載動態';
+          pmBadge.title = performMotionLocalMount
+            ? `已掛載表演動態背板：${performMotionLocalMount.name}（${formatFileSize(performMotionLocalMount.size)}）`
+            : `此步驟表演時切換本機循環動態背板（${performMotionItem.label}），請先選擇影片檔`;
+          titleRow.appendChild(pmBadge);
+        } else if (videoCfg.source === 'youtube_video'
+          || cueAudioSource === 'youtube'
+          || (motionBgItem && motionBgItem.source === 'youtube_loop')
+          || (performMotionItem && performMotionItem.source === 'youtube_loop')) {
           const ytBadge = document.createElement('span');
           ytBadge.className = 'offline-online-badge';
           ytBadge.title = 'YouTube 內容受平台限制無法離線快取，現場播放仍需保持網路連線';
@@ -18348,6 +19112,14 @@
         pill.className = `cue-audio-pill ${audioDesc.cls}`;
         pill.textContent = audioDesc.text;
         metaRow.appendChild(pill);
+
+        if (isCoexistCue) {
+          const coexistPill = document.createElement('span');
+          coexistPill.className = 'cue-audio-pill is-coexist';
+          coexistPill.textContent = `✨ 表演：${performMotionItem.label}`;
+          coexistPill.title = `先出靜態背板，開始表演時淡入「${performMotionItem.label}」`;
+          metaRow.appendChild(coexistPill);
+        }
 
         if (cue.overlay && cue.overlay.mode && cue.overlay.mode !== 'none') {
           const textPill = document.createElement('span');
@@ -18392,6 +19164,17 @@
               openLocalMotionFilePicker(motionBgItem.id, { forForm: false });
             });
             rightActions.appendChild(mMountBtn);
+          } else if (performMotionItem && performMotionItem.source === 'local_loop' && !performMotionLocalMount) {
+            const pmMountBtn = document.createElement('button');
+            pmMountBtn.type = 'button';
+            pmMountBtn.className = 'cue-mount-btn is-missing';
+            pmMountBtn.textContent = '📂 掛載動態';
+            pmMountBtn.title = `選擇本機循環表演動態影片（${performMotionItem.label}）`;
+            pmMountBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openLocalMotionFilePicker(performMotionItem.id, { forForm: false });
+            });
+            rightActions.appendChild(pmMountBtn);
           } else if (isStandby) {
             if (isLocalVideoCue) {
               const changeBtn = document.createElement('button');
@@ -18408,10 +19191,12 @@
             const dropBtn = document.createElement('button');
             dropBtn.type = 'button';
             dropBtn.className = 'cue-drop-btn';
-            dropBtn.textContent = isVideoCue ? '▶ 播影片' : '▶ 下音樂';
+            dropBtn.textContent = isVideoCue ? '▶ 播影片' : (isCoexistCue ? '▶ 開始表演' : '▶ 下音樂');
             dropBtn.title = isVideoCue
               ? '立即全螢幕播放此步驟影片（亦可再點一次卡片或按 Space）'
-              : '立即從 00:00 播放此步驟配樂（亦可直接再點一次卡片或按 Space）';
+              : (isCoexistCue
+                  ? `立即淡入動態背板${cueAudioSource !== 'none' ? '並從 00:00 播放配樂' : ''}（亦可再點一次卡片或按 Space）`
+                  : '立即從 00:00 播放此步驟配樂（亦可直接再點一次卡片或按 Space）');
             dropBtn.addEventListener('click', (e) => {
               e.stopPropagation();
               if (isVideoCue) triggerStandbyCueVideo();
@@ -19592,6 +20377,16 @@
           triggerStandbyCueAudio({ fadeIn: false });
           return;
         }
+
+        // FR-18 safety: when an audio-less coexistence cue is already performing, do not accidentally play Track 0 of the library
+        const activeProjForSpace = getActiveProject();
+        const activeCueForSpace = activeProjForSpace
+          ? activeProjForSpace.cues.find((c) => c.id === state.projects.activeCueId)
+          : null;
+        if (activeCueForSpace && activeCueForSpace.audio && activeCueForSpace.audio.source === 'none' && isActiveCueCoexistenceRevealed()) {
+          showToast('此步驟無配樂，動態背板播放中（如需切回靜態請點「⏹ 回靜態」）', 'success', { duration: 2400 });
+          return;
+        }
         if (state.music.activeSource === 'cloud') {
           applyUnderlyingVolume(getEffectiveVolume());
           els.localAudioPlayer.play().catch((err) => {
@@ -19713,14 +20508,26 @@
         // Media group visibility & labels
         const activeVideoMode = isActiveCueVideo();
         const isStandby = isActiveCueStandby();
+        const isCoexist = isActiveCueCoexistence();
+        const isCoexistRevealed = isActiveCueCoexistenceRevealed();
         const hasAudio = Boolean(state.music.activeSource);
-        const showMediaControls = activeVideoMode || hasAudio || isStandby;
+        const showMediaControls = activeVideoMode || hasAudio || isStandby || isCoexistRevealed;
 
         els.shareMediaDivider.style.display = showMediaControls ? '' : 'none';
         els.shareMediaGroup.style.display = showMediaControls ? 'inline-flex' : 'none';
 
+        if (els.shareRevertMotionBtn) {
+          els.shareRevertMotionBtn.style.display = (!activeVideoMode && isCoexistRevealed) ? '' : 'none';
+        }
+
         if (showMediaControls) {
           els.sharePlayPauseBtn.classList.remove('share-bar-btn--primary', 'share-bar-btn--standby');
+          const activeProjForShare = getActiveProject();
+          const activeCueForShare = activeProjForShare
+            ? activeProjForShare.cues.find((c) => c.id === state.projects.activeCueId)
+            : null;
+          const isAudioLessCoexistRevealed = isCoexistRevealed && activeCueForShare && (!activeCueForShare.audio || activeCueForShare.audio.source === 'none');
+          els.sharePlayPauseBtn.style.display = isAudioLessCoexistRevealed ? 'none' : '';
           if (activeVideoMode) {
             const vPlaying = state.video.status === 'playing' || state.video.status === 'loading';
             if (isStandby || state.video.status === 'standby' || state.video.status === 'idle') {
@@ -19731,13 +20538,16 @@
               els.sharePlayPauseBtn.classList.add('share-bar-btn--primary');
             }
           } else if (isStandby) {
-            els.sharePlayPauseBtn.textContent = '▶ 下音樂';
+            els.sharePlayPauseBtn.textContent = isCoexist ? '▶ 開始表演' : '▶ 下音樂';
             els.sharePlayPauseBtn.classList.add('share-bar-btn--standby');
           } else {
             els.sharePlayPauseBtn.textContent = state.music.isPlaying ? '⏸ 暫停' : '▶ 播放';
             els.sharePlayPauseBtn.classList.add('share-bar-btn--primary');
           }
 
+          const showVolumeInShare = activeVideoMode || hasAudio;
+          els.shareMuteBtn.style.display = showVolumeInShare ? '' : 'none';
+          els.shareVolumeSlider.style.display = showVolumeInShare ? '' : 'none';
           const muted = state.music.isMuted || state.music.volume === 0;
           els.shareMuteBtn.textContent = muted ? '🔇' : '🔊';
           els.shareVolumeSlider.value = String(state.music.isMuted ? 0 : state.music.volume);
@@ -20227,6 +21037,12 @@
           togglePlayPause();
           revealShareBar(3200);
         });
+        if (els.shareRevertMotionBtn) {
+          els.shareRevertMotionBtn.addEventListener('click', () => {
+            revertActiveCueMotionToStatic({ notify: true });
+            revealShareBar(3200);
+          });
+        }
         els.shareMuteBtn.addEventListener('click', () => {
           toggleMute();
           revealShareBar(3200);
@@ -20413,6 +21229,11 @@
         // Projects Run-Mode Quick Audio / Video Bar Events
         els.projectsQuickPlayBtn.addEventListener('click', togglePlayPause);
         els.projectsQuickRestartBtn.addEventListener('click', restartCurrentTrack);
+        if (els.projectsQuickRevertMotionBtn) {
+          els.projectsQuickRevertMotionBtn.addEventListener('click', () => {
+            revertActiveCueMotionToStatic({ notify: true });
+          });
+        }
         els.projectsQuickStopVideoBtn.addEventListener('click', () => {
           stopStageVideo({ broadcast: true, clearMedia: false, keepStandby: true, notify: true });
         });
