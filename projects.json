@@ -501,7 +501,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-27T22:58:24+08:00",
+      "updatedAt": "2026-12-28T13:29:09+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -522,7 +522,7 @@
         {
           "id": "cue_mxzv16v5_sdl3",
           "title": "0開場",
-          "bgFilename": "bg_20261223_155336_16.png",
+          "bgFilename": "bg_20261228_132851.jpg",
           "audio": {
             "source": "none",
             "value": "",
