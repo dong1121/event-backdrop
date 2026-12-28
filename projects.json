@@ -262,7 +262,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-28T13:29:22+08:00",
+      "updatedAt": "2026-12-28T13:50:50+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -295,7 +295,7 @@
         {
           "id": "cue_mxyfjcgw_7k4q",
           "title": "01-602吳鈞瑒",
-          "bgFilename": "bg_20261223_155336_19.png",
+          "bgFilename": "bg_20261228_134924_02.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-01-602吳鈞瑒-爵士鼓Just The Way (節拍) - Anna Red.mp3",
@@ -439,7 +439,7 @@
         {
           "id": "cue_mxzuhlbj_vjc6",
           "title": "13-古箏社",
-          "bgFilename": "bg_20261223_155336_31.png",
+          "bgFilename": "bg_20261228_134924_03.png",
           "audio": {
             "source": "none",
             "value": "",
@@ -487,7 +487,7 @@
         {
           "id": "cue_mxzujo91_gahk",
           "title": "17-505曾喬俐",
-          "bgFilename": "bg_20261223_155336_35.png",
+          "bgFilename": "bg_20261228_134924_04.png",
           "audio": {
             "source": "repo_audio",
             "value": "1-17-505曾喬俐-跳舞R.I.P..mp3",
