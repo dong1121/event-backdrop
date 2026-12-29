@@ -167,6 +167,16 @@
   },
   "motionBackdrops": [
     {
+      "id": "mbg_20261229_083958",
+      "label": "動態背板_佳瑩舞蹈團",
+      "source": "repo_motion",
+      "value": "mbg_20261229_083958.mp4",
+      "videoId": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=Q7-X42HAVlM",
+      "fallbackBgFilename": "",
+      "tags": []
+    },
+    {
       "id": "mbg_mxyffz95_6z3b",
       "label": "Vibrant OLED Screensaver",
       "source": "youtube_loop",
