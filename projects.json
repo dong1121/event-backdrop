@@ -356,7 +356,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-29T11:02:39+08:00",
+      "updatedAt": "2026-12-29T11:28:31+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -449,7 +449,8 @@
             "label": "1-05-402張展中-斗六國小校歌（範唱）",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzp7cu1_hp6a",
@@ -461,7 +462,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_084449"
         },
         {
           "id": "cue_mxznu8jy_2yv4",
@@ -473,7 +475,8 @@
             "label": "1-07-105陳盈煊 - 爵士鼓-女兒殿下",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102209"
         },
         {
           "id": "cue_mxznzioq_sa2g",
@@ -485,7 +488,8 @@
             "label": "1-8-202楊庭瑀-天后-new",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102428"
         },
         {
           "id": "cue_mxzo2huz_wfyc",
@@ -497,7 +501,8 @@
             "label": "1-09-204黃伊恩 -爵士鼓 Celine Chen",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102719"
         },
         {
           "id": "cue_mxzueqic_on5u",
@@ -509,7 +514,8 @@
             "label": "1-10-505林熙臻-跳舞-我的秘密",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102938"
         },
         {
           "id": "cue_mxzug5vq_4aje",
@@ -521,7 +527,8 @@
             "label": "1-11-506周向恩 -跳舞iconic by mistake",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzugqpe_f21m",
@@ -533,7 +540,8 @@
             "label": "1-12-505陳禹喬、蘇宣如、李依宸 - 跳舞-源隆小幫手",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_111236"
         },
         {
           "id": "cue_mxzuhlbj_vjc6",
@@ -545,7 +553,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_083958"
         },
         {
           "id": "cue_mxzuic81_m0tf",
@@ -557,7 +566,8 @@
             "label": "1-14-604楊子萱-唱歌-如願 (伴奏) 王菲",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102209"
         },
         {
           "id": "cue_mxzuitj4_qmvi",
@@ -569,7 +579,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102938"
         },
         {
           "id": "cue_mxzuj7hb_4g1c",
@@ -581,7 +592,8 @@
             "label": "1-16-603翁晨紘-爵士鼓-我要辭職啦",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzujo91_gahk",
@@ -593,7 +605,8 @@
             "label": "1-17-505曾喬俐-跳舞R.I.P.",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102428"
         }
       ]
     },
