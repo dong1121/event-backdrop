@@ -356,7 +356,7 @@
     {
       "id": "proj_mxsp8t66_jp74",
       "name": "115才藝發表會Day1",
-      "updatedAt": "2026-12-29T16:19:13+08:00",
+      "updatedAt": "2026-12-29T16:20:06+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -470,9 +470,9 @@
           "title": "07-105陳盈煊",
           "bgFilename": "bg_20261223_155336_25.png",
           "audio": {
-            "source": "repo_audio",
-            "value": "1-07-105陳盈煊 - 爵士鼓-女兒殿下.m4a",
-            "label": "1-07-105陳盈煊 - 爵士鼓-女兒殿下",
+            "source": "none",
+            "value": "",
+            "label": "",
             "autoPlay": false,
             "loop": "off"
           },
