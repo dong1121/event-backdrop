@@ -167,6 +167,18 @@
   },
   "motionBackdrops": [
     {
+      "id": "mbg_20261229_102428",
+      "label": "動態背板_隨機2",
+      "source": "repo_motion",
+      "value": "mbg_20261229_102428.mp4",
+      "videoId": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=SMFXRkgJO6U",
+      "fallbackBgFilename": "",
+      "tags": [
+        "七彩"
+      ]
+    },
+    {
       "id": "mbg_20261229_102209",
       "label": "動態背板_隨機1",
       "source": "repo_motion",
