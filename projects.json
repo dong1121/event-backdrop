@@ -613,7 +613,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-29T11:30:16+08:00",
+      "updatedAt": "2026-12-29T11:32:11+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -718,7 +718,8 @@
             "label": "2-06-507羅媃慢-舞蹈Beauty and a Beat i",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzvc3yl_6n1j",
@@ -730,7 +731,8 @@
             "label": "2-07-502彭語芯 -跳舞 IT_S OUR TIME",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_111236"
         },
         {
           "id": "cue_mxzvd3v5_x4hy",
@@ -742,7 +744,8 @@
             "label": "2-08-505彭品萱-街舞-美女與野獸",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102719"
         },
         {
           "id": "cue_mxzvdjlh_z4lx",
@@ -754,7 +757,8 @@
             "label": "2-09-603林宥廷-唱歌Sugar-maroon-5",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102209"
         },
         {
           "id": "cue_mxzvenww_fwgx",
@@ -766,7 +770,8 @@
             "label": "2-10-102林衍瑭-It’s Me’ (Tempo 75)-new",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzvhb59_9sq9",
@@ -778,7 +783,8 @@
             "label": "2-11-402張語蓁-爵士鼓-周杰倫-陽光宅男 - Peculiar音樂 -",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_111236"
         },
         {
           "id": "cue_mxzvhxnl_z9zs",
@@ -790,7 +796,8 @@
             "label": "2-12-604黃冠蓁 -爵士鼓 Celine Chen -",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102209"
         },
         {
           "id": "cue_mxzvicid_ubzy",
@@ -802,7 +809,8 @@
             "label": "2-13-605陳慕瑄-跳舞neon",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102428"
         },
         {
           "id": "cue_mxzviw8d_u74g",
@@ -814,7 +822,8 @@
             "label": "2-14-605吳心喻-跳舞-iconic by mistake",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102938"
         },
         {
           "id": "cue_mxzvk0y9_w5nb",
