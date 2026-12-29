@@ -167,6 +167,18 @@
   },
   "motionBackdrops": [
     {
+      "id": "mbg_20261229_103044",
+      "label": "動態背板_隨機5",
+      "source": "repo_motion",
+      "value": "mbg_20261229_103044.mp4",
+      "videoId": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=7Vyh1M8T3TY",
+      "fallbackBgFilename": "",
+      "tags": [
+        "旋轉"
+      ]
+    },
+    {
       "id": "mbg_20261229_102938",
       "label": "動態背板_隨機4",
       "source": "repo_motion",
