@@ -167,6 +167,18 @@
   },
   "motionBackdrops": [
     {
+      "id": "mbg_20261229_084449",
+      "label": "動態背板_音樂表演",
+      "source": "repo_motion",
+      "value": "mbg_20261229_084449.mp4",
+      "videoId": "",
+      "sourceUrl": "https://www.youtube.com/watch?v=hXWE-C0MWm0",
+      "fallbackBgFilename": "",
+      "tags": [
+        "音樂"
+      ]
+    },
+    {
       "id": "mbg_20261229_083958",
       "label": "動態背板_佳瑩舞蹈團",
       "source": "repo_motion",
