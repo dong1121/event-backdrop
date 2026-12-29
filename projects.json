@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -172,9 +172,9 @@
       "source": "repo_motion",
       "value": "mbg_20261229_083958.mp4",
       "videoId": "",
-      "sourceUrl": "https://www.youtube.com/watch?v=Q7-X42HAVlM",
       "fallbackBgFilename": "",
-      "tags": []
+      "tags": [],
+      "sourceUrl": "https://www.youtube.com/watch?v=Q7-X42HAVlM"
     },
     {
       "id": "mbg_mxyffz95_6z3b",
@@ -512,7 +512,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-28T13:51:02+08:00",
+      "updatedAt": "2026-12-29T08:43:46+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -720,7 +720,8 @@
             "label": "2-15佳瑩舞蹈-天下第一",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_083958"
         }
       ]
     }
