@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -613,7 +613,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-29T08:43:46+08:00",
+      "updatedAt": "2026-12-29T11:30:16+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -653,7 +653,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_084449"
         },
         {
           "id": "cue_mxzv3nxt_m554",
@@ -665,7 +666,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102719"
         },
         {
           "id": "cue_mxzv41lh_kfp6",
@@ -677,7 +679,8 @@
             "label": "",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102938"
         },
         {
           "id": "cue_mxzvak8l_7q4b",
@@ -689,7 +692,8 @@
             "label": "2-04-201葉桓慈-小提琴伴奏檔Beauty and the Beast-",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_084449"
         },
         {
           "id": "cue_mxzvb1dm_zllu",
@@ -701,7 +705,8 @@
             "label": "2-5-206林洪恩-Soda Pop-new",
             "autoPlay": false,
             "loop": "off"
-          }
+          },
+          "performMotionBg": "mbg_20261229_102428"
         },
         {
           "id": "cue_mxzvbkxj_dsii",
