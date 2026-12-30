@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeProjectId": "proj_mxsp8t66_jp74",
+  "activeProjectId": "proj_mxyfiw1k_p5vw",
   "backdropMeta": {
     "bg_20261211_222835.jpg": {
       "label": "",
@@ -613,7 +613,7 @@
     {
       "id": "proj_mxyfiw1k_p5vw",
       "name": "115才藝發表會Day2",
-      "updatedAt": "2026-12-29T11:32:11+08:00",
+      "updatedAt": "2026-12-30T15:18:07+08:00",
       "settings": {
         "defaultAutoPlay": false,
         "audioFade": false,
@@ -709,19 +709,6 @@
           "performMotionBg": "mbg_20261229_102428"
         },
         {
-          "id": "cue_mxzvbkxj_dsii",
-          "title": "06-507羅媃蔓",
-          "bgFilename": "bg_20261223_155336_06.png",
-          "audio": {
-            "source": "repo_audio",
-            "value": "2-06-507羅媃慢-舞蹈Beauty and a Beat i.mp3",
-            "label": "2-06-507羅媃慢-舞蹈Beauty and a Beat i",
-            "autoPlay": false,
-            "loop": "off"
-          },
-          "performMotionBg": "mbg_20261229_103044"
-        },
-        {
           "id": "cue_mxzvc3yl_6n1j",
           "title": "07-502彭語芯",
           "bgFilename": "bg_20261223_155336_07.png",
@@ -798,6 +785,19 @@
             "loop": "off"
           },
           "performMotionBg": "mbg_20261229_102209"
+        },
+        {
+          "id": "cue_mxzvbkxj_dsii",
+          "title": "06-507羅媃蔓",
+          "bgFilename": "bg_20261223_155336_06.png",
+          "audio": {
+            "source": "repo_audio",
+            "value": "2-06-507羅媃慢-舞蹈Beauty and a Beat i.mp3",
+            "label": "2-06-507羅媃慢-舞蹈Beauty and a Beat i",
+            "autoPlay": false,
+            "loop": "off"
+          },
+          "performMotionBg": "mbg_20261229_103044"
         },
         {
           "id": "cue_mxzvicid_ubzy",
